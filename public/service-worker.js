@@ -1,9 +1,10 @@
 // Minimal service worker — enables PWA installability and provides
-// a graceful offline fallback for the app shell. Hashed CRA assets are
-// cached on first network response (cache-first).
+// a graceful offline fallback for the app shell. Hashed /assets/ files are
+// cached on first network response (cache-first); unhashed public files are network-first.
 // Bump CACHE_VERSION whenever the offline shell needs to be invalidated.
 
-const CACHE_VERSION = 'rf-shell-v1';
+// v2: drops the v1 cache, which kept serving the pre-DineUp favicon/logos cache-first.
+const CACHE_VERSION = 'dineup-shell-v2';
 const OFFLINE_URLS = ['/', '/index.html', '/favicon.ico', '/icon.svg', '/manifest.json'];
 
 self.addEventListener('install', (event) => {
@@ -40,22 +41,32 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    // Static assets: cache-first.
-    if (url.pathname.startsWith('/assets/') || /\.(svg|png|jpg|jpeg|webp|ico|woff2?)$/.test(url.pathname)) {
+    // Hashed build assets never change at the same URL: cache-first.
+    if (url.pathname.startsWith('/assets/')) {
         event.respondWith(
-            caches.match(req).then((cached) => {
-                if (cached) return cached;
-                return fetch(req).then((res) => {
-                    if (res.ok) {
-                        const copy = res.clone();
-                        caches.open(CACHE_VERSION).then((cache) => cache.put(req, copy));
-                    }
-                    return res;
-                });
-            })
+            caches.match(req).then((cached) => cached || fetchAndCache(req))
+        );
+        return;
+    }
+
+    // Icons, logos and other files in public/ keep their URL across deploys (a new logo is still
+    // /favicon.ico): network-first, cache only as an offline fallback.
+    if (/\.(svg|png|jpg|jpeg|webp|ico|woff2?)$/.test(url.pathname)) {
+        event.respondWith(
+            fetchAndCache(req).catch(() => caches.match(req).then((r) => r || Response.error()))
         );
     }
 });
+
+function fetchAndCache(req) {
+    return fetch(req).then((res) => {
+        if (res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_VERSION).then((cache) => cache.put(req, copy));
+        }
+        return res;
+    });
+}
 
 self.addEventListener('message', (event) => {
     if (event.data === 'SKIP_WAITING') self.skipWaiting();

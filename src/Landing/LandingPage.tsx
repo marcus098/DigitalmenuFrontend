@@ -16,7 +16,7 @@ import ManageCookiesLink from '../Components/CookieConsent/ManageCookiesLink';
 // ─── Head (title + meta description) ────────────────────────────────────────────
 const PAGE_TITLE = `${BRAND_NAME} — Tutto il tuo locale, in un'unica app`;
 const PAGE_DESCRIPTION =
-    `${BRAND_NAME} è la piattaforma per ristoranti, pizzerie, bar e pub: QR dinamico al tavolo, menu digitale e ordini, ` +
+    `${BRAND_NAME} è la piattaforma per ristoranti, pizzerie, bar e pub: QR al tavolo, menu digitale e ordini, ` +
     `app per la sala, comande stampate in cucina, cassa e pagamenti sul conto del locale, prenotazioni, asporto, ` +
     `tessere fedeltà, sito del locale e ${AI_NAME}, l'intelligenza artificiale integrata.`;
 
@@ -68,7 +68,7 @@ const FAQ: { q: string; a: string }[] = [
     },
     {
         q: 'Cos’è il QR dinamico?',
-        a: 'Un piccolo schermo e-ink appoggiato sul tavolo. Il QR cambia a ogni nuovo cliente, quindi può ordinare solo chi è seduto lì: niente ordini fantasma da un QR fotografato la settimana prima.',
+        a: 'È in arrivo. Un piccolo schermo e-ink appoggiato sul tavolo. Il QR cambierà a ogni nuovo cliente, quindi potrà ordinare solo chi è seduto lì: niente ordini fantasma da un QR fotografato la settimana prima.',
     },
     {
         q: 'Dove finiscono i soldi dei pagamenti online?',
@@ -80,7 +80,7 @@ const FAQ: { q: string; a: string }[] = [
     },
     {
         q: `Cosa fa ${AI_NAME}?`,
-        a: `${AI_NAME} è il motore di intelligenza artificiale integrato in ${BRAND_NAME}. Legge ordini, incassi e prenotazioni del locale e ogni mattina ti manda un riepilogo, ti suggerisce cosa cambiare nel menu e ti aiuta a scrivere le descrizioni dei piatti.`,
+        a: `${AI_NAME} è il motore di intelligenza artificiale integrato in ${BRAND_NAME}. Legge ordini, incassi e prenotazioni del locale e ogni mattina trovi un riepilogo in dashboard e nell’app, ti suggerisce cosa cambiare nel menu e ti aiuta a scrivere le descrizioni dei piatti.`,
     },
     {
         q: 'Posso cambiare menu e prezzi durante il servizio?',
@@ -94,7 +94,7 @@ const FAQ: { q: string; a: string }[] = [
 
 const START = [
     { t: 'Ci racconti il locale', d: 'Tavoli, reparti, stampanti, asporto. Bastano dieci minuti.' },
-    { t: 'Prepariamo tutto insieme', d: 'Menu, schermini sui tavoli, stampanti e inviti allo staff.' },
+    { t: 'Prepariamo tutto insieme', d: 'Menu, QR sui tavoli, stampanti e inviti allo staff.' },
     { t: 'Primo servizio', d: 'Il primo ordine parte dal tavolo. Noi restiamo a portata di telefono.' },
 ];
 

@@ -66,7 +66,7 @@ const EinkQr: React.FC = () => {
 
     const token = ['k7Qa2', 'Xm91c', 'p3TzR', 'w8LeN', 'Hd25v'][n % 5];
     return (
-        <div ref={ref} className="eink" role="img" aria-label="Schermino e-ink sul tavolo 7 con un QR che cambia a ogni cliente">
+        <div ref={ref} className="eink" role="img" aria-label="In arrivo: schermino e-ink sul tavolo 7 con un QR che cambia a ogni cliente">
             <div className="eink-screen">
                 <div className="w-full" style={{ opacity: flash ? 0.15 : 1, transition: 'opacity .2s steps(2)' }}>
                     <QRCode value={`DINEUP-TAVOLO-7-${token}`} size={256} style={{ width: '100%', height: 'auto', display: 'block' }} bgColor="#E9E7E1" fgColor="#1d1d1b" level="L" />
@@ -110,10 +110,10 @@ const Features: React.FC = () => (
         <div className="feat feat-hero sm:col-span-2 lg:row-span-2 grid gap-6 overflow-hidden sm:grid-cols-[1fr_auto] lg:p-7">
             <div className="flex flex-col h-full">
                 <span className="feat-ic"><QrCode size={22} strokeWidth={2.1} aria-hidden="true" /></span>
-                <h3 className="feat-t mt-4 text-[24px] sm:text-[26px]">QR dinamico e menu digitale</h3>
+                <h3 className="feat-t mt-4 text-[24px] sm:text-[26px]">QR al tavolo e menu digitale</h3>
                 <p className="feat-d mt-2 max-w-[360px] text-[15.5px]">
-                    Sul tavolo c’è uno schermino e-ink con un QR che cambia a ogni cliente: ordina solo chi è
-                    seduto lì. Il menu si apre nel browser, senza app da scaricare.
+                    Il cliente inquadra il QR sul tavolo e ordina: il menu si apre nel browser, senza app da
+                    scaricare. In arrivo: lo schermino e-ink con un QR che cambia a ogni cliente.
                 </p>
                 <div className="mt-4 flex flex-wrap gap-1.5 sm:mt-auto sm:pt-5">
                     {['Allergeni', 'Più lingue', 'Esauriti in tempo reale', 'Ordine di gruppo', 'Aggiunte e note'].map(c => (

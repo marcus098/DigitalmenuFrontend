@@ -1,5 +1,7 @@
 import { LoginResponse } from "../types";
 
+import type { AppModule, PlanCode } from '../Utilities/entitlements';
+
 export type SubscriptionStatus = 'TRIAL' | 'ACTIVE' | 'SUSPENDED' | 'CANCELLED';
 export type AgencyPaymentProvider = 'NONE' | 'STRIPE' | 'SUMUP';
 export type AuditAction =
@@ -31,6 +33,13 @@ export interface AgencySummary {
     activeFrom: string | null; // YYYY-MM-DD
     subscriptionNumber: string | null;
     plan: string | null;
+    /** Pacchetto assegnato; null = locale nato prima dei pacchetti (tutto attivo). */
+    planCode: PlanCode | null;
+    /** Moduli scelti per il pacchetto su misura. */
+    planModules: AppModule[];
+    /** Pacchetto e moduli in vigore adesso, dopo prova e scadenze. */
+    effectivePlan: PlanCode;
+    effectiveModules: AppModule[];
     subscriptionStatus: SubscriptionStatus;
     trial: boolean;
     trialEndAt: string | null;
@@ -87,6 +96,8 @@ export interface SubscriptionUpdate {
     activeFrom: string | null;
     subscriptionNumber: string | null;
     plan: string | null;
+    planCode: PlanCode | null;
+    planModules: AppModule[];
     subscriptionStatus: SubscriptionStatus;
     trial: boolean;
     trialEndAt: string | null;

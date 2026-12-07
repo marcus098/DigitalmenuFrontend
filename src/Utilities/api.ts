@@ -928,7 +928,8 @@ instance.interceptors.response.use(response => {
             endImpersonation();
         } else if (status === 403) {
             const message = error?.response?.data?.message;
-            if (message) {
+            // un modulo non incluso nel pacchetto non è un blocco della sessione di supporto
+            if (message && error?.response?.data?.error !== 'MODULE_NOT_ACTIVE') {
                 window.dispatchEvent(new CustomEvent(IMPERSONATION_FORBIDDEN_EVENT, { detail: message }));
             }
         }

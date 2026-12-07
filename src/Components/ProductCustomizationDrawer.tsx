@@ -1,5 +1,6 @@
 // src/Components/ProductCustomizationDrawer.tsx
 
+import { useCanOrder } from '../Utilities/entitlements';
 import React, { useState, useEffect, useMemo } from 'react';
 import { ProductDto, IngredientDto } from "../types";
 import { useData } from "../Context/DataContext";
@@ -73,6 +74,9 @@ const ProductCustomizationDrawer: React.FC<ProductCustomizationDrawerProps> = ({
     const [selection, setSelection] = useState<VariantSelectionMap>({});
     const { ingredientsMap, selectedAllergens, menuLang } = useData();
     const { addNotification } = useNotification();
+    // Menu pubblico di sola consultazione: il piatto si legge ma non si aggiunge all'ordine
+    const { canOrder } = useCanOrder();
+    const readOnly = !canOrder && !onConfirm && !waiter;
     const t = useMenuT();
     const variantGroups = useMemo(() => getVariantGroups(dish), [dish]);
 
@@ -265,6 +269,7 @@ const ProductCustomizationDrawer: React.FC<ProductCustomizationDrawerProps> = ({
                         </div>
 
                         {/* Footer con azioni */}
+                        {!readOnly && (
                         <div
                             className="p-4 mt-auto backdrop-blur-sm flex justify-between items-center shrink-0"
                             style={{ borderTop: '1px solid var(--menu-border)', background: 'var(--menu-card)' }}
@@ -294,6 +299,7 @@ const ProductCustomizationDrawer: React.FC<ProductCustomizationDrawerProps> = ({
                                     : <>{confirmLabel} {quantity > 1 ? `${quantity} pz.` : ''} - €{totalPrice.toFixed(2).replace(".", ",")}</>}
                             </button>
                         </div>
+                        )}
                     </motion.div>
                 </motion.div>
             )}

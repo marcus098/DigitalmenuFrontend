@@ -21,7 +21,7 @@ type CardProps = { className?: string };
 
 export const QrCard: React.FC<CardProps> = ({ className = '' }) => (
     <div className={`acard ${className}`}>
-        <Head icon={QrCode} title="Menu del tavolo 7" sub="QR dinamico · cambia a ogni cliente" />
+        <Head icon={QrCode} title="Menu del tavolo 7" sub="QR del tavolo · senza app da scaricare" />
         <div className="ac-hr" />
         <div className="ac-row"><span>Carbonara</span><span>13,00 €</span></div>
         <div className="ac-row"><span>Tagliata al rosmarino</span><span>22,00 €</span></div>

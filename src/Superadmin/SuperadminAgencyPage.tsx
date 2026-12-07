@@ -1,3 +1,4 @@
+import { ALL_MODULES, MODULE_DESCRIPTIONS, MODULE_LABELS, PLAN_LABELS, PlanCode } from '../Utilities/entitlements';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
@@ -26,6 +27,8 @@ const formFromSummary = (s: AgencySummary): SubscriptionUpdate => ({
     activeFrom: toDateInput(s.activeFrom),
     subscriptionNumber: s.subscriptionNumber ?? '',
     plan: s.plan ?? '',
+    planCode: s.planCode ?? null,
+    planModules: s.planModules ?? [],
     subscriptionStatus: s.subscriptionStatus,
     trial: s.trial,
     trialEndAt: toDateInput(s.trialEndAt),
@@ -122,6 +125,8 @@ const SuperadminAgencyPage: React.FC = () => {
             activeFrom: fromDateInput(form.activeFrom ?? ''),
             subscriptionNumber: emptyToNull(form.subscriptionNumber ?? ''),
             plan: emptyToNull(form.plan ?? ''),
+            planCode: form.planCode,
+            planModules: form.planCode === 'CUSTOM' ? form.planModules : [],
             subscriptionStatus: form.subscriptionStatus,
             trial: form.trial,
             trialEndAt: form.trial ? fromDateInput(form.trialEndAt ?? '') : null,
@@ -267,9 +272,52 @@ const SuperadminAgencyPage: React.FC = () => {
                                     <input type="text" className="input-style mt-1" maxLength={100} value={form.subscriptionNumber ?? ''} onChange={e => setField('subscriptionNumber', e.target.value)} />
                                 </label>
                                 <label className="block">
-                                    <span className="label-style">Piano</span>
-                                    <input type="text" className="input-style mt-1" maxLength={100} placeholder="es. Base, Pro" value={form.plan ?? ''} onChange={e => setField('plan', e.target.value)} />
+                                    <span className="label-style">Pacchetto</span>
+                                    <select
+                                        className="input-style mt-1"
+                                        value={form.planCode ?? ''}
+                                        onChange={e => setField('planCode', (e.target.value || null) as PlanCode | null)}
+                                    >
+                                        <option value="">Nessuno (tutto attivo, come prima dei pacchetti)</option>
+                                        {(Object.keys(PLAN_LABELS) as PlanCode[]).map(pc => (
+                                            <option key={pc} value={pc}>{PLAN_LABELS[pc]}</option>
+                                        ))}
+                                    </select>
                                 </label>
+                                <label className="block">
+                                    <span className="label-style">Nota sul piano</span>
+                                    <input type="text" className="input-style mt-1" maxLength={100} placeholder="es. prezzo concordato" value={form.plan ?? ''} onChange={e => setField('plan', e.target.value)} />
+                                </label>
+                                {form.planCode === 'CUSTOM' && (
+                                    <fieldset className="sm:col-span-2">
+                                        <legend className="label-style">Moduli del pacchetto su misura</legend>
+                                        <div className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                            {ALL_MODULES.map(m => (
+                                                <label key={m} className="flex items-start gap-2 rounded-lg border border-gray-200 p-3 text-sm">
+                                                    <input
+                                                        type="checkbox"
+                                                        className="mt-0.5"
+                                                        checked={form.planModules.includes(m)}
+                                                        onChange={e => setField('planModules', e.target.checked
+                                                            ? [...form.planModules, m]
+                                                            : form.planModules.filter(x => x !== m))}
+                                                    />
+                                                    <span>
+                                                        <span className="font-semibold text-gray-800">{MODULE_LABELS[m]}</span>
+                                                        <span className="block text-xs text-gray-500">{MODULE_DESCRIPTIONS[m]}</span>
+                                                    </span>
+                                                </label>
+                                            ))}
+                                        </div>
+                                    </fieldset>
+                                )}
+                                <p className="sm:col-span-2 text-xs text-gray-500">
+                                    In vigore adesso: <strong>{PLAN_LABELS[s.effectivePlan] ?? s.effectivePlan}</strong>
+                                    {s.effectiveModules?.length
+                                        ? ` (${s.effectiveModules.map(m => MODULE_LABELS[m] ?? m).join(', ')})`
+                                        : ' (solo menu e sito)'}.
+                                    {' '}Durante la prova sono attivi tutti i moduli; a prova o abbonamento scaduti il locale scende al gratuito.
+                                </p>
                                 <label className="block">
                                     <span className="label-style">Stato</span>
                                     <select

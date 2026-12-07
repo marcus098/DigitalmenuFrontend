@@ -25,7 +25,7 @@ type Scene = {
 const SCENES: Scene[] = [
     {
         id: 'qr', time: '20:41', title: 'Il tavolo ordina',
-        text: 'Lo schermino e-ink sul tavolo mostra un QR che cambia a ogni cliente. Si inquadra, si sceglie, si ordina.',
+        text: 'Il QR sul tavolo si inquadra, si sceglie, si ordina. In arrivo: lo schermino e-ink con il QR che cambia a ogni cliente.',
         img: '/landing/qr.webp',
         alt: 'Una cliente al tavolo sfoglia il menu sul telefono accanto allo schermino e-ink con il QR',
         place: 'left-6 bottom-6',

@@ -1,8 +1,10 @@
-import React, { Suspense, lazy } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import './App.css';
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes, unstable_HistoryRouter as HistoryRouter } from "react-router-dom";
+import { createVenueHistory, resolveVenueHost, venueHostLabel } from "./Utilities/venueHost";
 import { UtilitiesProvider } from "./Context/UtilitiesContext";
 import { LoginProvider } from "./Context/LoginContext";
+import { EntitlementsProvider } from "./Context/EntitlementsContext";
 import { DataProvider } from "./Context/DataContext";
 import { NotificationProvider } from "./Context/NotificationContext";
 import { HistoryProvider } from "./Context/HistoryContext";
@@ -130,6 +132,7 @@ const ClientRoutes = () => (
 
 const DashboardRoutes = () => (
   <LoginProvider>
+    <EntitlementsProvider>
     <HistoryProvider>
       <DataProvider dashboard={true}>
         <NotificationProvider>
@@ -170,6 +173,7 @@ const DashboardRoutes = () => (
         </NotificationProvider>
       </DataProvider>
     </HistoryProvider>
+    </EntitlementsProvider>
   </LoginProvider>
 );
 
@@ -190,9 +194,39 @@ const SuperadminRoutes = () => (
   </LoginProvider>
 );
 
+/**
+ * Sul sottodominio di un locale (da-mario.example.com) il router lavora con i soliti percorsi "/<locale>/..."
+ * ma nella barra degli indirizzi il prefisso non compare. Ovunque altrove: router normale.
+ */
+const AppRouter: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const label = useMemo(() => venueHostLabel(), []);
+  // undefined = in attesa del server, null = nessun locale con questo indirizzo
+  const [localname, setLocalname] = useState<string | null | undefined>(undefined);
+
+  useEffect(() => {
+    if (!label) return;
+    resolveVenueHost(label).then(setLocalname);
+  }, [label]);
+
+  const history = useMemo(() => (localname ? createVenueHistory(localname) : null), [localname]);
+
+  if (!label) return <BrowserRouter>{children}</BrowserRouter>;
+  if (localname === undefined) return <PageLoader />;
+  if (!history) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center gap-2 px-6 text-center">
+        <h1 className="text-xl font-bold text-gray-900">Locale non trovato</h1>
+        <p className="text-sm text-gray-600">Controlla l’indirizzo: a questo nome non corrisponde nessun locale.</p>
+      </div>
+    );
+  }
+  // HistoryRouter chiede il tipo History del pacchetto "history": la nostra cronologia ne ha la stessa forma
+  return <HistoryRouter history={history as any}>{children}</HistoryRouter>;
+};
+
 function App() {
   return (
-    <BrowserRouter>
+    <AppRouter>
       <CookieConsentProvider>
         <NotificationProvider>
           <UtilitiesProvider>
@@ -217,7 +251,7 @@ function App() {
           </UtilitiesProvider>
         </NotificationProvider>
       </CookieConsentProvider>
-    </BrowserRouter>
+    </AppRouter>
   );
 }
 

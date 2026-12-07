@@ -5,10 +5,12 @@ import { useLoginContext } from '../Context/LoginContext';
 import {
     Menu, Bell, X, Plus, UserCircle, LogOut, Settings,
     LayoutDashboard, UtensilsCrossed, LayoutGrid, ClipboardList,
-    CalendarDays, Receipt, Palette, BarChart2, Users, FileBarChart, ChevronDown, Clock, CreditCard, Printer, Languages, Bike, Award,
+    CalendarDays, Receipt, Palette, Lock, BarChart2, Users, FileBarChart, ChevronDown, Clock, CreditCard, Printer, Languages, Bike, Award,
 } from 'lucide-react';
 import { IS_ADMIN, IS_DELIVERY, IS_WAITER } from '../types';
 import { useDeliveryEnabled } from '../Hooks/useDeliveryEnabled';
+import { useEntitlements } from '../Context/EntitlementsContext';
+import { modulesForPage } from '../Dashboard/pageModules';
 
 /* ── Navigation definition ─────────────────────────── */
 const PRIMARY_LINKS = [
@@ -89,11 +91,15 @@ const Header: React.FC = () => {
     const isWaiter = checkVariable(IS_WAITER);
 
     const isRider  = checkVariable(IS_DELIVERY) && !isAdmin && !isWaiter;
-    const deliveryEnabled = useDeliveryEnabled(isAdmin || isWaiter);
+    const { hasAny, has } = useEntitlements();
+    const deliveryEnabled = useDeliveryEnabled((isAdmin || isWaiter) && has('ONLINE'));
+    /** Sezione fuori dal pacchetto del locale: nascosta nella barra, col lucchetto nel menu "Altro". */
+    const locked = (href: string) => !hasAny(modulesForPage(href));
 
     const visiblePrimary = isRider
         ? [DELIVERY_LINK]
-        : [...PRIMARY_LINKS.filter(l => isAdmin || (l.waiter && isWaiter)), ...(deliveryEnabled ? [DELIVERY_LINK] : [])];
+        : [...PRIMARY_LINKS.filter(l => (isAdmin || (l.waiter && isWaiter)) && !locked(l.href)),
+            ...(deliveryEnabled ? [DELIVERY_LINK] : [])];
 
     /* ── Shared nav link style ── */
     const navLinkClass = ({ isActive }: { isActive: boolean }) =>
@@ -184,6 +190,7 @@ const Header: React.FC = () => {
                                     >
                                         <link.icon className="w-4 h-4 flex-shrink-0 text-gray-400" />
                                         {link.name}
+                                        {locked(link.href) && <Lock className="ml-auto h-3.5 w-3.5 flex-shrink-0 text-gray-400" aria-label="Non incluso nel pacchetto" />}
                                     </NavLink>
                                 ))}
                             </div>
@@ -324,6 +331,7 @@ const Header: React.FC = () => {
                                         >
                                             <link.icon className="w-5 h-5 flex-shrink-0" />
                                             {link.name}
+                                        {locked(link.href) && <Lock className="ml-auto h-3.5 w-3.5 flex-shrink-0 text-gray-400" aria-label="Non incluso nel pacchetto" />}
                                         </NavLink>
                                     ))}
                                 </>

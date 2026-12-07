@@ -1,3 +1,4 @@
+import { useCanOrder } from '../../Utilities/entitlements';
 import React from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ReceiptText, ShieldAlert, ShoppingBag } from 'lucide-react';
@@ -47,7 +48,9 @@ const ClientStickyHeader: React.FC<ClientStickyHeaderProps> = ({
     const navigate = useNavigate();
     const { pathname } = useLocation();
     // Accesso alla cronologia ordini: solo al tavolo, mai nell'area camerieri né sulla cronologia stessa
-    const showHistory = !!localname && !pathname.startsWith('/Waiters') && !pathname.endsWith('/history') && isAtTable();
+    // Menu di sola consultazione (pacchetto senza ordini): niente carrello né cronologia
+    const { canOrder } = useCanOrder();
+    const showHistory = canOrder && !!localname && !pathname.startsWith('/Waiters') && !pathname.endsWith('/history') && isAtTable();
     return (
         <header
             className="sticky top-0 z-30 menu-page"
@@ -133,6 +136,7 @@ const ClientStickyHeader: React.FC<ClientStickyHeaderProps> = ({
                         </button>
                     )}
 
+                    {canOrder && (
                     <button
                         type="button"
                         onClick={onCartClick}
@@ -155,6 +159,7 @@ const ClientStickyHeader: React.FC<ClientStickyHeaderProps> = ({
                             </span>
                         )}
                     </button>
+                    )}
                 </div>
             </div>
         </header>

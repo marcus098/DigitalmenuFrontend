@@ -10,6 +10,9 @@ import {Navigate, Outlet, useLocation, useParams} from "react-router-dom";
 import {IS_ADMIN, IS_DELIVERY, IS_WAITER} from "../types";
 import ImpersonationBanner from "../Components/ImpersonationBanner";
 import {useUtilitiesContext} from "../Context/UtilitiesContext";
+import {useEntitlements} from "../Context/EntitlementsContext";
+import {modulesForPage} from "./pageModules";
+import UpgradeNotice from "../Components/UpgradeNotice";
 import {useEffect} from "react";
 import Header from "../Components/Header";
 import Footer from "../Components/Footer";
@@ -23,6 +26,8 @@ const RIDER_PAGES = ["consegne", "profile"];
 const Layout: React.FC = () => {
     const { loading, isSuperadmin, checkVariable } = useLoginContext()
     const { screen } = useUtilitiesContext()
+    const { hasAny, trial, endsAt } = useEntitlements()
+    const trialEnd = trial && endsAt ? new Date(endsAt).toLocaleDateString('it-IT', { day: 'numeric', month: 'long' }) : null
     const { localname } = useParams()
     const location = useLocation()
 
@@ -34,6 +39,7 @@ const Layout: React.FC = () => {
     if (!loading && isSuperadmin) return <Navigate to="/superadmin" replace />
 
     const page = (location.pathname.split("/Dashboard/")[1] || "").split("/")[0].toLowerCase()
+    const pageModules = modulesForPage(page)
     const isRider = !loading && checkVariable(IS_DELIVERY) && !checkVariable(IS_ADMIN) && !checkVariable(IS_WAITER)
 
     // Rider: vede solo le consegne (anche la Home dopo il login porta lì)
@@ -52,6 +58,11 @@ const Layout: React.FC = () => {
                     <div className="sticky top-0 z-40">
                         <ImpersonationBanner />
                         <Header />
+                        {trialEnd && checkVariable(IS_ADMIN) && (
+                            <div className="bg-primary-50 border-b border-primary-100 px-4 py-1.5 text-center text-xs text-primary-800">
+                                Prova gratuita: tutte le funzioni sono attive fino al {trialEnd}. Dopo, il locale passa al pacchetto gratuito (menu e sito).
+                            </div>
+                        )}
                     </div>
 
                     {/* Sidebar per Desktop */}
@@ -59,7 +70,10 @@ const Layout: React.FC = () => {
 
                     {/* Contenuto principale */}
                     <div className={`flex-1 bg-slate-100 ${page === "consegne" ? "px-3 py-4 sm:p-6" : "p-6"}`}>
-                        <Outlet />
+                        {/* Pagina di un modulo fuori dal pacchetto: avviso al posto del contenuto (il server la bloccherebbe comunque) */}
+                        {pageModules && !hasAny(pageModules)
+                            ? <UpgradeNotice modules={pageModules} isAdmin={checkVariable(IS_ADMIN)} />
+                            : <Outlet />}
                     </div>
 
                     {/* Footer per dispositivi mobili

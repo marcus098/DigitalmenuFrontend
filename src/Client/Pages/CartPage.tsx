@@ -1,3 +1,4 @@
+import { useCanOrder } from '../../Utilities/entitlements';
 import React, { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -62,6 +63,11 @@ const CartPage: React.FC<CartPageProps> = ({ waiter }) => {
     const { addNotification } = useNotification();
     const { loading, setSelectedAllergens, styles } = useData();
     const cartCount = useCartCount(waiter ? 'waiter' : undefined);
+    // Locale con il menu di sola consultazione: il carrello non esiste, si torna al menu
+    const { loaded: modulesLoaded, canOrder } = useCanOrder();
+    useEffect(() => {
+        if (!waiter && modulesLoaded && !canOrder) navigate(`/${localname}/Categories`, { replace: true });
+    }, [waiter, modulesLoaded, canOrder, localname]);
 
     const primaryColor = styles?.primary?.trim() || '#f97316';
     const tableSession = !waiter ? getTableSession() : null;

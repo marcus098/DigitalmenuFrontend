@@ -1,3 +1,4 @@
+import { useVenueModules } from '../../Utilities/entitlements';
 import React, { useEffect } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useData } from '../../Context/DataContext';
@@ -338,7 +339,9 @@ const VenueLandingPage: React.FC = () => {
     const { localname } = useParams<{ localname: string }>();
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
-    const { deliveryEnabled } = useDeliverySettings(localname);
+    const venueModules = useVenueModules();
+    // senza il modulo Online il server risponderebbe 403: nessuna richiesta
+    const { deliveryEnabled } = useDeliverySettings(venueModules.loaded && venueModules.has('ONLINE') ? localname : undefined);
 
     useEffect(() => {
         const tableId = searchParams.get('table');
@@ -399,7 +402,8 @@ const VenueLandingPage: React.FC = () => {
         sectionBookingTitle: eff.sectionBookingTitle || '',
         sectionWhyTitle: eff.sectionWhyTitle || '',
         showWhyUs: eff.showWhyUs ?? true,
-        showBooking: eff.showBooking ?? true,
+        // le prenotazioni online sono del modulo Online
+        showBooking: (eff.showBooking ?? true) && venueModules.has('ONLINE'),
         showTicker: eff.showTicker ?? true,
         localname: localname || '',
         address: eff.address || '',

@@ -1,7 +1,7 @@
  import React, { createContext, useState, ReactNode, useContext, useEffect } from 'react';
 import {deleteCookie, setCookie} from "../Utilities/Utilities";
-import {changePassword, check, login, updateProfileApi} from "../Utilities/api";
-import {useNavigate, useParams} from "react-router-dom";
+import {changePassword, check, getToken, login, logout as logoutApi, updateProfileApi} from "../Utilities/api";
+import {useNavigate, useParams} from "react-router";
 import {User, LoginResponse, LoginContextType, IS_SUPERADMIN} from "../types";
 import {
     clearImpersonationStorage, endImpersonation, getImpersonation, ImpersonationInfo, isImpersonationExpired,
@@ -23,8 +23,34 @@ const isSuperadminValue = (controlsVariable: number | undefined | null) =>
 
 const onSuperadminPath = () => window.location.pathname.toLowerCase().startsWith("/superadmin")
 
-export const LoginProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-    const [loading, setLoading] = useState<boolean>(true)
+/** Pagine di accesso: se la sessione non c'è, da qui non si rimanda a /login. */
+const onAuthEntryPage = () => {
+    const href = window.location.href
+    return href.includes("/register") || href.includes("/login") || window.location.pathname.startsWith("/sso/")
+}
+
+/**
+ * Pagina da aprire dopo l'accesso: `from` (già filtrato come percorso interno) solo se appartiene all'area
+ * dell'utente, altrimenti la home del ruolo (console per il superadmin, dashboard del locale per gli altri).
+ */
+const landingPathFor = (data: LoginResponse, from?: string | null): string => {
+    const superadmin = isSuperadminValue(data.controlsVariable)
+    const area = superadmin ? "/superadmin" : "/" + data.localname + "/Dashboard"
+    const home = superadmin ? "/superadmin" : area + "/Home"
+    if (!from) return home
+    const path = from.split(/[?#]/)[0].toLowerCase()
+    const prefix = area.toLowerCase()
+    return path === prefix || path.startsWith(prefix + "/") ? from : home
+}
+
+type LoginProviderProps = {
+    children: ReactNode
+    /** Salta la verifica della sessione all'avvio (ritorno da Account Axiom: la sessione sta per essere creata). */
+    skipInitialCheck?: boolean
+}
+
+export const LoginProvider: React.FC<LoginProviderProps> = ({ children, skipInitialCheck = false }) => {
+    const [loading, setLoading] = useState<boolean>(!skipInitialCheck)
     const [transparentLoading, setTransparentLoading] = useState<boolean>(false)
     const [authorized, setAuthorized] = useState<boolean>(false)
     const [user, setUser] = useState<User | null>(null);
@@ -39,6 +65,7 @@ export const LoginProvider: React.FC<{ children: ReactNode }> = ({ children }) =
             endImpersonation()
             return
         }
+        if (skipInitialCheck) return
         _check()
     }, [])
 
@@ -99,13 +126,13 @@ export const LoginProvider: React.FC<{ children: ReactNode }> = ({ children }) =
             }else{
                 setAuthorized(false)
                 setUser(null)
-                if(!window.location.href.includes("/register") && !window.location.href.includes("/login")) {
+                if(!onAuthEntryPage()) {
                     navigate("/login")
                 }
                 setLoading(false)
             }
         }catch (error){
-            if(!window.location.href.includes("/register") && !window.location.href.includes("/login")) {
+            if(!onAuthEntryPage()) {
                 navigate("/login")
             }
             setLoading(false)
@@ -128,6 +155,49 @@ export const LoginProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         return message;
     }
 
+    /**
+     * Applica una risposta di login (POST /api/login o scambio del codice di Account Axiom): con status 200
+     * salva il cookie, imposta l'utente e apre la pagina del ruolo; 406/408 aprono le pagine dedicate.
+     * true = risposta gestita (sessione aperta o pagina dedicata aperta), false = accesso non riuscito.
+     */
+    const loginWithAuthResponse = (
+        data: LoginResponse | null | undefined,
+        options: { from?: string | null, replace?: boolean } = {},
+    ): boolean => {
+        if (!data) return false
+        const navOptions = { replace: !!options.replace }
+        if (data.status === 200) {
+            // Un nuovo accesso esplicito chiude qualsiasi sessione di supporto residua in questa scheda
+            clearImpersonationStorage()
+            setErrorType(null)
+            setAuthorized(true)
+            setCookie("rf_token", data.accessToken, data.time || 1)
+            setUser({
+                name: data.name,
+                email: data.email || "",
+                localname: data.localname, idAgency: data.idAgency,
+                controlsVariable: data.controlsVariable
+            })
+            setLoading(false)
+            navigate(landingPathFor(data, options.from), navOptions)
+            return true
+        }
+        if (data.status === 406) {
+            navigate("/confirmByAdmin", navOptions)
+            deleteCookie("rf_token")
+            return true
+        }
+        if (data.status === 408) {
+            const code = data.localname
+            const id = data.name
+            navigate("/emailNotConfirmed/" + id + "/" + code, navOptions)
+            deleteCookie("rf_token")
+            return true
+        }
+        deleteCookie("rf_token")
+        return false
+    }
+
     const _login = async (email: string, password: string, recaptchaToken?: string): Promise<string | null> => {
         setTransparentLoading(true)
         // Un nuovo login esplicito chiude qualsiasi sessione di supporto residua in questa scheda
@@ -141,50 +211,11 @@ export const LoginProvider: React.FC<{ children: ReactNode }> = ({ children }) =
                 return response.message || "Accesso temporaneamente bloccato. Riprova tra qualche minuto."
             }
             if(response && response.data){
-                if(response.data.status === 200){
-                    setErrorType(null)
-                    if(!authorized)
-                        setAuthorized(true);
-                    setCookie("rf_token", response.data?.accessToken, response.data.time || 1)
-                    setUser({
-                        name: response.data.name,
-                        email: response.data.email || "",
-                        localname: response.data.localname, idAgency: response.data.idAgency,
-                        controlsVariable: response.data.controlsVariable
-                    })
-                    setLoading(false)
-                    if (isSuperadminValue(response.data.controlsVariable)) {
-                        navigate("/superadmin")
-                    } else {
-                        navigate("/" + response.data.localname + "/Dashboard/Home")
-                    }
-                    return null
-
-                }else if(response.data.status === 401){
+                if (loginWithAuthResponse(response.data)) {
+                    // la pagina di destinazione (dashboard, console o pagine 406/408) prende il posto del login
+                    if (response.data.status === 200) return null
+                } else if(response.data.status === 401){
                     setErrorType("credenziali")
-                    deleteCookie("rf_token")
-
-                }/*else if(response.data.status === 402){
-
-                    deleteCookie("rf_token")
-
-                }else if(response.data.status === 403){
-
-                    deleteCookie("rf_token")
-
-                }*/
-                else if(response.data.status === 406){
-                    navigate("/confirmByAdmin")
-                    deleteCookie("rf_token")
-
-                }else if(response.data.status === 408 && response.data){
-                    const code = response.data.localname
-                    const id = response.data.name
-                    navigate("/emailNotConfirmed/" + id + "/" + code);
-                    deleteCookie("rf_token")
-
-                }else{
-                    deleteCookie("rf_token")
                 }
             }else{
                 setErrorType('connection')
@@ -235,22 +266,30 @@ export const LoginProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         return user.controlsVariable % value === 0
     }
 
-    const logout = () => {
+    const logout = async () => {
         if (getImpersonation()) {
             // Durante il supporto "Logout" = "Esci dal supporto": si torna al superadmin
             endImpersonation()
             return
         }
+        // Il token serve al backend per chiudere la sessione: si legge prima di cancellare il cookie
+        const token = getToken()
         clearImpersonationStorage()
         deleteCookie("rf_token")
         setAuthorized(false)
         setUser(null)
+        // Accesso con Account Axiom: si chiude anche la sessione di Account Axiom, che poi riporta al login
+        const ssoLogoutUrl = await logoutApi(token)
+        if (ssoLogoutUrl) {
+            window.location.assign(ssoLogoutUrl)
+            return
+        }
         window.location.href = "/login"
     };
 
     return (
         <LoginContext.Provider value={{
-            _login, logout, changePasswordFunc, updateProfileFunc, checkVariable, transparentLoading, loading, user, errorType,
+            _login, loginWithAuthResponse, logout, changePasswordFunc, updateProfileFunc, checkVariable, transparentLoading, loading, user, errorType,
             isSuperadmin: !impersonation && isSuperadminValue(user?.controlsVariable),
             impersonation,
             exitImpersonation: endImpersonation,

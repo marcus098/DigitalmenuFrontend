@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router';
 import { RefreshCw } from 'lucide-react';
 import { getAgencies, getAuditLog } from './superadminApi';
 import { AgencySummary, AuditEntry } from './types';

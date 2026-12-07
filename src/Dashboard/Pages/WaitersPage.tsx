@@ -10,7 +10,7 @@ import DeletePopup from "../../Components/DeletePopup";
 import {useNotification} from "../../Context/NotificationContext";
 import {useLoginContext} from "../../Context/LoginContext";
 import {IS_ADMIN} from "../../types";
-import {useNavigate, useParams} from "react-router-dom";
+import {useNavigate, useParams} from "react-router";
 const WaitersPage: React.FC = () => {
     const [waiters, setWaiters] = useState<Waiter[]>([]);
     const { loading, getWaiters, getWaiterInvitationUrl, deleteWaiter, confirmWaiter } = useData()

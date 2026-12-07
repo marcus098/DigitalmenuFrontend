@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router';
 import { useData } from '../../Context/DataContext';
 import ClientStickyHeader from '../../Components/Client/ClientStickyHeader';
 import AllergenModal from '../../Components/Client/AllergenModal';

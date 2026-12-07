@@ -3,8 +3,10 @@ import {useLoginContext} from "../Context/LoginContext";
 import {useNotification} from "../Context/NotificationContext";
 import NotificationDisplay from "../Components/NotificationDisplay";
 import CustomLoading from "../Components/CustomLoading";
-import {useSearchParams} from "react-router-dom";
+import {useSearchParams} from "react-router";
 import {getRecaptchaToken, useRecaptcha} from "../Utilities/recaptcha";
+import {ssoConfig} from "../Utilities/api";
+import {ssoErrorMessage, ssoLoginUrl} from "../Utilities/sso";
 
 const LoginPage: React.FC = () => {
     const [email, setEmail] = useState('');
@@ -14,6 +16,29 @@ const LoginPage: React.FC = () => {
     const { addNotification, notifications } = useNotification()
     const [searchParams] = useSearchParams()
     useRecaptcha()
+
+    // Il pulsante "Accedi con Account Axiom" compare solo se l'accesso SSO è attivo sul backend
+    const [ssoEnabled, setSsoEnabled] = useState(false)
+    const [ssoRedirecting, setSsoRedirecting] = useState(false)
+    // Letto all'apertura: la verifica della sessione può riportare su /login senza parametri
+    const [ssoError] = useState(() => ssoErrorMessage(searchParams.get('sso_error')))
+
+    useEffect(() => {
+        let ignore = false
+        ssoConfig()
+            .then(enabled => { if (!ignore) setSsoEnabled(enabled) })
+            .catch(() => { /* backend senza SSO: solo login con password */ })
+        // Tornando indietro da Account Axiom la pagina può essere ripristinata dalla cache del browser
+        const onPageShow = (e: PageTransitionEvent) => { if (e.persisted) setSsoRedirecting(false) }
+        window.addEventListener('pageshow', onPageShow)
+        return () => { ignore = true; window.removeEventListener('pageshow', onPageShow) }
+    }, [])
+
+    const handleSsoLogin = () => {
+        setSsoRedirecting(true)
+        // Navigazione completa: il backend rimanda ad Account Axiom e poi a /sso/callback
+        window.location.assign(ssoLoginUrl(searchParams.get('from')))
+    }
 
     const handleLogin = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -59,6 +84,11 @@ const LoginPage: React.FC = () => {
                     </svg>
                 </div>
                 <h2 className="text-3xl font-extrabold text-center mb-6 text-gray-800">Bentornato!</h2>
+                {ssoError && (
+                    <div role="alert" className="mb-6 bg-red-50 border-l-4 border-red-500 text-red-700 text-sm p-3 rounded-lg">
+                        {ssoError}
+                    </div>
+                )}
                 <form onSubmit={handleLogin}>
                     <div className="mb-6">
                         <label htmlFor="email" className="block text-sm font-semibold text-gray-600">
@@ -97,6 +127,23 @@ const LoginPage: React.FC = () => {
                         Accedi
                     </button>
                 </form>
+                {ssoEnabled && (
+                    <>
+                        <div className="relative flex items-center justify-center my-5">
+                            <span className="flex-grow border-t border-gray-200"></span>
+                            <span className="flex-shrink mx-4 text-xs font-semibold uppercase text-gray-400">oppure</span>
+                            <span className="flex-grow border-t border-gray-200"></span>
+                        </div>
+                        <button
+                            type="button"
+                            onClick={handleSsoLogin}
+                            disabled={ssoRedirecting}
+                            className="w-full bg-white text-gray-700 font-semibold py-3 px-4 rounded-lg border border-gray-300 shadow-sm hover:bg-orange-50 hover:border-orange-400 focus:outline-none focus:ring-4 focus:ring-orange-400 focus:ring-offset-2 transition-colors duration-300 disabled:opacity-60 disabled:cursor-wait"
+                        >
+                            {ssoRedirecting ? "Reindirizzamento..." : "Accedi con Account Axiom"}
+                        </button>
+                    </>
+                )}
                 <p className="text-sm text-center text-gray-600 mt-6">
                     Non hai un account? <a href="/signup" className="text-orange-500 font-medium hover:underline">Registra il tuo locale</a>
                 </p>

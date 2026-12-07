@@ -1,5 +1,5 @@
 import React, { useRef, useEffect } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router';
 import { CategoryDto } from '../../types';
 import { ArrowLeft } from 'lucide-react';
 import { useMenuLook } from './MenuThemeProvider';

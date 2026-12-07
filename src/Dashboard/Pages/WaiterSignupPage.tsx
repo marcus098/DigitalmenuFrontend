@@ -1,7 +1,7 @@
 import React, {useEffect, useState} from 'react';
 import {getAgencyByIdApi, registerWaiterApi} from "../../Utilities/api";
 import {SignupWaiter} from "../../types";
-import {useParams, useSearchParams} from "react-router-dom";
+import {useParams, useSearchParams} from "react-router";
 import {useNotification} from "../../Context/NotificationContext";
 import {getRecaptchaToken, useRecaptcha} from "../../Utilities/recaptcha";
 

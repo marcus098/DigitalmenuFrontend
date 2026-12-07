@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useData } from "../../Context/DataContext";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router";
 import { ArrowLeft, Save, Plus, Camera } from "lucide-react";
 
 import { useHistory } from "../../Context/HistoryContext";

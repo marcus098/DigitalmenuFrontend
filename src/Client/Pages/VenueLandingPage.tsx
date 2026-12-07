@@ -1,6 +1,6 @@
 import { useVenueModules } from '../../Utilities/entitlements';
 import React, { useEffect } from 'react';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { useData } from '../../Context/DataContext';
 import { resolveImageUrl } from '../../Utilities/Utilities';
 import CustomLoading from '../../Components/CustomLoading';

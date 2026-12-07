@@ -1,6 +1,6 @@
 // src/components/WaiterAccountPendingAdminApproval.tsx (Nuovo Nome)
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 
 const WaiterAccountPendingAdminApproval: React.FC = () => {
     return (

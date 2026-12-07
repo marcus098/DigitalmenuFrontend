@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { useData } from "../../Context/DataContext";
-import { useParams } from "react-router-dom";
+import { useParams } from "react-router";
 import { ArrowLeft, Save, Plus, Trash2, Camera, Loader2 } from "lucide-react";
 
 import { useHistory } from "../../Context/HistoryContext";

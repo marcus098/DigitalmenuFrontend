@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router';
 import { useNotification } from '../../Context/NotificationContext';
 import { useData } from '../../Context/DataContext';
 import { getOrCreateClientSessionId, getTableSession } from '../../Utilities/Utilities';

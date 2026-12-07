@@ -133,7 +133,7 @@ const Wave: React.FC = () => (
  * Animazioni allo scroll: la classe che nasconde gli elementi (.lp-anim) viene messa solo dopo
  * che l'IntersectionObserver è partito. Niente observer / reduced motion = tutto visibile subito.
  */
-function useReveal(rootRef: React.RefObject<HTMLDivElement>, enabled: boolean, deps: unknown): boolean {
+function useReveal(rootRef: React.RefObject<HTMLDivElement | null>, enabled: boolean, deps: unknown): boolean {
     const [ready, setReady] = useState(false);
     useEffect(() => {
         const root = rootRef.current;

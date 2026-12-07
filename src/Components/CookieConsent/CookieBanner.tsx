@@ -1,6 +1,6 @@
 import React from 'react';
 import { AnimatePresence as AnimatePresenceRaw, motion } from 'framer-motion';
-import { useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router';
 import { useCookieConsent } from '../../Context/CookieConsentContext';
 import CookiePreferencesModal from './CookiePreferencesModal';
 

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useData } from '../../Context/DataContext';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router';
 import ClientStickyHeader from '../../Components/Client/ClientStickyHeader';
 import AllergenModal from '../../Components/Client/AllergenModal';
 import useCartCount from '../../Utilities/useCartCount';

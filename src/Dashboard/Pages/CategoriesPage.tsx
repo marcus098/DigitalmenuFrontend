@@ -1,7 +1,7 @@
 // src/pages/CategoriesPage.tsx
 import React, { useState, useMemo } from "react";
 import { useData } from "../../Context/DataContext";
-import { useParams } from "react-router-dom";
+import { useParams } from "react-router";
 import CategoryCard from "../../Components/CategoryCard";
 import CustomLoading from "../../Components/CustomLoading";
 import DeletePopup from "../../Components/DeletePopup";

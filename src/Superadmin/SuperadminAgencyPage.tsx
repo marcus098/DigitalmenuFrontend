@@ -1,6 +1,6 @@
 import { ALL_MODULES, MODULE_DESCRIPTIONS, MODULE_LABELS, PLAN_LABELS, PlanCode } from '../Utilities/entitlements';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router';
 import {
     ArrowLeft, LogIn, Save, Pin, PinOff, Trash2, RefreshCw, Lock, Users, ScrollText, CreditCard,
 } from 'lucide-react';

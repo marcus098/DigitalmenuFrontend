@@ -1,5 +1,5 @@
 import React, {createContext, useState, ReactNode, useContext, useEffect, useMemo} from 'react';
-import {useNavigate, useParams} from "react-router-dom";
+import {useNavigate, useParams} from "react-router";
 import {ScreenType, UtilitiesContextType} from "../types";
 
 const UtilitiesContext = createContext<UtilitiesContextType | undefined>(undefined);

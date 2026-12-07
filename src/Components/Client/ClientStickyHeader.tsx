@@ -1,6 +1,6 @@
 import { useCanOrder } from '../../Utilities/entitlements';
 import React from 'react';
-import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router';
 import { ReceiptText, ShieldAlert, ShoppingBag } from 'lucide-react';
 import { useData } from '../../Context/DataContext';
 import { useMenuT } from '../../Client/menuI18n';

@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { IngredientDto } from "../../types";
 import CustomLoading from "../../Components/CustomLoading";
 import { useData } from "../../Context/DataContext";
-import { useParams } from "react-router-dom";
+import { useParams } from "react-router";
 import ToggleSwitch from "../../Components/ToggleSwitch";
 import { ArrowLeft, Plus, Save } from "lucide-react";
 import {useHistory} from "../../Context/HistoryContext";

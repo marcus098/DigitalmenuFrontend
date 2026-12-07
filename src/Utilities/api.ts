@@ -50,6 +50,9 @@ const UPDATE_STYLE = "/api/style/update"
 const SET_ADDABLE_INGREDIENT = "/api/ingredients/setAddable"
 const UPDATE_PROFILE = "/api/users/updateData"
 const LOGIN = "/api/login"
+const SSO_CONFIG = "/api/auth/public/sso/config"
+const SSO_EXCHANGE = "/api/auth/public/sso/exchange"
+const LOGOUT = "/api/auth/logout"
 const REGISTER_AGENCY = "/api/signupAgency"
 const REGISTER_WAITER = "/api/signupWaiter"
 const CHANGE_PASSWORD = "/api/users/changePassword"
@@ -161,6 +164,41 @@ export const login = async (emailUsername: string, password: string, recaptchaTo
 //export const login = async (emailUsername: string, password: string): Promise<Response<LoginResponse> | null> => {
 //    return clientApiCall<Response<LoginResponse>>({method: POST, data: {type: "LoginUser", emailUsername: emailUsername, password: password}, url: LOGIN, fixed: true})
 //}
+
+// ── Accesso con Account Axiom (SSO) ──────────────────────────────────────────────────────────────
+/** true se il backend ha l'accesso con Account Axiom attivo; errore di rete o risposta strana = disattivato. */
+export const ssoConfig = async (): Promise<boolean> => {
+    const res = await clientApiCall<any>({ method: GET, url: SSO_CONFIG, fixed: true });
+    const body = res.data;
+    return res.success && (body?.enabled === true || body?.data?.enabled === true);
+};
+
+/** Scambia il codice monouso di /sso/callback: la risposta è identica a quella di POST /api/login. */
+export const ssoExchange = async (code: string): Promise<ApiCallResult<LoginResponse>> => {
+    return clientApiCall<LoginResponse>({ method: POST, url: SSO_EXCHANGE, data: { code }, fixed: true });
+};
+
+/**
+ * Chiude la sessione sul backend (Bearer). Il token si passa esplicitamente perché il cookie viene cancellato
+ * prima della chiamata. Restituisce l'URL di logout di Account Axiom (solo per gli accessi SSO), altrimenti
+ * null; timeout breve, errori ignorati. Axios "nudo": gli interceptor di `instance` metterebbero il token
+ * del cookie (ormai vuoto) o quello di una sessione di supporto.
+ */
+export const logout = async (token: string): Promise<string | null> => {
+    if (!token) return null;
+    try {
+        const response = await axios.post(
+            (process.env.REACT_APP_BACKEND_URL_BASE || '') + LOGOUT,
+            null,
+            { headers: { Authorization: 'Bearer ' + token }, timeout: 3000 },
+        );
+        const body: any = response.data;
+        const url = body?.ssoLogoutUrl ?? body?.data?.ssoLogoutUrl;
+        return typeof url === 'string' && /^https?:\/\//i.test(url) ? url : null;
+    } catch {
+        return null;
+    }
+};
 
 export const check = async (): Promise<ApiCallResult<LoginResponse>> => {
     return apiCall<LoginResponse>({

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
-import { useParams, useNavigate } from 'react-router-dom';
+import { motion, type Variants } from 'framer-motion';
+import { useParams, useNavigate } from 'react-router';
 import { useData } from '../../Context/DataContext';
 import { ProductDto } from '../../types';
 import CustomLoading from '../../Components/CustomLoading';
@@ -13,7 +13,7 @@ import { ArrowLeft, ChefHat } from 'lucide-react';
 import { FrozenMark, MenuAllergenDetails, MenuAllergenFooter } from '../../Components/Client/MenuAllergens';
 import { getProductAllergens } from '../../Utilities/Utilities';
 
-const pageVariants = {
+const pageVariants: Variants = {
     hidden: { opacity: 0 },
     show: {
         opacity: 1,
@@ -21,7 +21,7 @@ const pageVariants = {
     },
 };
 
-const slideUp = {
+const slideUp: Variants = {
     hidden: { opacity: 0, y: 24 },
     show: {
         opacity: 1,

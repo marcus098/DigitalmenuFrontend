@@ -5,7 +5,7 @@ import { DraggableProvided } from "@hello-pangea/dnd";
 import {IS_ADMIN, ProductDto} from "../types";
 import { useData } from "../Context/DataContext";
 import { useHistory } from "../Context/HistoryContext";
-import { useParams } from "react-router-dom";
+import { useParams } from "react-router";
 import PillToggle from "./Dashboard/PillToggle";
 import {useLoginContext} from "../Context/LoginContext";
 import VariantAvailabilityPanel from "./Dashboard/VariantAvailabilityPanel";

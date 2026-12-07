@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import { Save, Paintbrush, FileText, Settings, Eye, Pencil, Image, Trash2, Layout, Smartphone, Monitor, RefreshCw, ExternalLink, Layers } from 'lucide-react';
-import { useParams } from 'react-router-dom';
+import { useParams } from 'react-router';
 import { useData } from '../../Context/DataContext';
 import { FeatureCard, StyleDto, UpdateStyle } from "../../types";
 import { useNotification } from "../../Context/NotificationContext";

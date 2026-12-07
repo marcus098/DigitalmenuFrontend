@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router';
 import { useData } from '../../Context/DataContext';
 import { clearTableSession, emptyCart, getOrCreateClientSessionId, getTableSession } from '../../Utilities/Utilities';
 import { useTableSessionSSE } from '../../Hooks/useTableSessionSSE';

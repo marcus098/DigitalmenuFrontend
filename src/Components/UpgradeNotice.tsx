@@ -1,6 +1,6 @@
 import React from 'react';
 import { Lock } from 'lucide-react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router';
 import { AppModule, MODULE_DESCRIPTIONS, MODULE_LABELS } from '../Utilities/entitlements';
 import { CONTACT_EMAIL } from '../Landing/brand';
 

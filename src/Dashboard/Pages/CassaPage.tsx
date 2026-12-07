@@ -22,7 +22,7 @@ import PaymentActionDialog, { isRefundablePayment, isVoidable } from '../../Comp
 import { deliveryFeeCents, deliveryTimeLabel, getDelivery, isDeliveryComand, slotTimeLabel } from '../../Components/Dashboard/delivery/deliveryUtils';
 
 // Caricato solo quando si apre lo scanner della tessera
-const QrScanner = React.lazy(() => import('react-qr-scanner'));
+const QrCameraScanner = React.lazy(() => import('../../Components/QrCameraScanner'));
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -210,13 +210,12 @@ const LoyaltySection: React.FC<{
             <div className="border border-gray-200 rounded-xl p-3 space-y-2">
                 {scanning ? (
                     <React.Suspense fallback={<p className="text-xs text-gray-400 text-center py-6">Avvio fotocamera…</p>}>
-                        <QrScanner
-                            onScan={(d: { text: string } | null) => { if (d) lookup(d.text); }}
+                        <QrCameraScanner
+                            onCode={text => lookup(text)}
                             onError={() => {
                                 setScanning(false);
                                 addNotification({ type: 'error', message: 'Impossibile avviare la fotocamera' });
                             }}
-                            constraints={{ video: { facingMode: 'environment' } }}
                             style={{ width: '100%', borderRadius: '12px' }}
                         />
                         <button onClick={() => setScanning(false)} className="w-full text-xs text-gray-500 font-semibold py-1">

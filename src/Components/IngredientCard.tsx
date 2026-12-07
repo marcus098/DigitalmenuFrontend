@@ -1,7 +1,7 @@
 // src/Components/IngredientCard.tsx
 import React from "react";
 import { Pencil, Trash2 } from "lucide-react";
-import { useParams } from "react-router-dom";
+import { useParams } from "react-router";
 import {IngredientDto, IS_ADMIN} from "../types";
 import { useHistory } from "../Context/HistoryContext";
 import ToggleSwitch from "./ToggleSwitch";

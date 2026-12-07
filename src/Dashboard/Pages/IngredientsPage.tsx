@@ -1,7 +1,7 @@
 // src/pages/IngredientsPage.tsx
 import React, { useState, useMemo } from "react";
 import { useData } from "../../Context/DataContext";
-import { useParams } from "react-router-dom";
+import { useParams } from "react-router";
 import IngredientCard from "../../Components/IngredientCard";
 import { useHistory } from "../../Context/HistoryContext";
 import CustomLoading from "../../Components/CustomLoading";

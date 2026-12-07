@@ -5,7 +5,7 @@ import { useData } from "../../Context/DataContext";
 import { IdWithOrder, IS_ADMIN, ProductDto } from "../../types";
 import { useLoginContext } from "../../Context/LoginContext";
 import ProductCard from "../../Components/ProductCard";
-import { useParams } from "react-router-dom";
+import { useParams } from "react-router";
 import DeletePopup from "../../Components/DeletePopup";
 import { useHistory } from "../../Context/HistoryContext";
 import CustomLoading from "../../Components/CustomLoading";

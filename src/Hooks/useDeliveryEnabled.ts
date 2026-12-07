@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams } from 'react-router';
 import { getPublicDeliverySettingsApi } from '../Utilities/api';
 
 /** Evento lanciato dalla pagina impostazioni dopo il salvataggio (aggiorna la voce "Consegne" del menu). */

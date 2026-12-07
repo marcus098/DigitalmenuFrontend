@@ -1,6 +1,6 @@
 import React, {Suspense, lazy, useEffect, useMemo, useState} from 'react';
-import {motion} from 'framer-motion';
-import {Link, useNavigate, useParams} from 'react-router-dom';
+import {motion, type Variants} from 'framer-motion';
+import {Link, useNavigate, useParams} from 'react-router';
 import {
     AlertCircle, Banknote, Bike, Clock, CreditCard, Gift, MapPin, MessageSquareText, Plus, Route, Save, Search, Trash2, Wallet,
 } from 'lucide-react';
@@ -145,7 +145,7 @@ const validate = (f: FormState): { errors: Errors, payload: ServerSettings | nul
 
 // ─── UI helpers ────────────────────────────────────────────────────────────────
 
-const cardVariant = {
+const cardVariant: Variants = {
     hidden: {opacity: 0, y: 16},
     show: {opacity: 1, y: 0, transition: {duration: 0.4, ease: [0.22, 1, 0.36, 1]}},
 }

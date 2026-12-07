@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { motion } from 'framer-motion';
-import { useNavigate, useParams } from 'react-router-dom';
+import { motion, type Variants } from 'framer-motion';
+import { useNavigate, useParams } from 'react-router';
 import { useData } from '../../Context/DataContext';
 import CustomLoading from '../../Components/CustomLoading';
 import { useLoginContext } from '../../Context/LoginContext';
@@ -23,7 +23,7 @@ import { Bike } from 'lucide-react';
 import { deliveryTimeLabel, getDelivery, isDeliveryComand, STAGE_META } from '../../Components/Dashboard/delivery/deliveryUtils';
 
 // ── Animation variants ────────────────────────────────────────────────────────
-const pageVariants = {
+const pageVariants: Variants = {
     hidden: { opacity: 0 },
     show: {
         opacity: 1,
@@ -31,7 +31,7 @@ const pageVariants = {
     },
 };
 
-const cardVariant = {
+const cardVariant: Variants = {
     hidden: { opacity: 0, y: 20, scale: 0.97 },
     show: {
         opacity: 1,
@@ -41,7 +41,7 @@ const cardVariant = {
     },
 };
 
-const listVariant = {
+const listVariant: Variants = {
     hidden: { opacity: 0 },
     show: {
         opacity: 1,
@@ -49,7 +49,7 @@ const listVariant = {
     },
 };
 
-const listItem = {
+const listItem: Variants = {
     hidden: { opacity: 0, x: -12 },
     show: { opacity: 1, x: 0, transition: { duration: 0.3, ease: 'easeOut' } },
 };

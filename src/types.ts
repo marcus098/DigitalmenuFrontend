@@ -152,6 +152,13 @@ export interface LoginContextType{
     user: User | null
     /** Restituisce il messaggio da mostrare se il server ha bloccato il tentativo (captcha / troppi tentativi). */
     _login: (email: string, password: string, recaptchaToken?: string) => Promise<string | null>
+    /**
+     * Applica una risposta identica a quella di POST /api/login (es. scambio del codice di Account Axiom):
+     * cookie, utente e navigazione per ruolo. `from` = pagina richiesta, usata solo se è nell'area dell'utente.
+     * true = sessione aperta o pagina dedicata aperta, false = accesso non riuscito.
+     */
+    loginWithAuthResponse: (data: LoginResponse | null | undefined, options?: { from?: string | null, replace?: boolean }) => boolean
+    /** Chiude la sessione (anche quella di Account Axiom se l'accesso è avvenuto così) e torna al login. */
     logout: () => void
     changePasswordFunc: (oldPassword: string, newPassword: string) => Promise<boolean>
     updateProfileFunc: (userProfile: UserProfile) => Promise<boolean>

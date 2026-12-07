@@ -1,7 +1,7 @@
 // src/Components/CategoryCard.tsx
 import React from "react";
 import { Pencil, Trash2 } from "lucide-react";
-import { useParams } from "react-router-dom";
+import { useParams } from "react-router";
 import {CategoryDto, IS_ADMIN} from "../types";
 import { useHistory } from "../Context/HistoryContext";
 import PillToggle from "./Dashboard/PillToggle";

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Navigate, NavLink, Outlet, useLocation } from 'react-router-dom';
+import { Navigate, NavLink, Outlet, useLocation } from 'react-router';
 import { Building2, ScrollText, LogOut, ShieldCheck } from 'lucide-react';
 import { useLoginContext } from '../Context/LoginContext';
 import CustomLoading from '../Components/CustomLoading';

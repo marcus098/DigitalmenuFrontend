@@ -6,7 +6,7 @@ import FooterNavbar from "./FooterNavbar";
 import {MOBILE_WIDTH} from "../Utilities/Utilities";
 import Sidebar from "./Sidebar";
 import NotificationDisplay from "../Components/NotificationDisplay";
-import {Navigate, Outlet, useLocation, useParams} from "react-router-dom";
+import {Navigate, Outlet, useLocation, useParams} from "react-router";
 import {IS_ADMIN, IS_DELIVERY, IS_WAITER} from "../types";
 import ImpersonationBanner from "../Components/ImpersonationBanner";
 import {useUtilitiesContext} from "../Context/UtilitiesContext";

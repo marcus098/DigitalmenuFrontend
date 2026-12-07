@@ -43,7 +43,7 @@ import {
     setVariantAvailableApi
 } from "../Utilities/api";
 import {serializeVariantGroups} from "../Components/Dashboard/variantUtils";
-import {useParams} from "react-router-dom";
+import {useParams} from "react-router";
 import {allergens} from "../Utilities/Utilities";
 import {Comand} from "../ComandType";
 import {useNotification} from "./NotificationContext";

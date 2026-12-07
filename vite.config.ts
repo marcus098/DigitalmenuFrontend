@@ -37,7 +37,7 @@ export default defineConfig(({ mode }) => {
                 output: {
                     manualChunks: (id: string) => {
                         if (!id.includes('node_modules')) return undefined;
-                        if (/[\\/]react(-dom|-router-dom)?[\\/]/.test(id)) return 'react-vendor';
+                        if (/[\\/]react(-dom|-router)?[\\/]/.test(id)) return 'react-vendor';
                         if (id.includes('framer-motion')) return 'framer-motion';
                         if (id.includes('@sentry')) return 'sentry';
                         if (id.includes('@stripe')) return 'stripe';
@@ -45,7 +45,9 @@ export default defineConfig(({ mode }) => {
                         if (/lucide-react|react-icons|@heroicons|@fortawesome/.test(id)) return 'icons';
                         if (id.includes('@radix-ui')) return 'radix';
                         if (/@hello-pangea[\\/]dnd|react-grid-layout|react-resizable/.test(id)) return 'dnd-grid';
-                        if (/react-qr-code|react-qr-scanner/.test(id)) return 'qr';
+                        if (id.includes('react-qr-code')) return 'qr';
+                        // Scanner (solo su richiesta: tessere fedeltà e cassa); il decoder .wasm è un asset a parte
+                        if (/@yudiel[\\/]react-qr-scanner|barcode-detector|zxing-wasm|webrtc-adapter|[\\/]sdp[\\/]/.test(id)) return 'qr-scanner';
                         if (id.includes('@lottiefiles')) return 'lottie';
                         if (/axios|clsx|tailwind-merge|tailwind-variants|class-variance-authority/.test(id)) return 'utils';
                         return undefined;

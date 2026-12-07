@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import QrScanner from 'react-qr-scanner';
 import QRCode from 'react-qr-code'; // <-- 1. Importa il componente QR Code
 import { QrCodeIcon, MagnifyingGlassIcon, StarIcon, CheckBadgeIcon } from '@heroicons/react/24/outline';
 import { PublicCardStatus } from "../types";
 import { getPublicCardStatusApi } from "../Utilities/api";
+
+// Caricato solo quando si apre lo scanner
+const QrCameraScanner = React.lazy(() => import('../Components/QrCameraScanner'));
 
 
 // --- Componente per Visualizzare la Carta Trovata (CON MODIFICHE) ---
@@ -119,9 +121,9 @@ const CardStatusPage: React.FC = () => {
         setIsLoading(false);
     };
 
-    const handleScan = (data: { text: string } | null) => {
-        if (data) {
-            const urlParts = data.text.split('#');
+    const handleScan = (text: string) => {
+        if (text) {
+            const urlParts = text.split('#');
             const code = urlParts[urlParts.length - 1];
             if (code) {
                 setCodeInput(code.toUpperCase());
@@ -130,7 +132,7 @@ const CardStatusPage: React.FC = () => {
         }
     };
 
-    const handleError = (err: any) => {
+    const handleError = (err: unknown) => {
         console.error(err);
         setError("Impossibile avviare la fotocamera. Assicurati di aver dato i permessi e che non sia usata da altre app.");
         setIsScanning(false);
@@ -146,12 +148,13 @@ const CardStatusPage: React.FC = () => {
 
                 {isScanning ? (
                     <div className="bg-white p-6 rounded-2xl shadow-xl">
-                        <QrScanner
-                            onScan={handleScan}
-                            onError={handleError}
-                            constraints={{ video: { facingMode: "environment" } }}
-                            style={{ width: '100%', borderRadius: '12px' }}
-                        />
+                        <React.Suspense fallback={<p className="text-sm text-gray-400 text-center py-10">Avvio fotocamera…</p>}>
+                            <QrCameraScanner
+                                onCode={handleScan}
+                                onError={handleError}
+                                style={{ width: '100%', borderRadius: '12px' }}
+                            />
+                        </React.Suspense>
                         <button onClick={() => setIsScanning(false)} className="btn-secondary w-full mt-4">
                             Annulla Scansione
                         </button>

@@ -1,6 +1,6 @@
 import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import './App.css';
-import { BrowserRouter, Navigate, Route, Routes, unstable_HistoryRouter as HistoryRouter } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes, unstable_HistoryRouter as HistoryRouter } from "react-router";
 import { createVenueHistory, resolveVenueHost, venueHostLabel } from "./Utilities/venueHost";
 import { UtilitiesProvider } from "./Context/UtilitiesContext";
 import { LoginProvider } from "./Context/LoginContext";
@@ -16,6 +16,7 @@ import MenuThemeProvider from "./Components/Client/MenuThemeProvider";
 
 // Pagine sempre necessarie (piccole, fuori da route lazy)
 import LoginPage from "./GeneralPages/LoginPage";
+import SsoCallbackPage from "./GeneralPages/SsoCallbackPage";
 import SignupPage from "./GeneralPages/SignupPage";
 import CardStatusPage from "./All/CardStatusPage";
 import WaiterSignupPage from "./Dashboard/Pages/WaiterSignupPage";
@@ -225,6 +226,8 @@ const AppRouter: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 };
 
 function App() {
+  // Il ritorno da Account Axiom arriva solo sul dominio principale, mai sul sottodominio di un locale
+  const onVenueHost = useMemo(() => venueHostLabel() !== null, []);
   return (
     <AppRouter>
       <CookieConsentProvider>
@@ -233,6 +236,9 @@ function App() {
             <Routes>
               <Route path={"/"} element={<Suspense fallback={<PageLoader />}><LandingPage /></Suspense>} />
               <Route path={"/login"} element={<LoginProvider><LoginPage /></LoginProvider>} />
+              {!onVenueHost && (
+                <Route path={"/sso/callback"} element={<LoginProvider skipInitialCheck><SsoCallbackPage /></LoginProvider>} />
+              )}
               <Route path={"/cardStatus"} element={<CardStatusPage />} />
               <Route path={"/signup"} element={<SignupPage />} />
               <Route path={"/privacy"} element={<Suspense fallback={<PageLoader />}><PrivacyPolicyPage /></Suspense>} />

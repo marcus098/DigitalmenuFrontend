@@ -1,5 +1,5 @@
 import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router';
 import { ArrowLeft, Bike, Check, CreditCard, Crosshair, MapPin, Search, ShoppingBasket, Wallet, Banknote, AlertTriangle } from 'lucide-react';
 import { useData } from '../../Context/DataContext';
 import { useNotification } from '../../Context/NotificationContext';

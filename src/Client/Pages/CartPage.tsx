@@ -1,7 +1,7 @@
 import { useCanOrder } from '../../Utilities/entitlements';
 import React, { useEffect, useMemo, useState } from 'react';
-import { motion } from 'framer-motion';
-import { useNavigate, useParams } from 'react-router-dom';
+import { motion, type Variants } from 'framer-motion';
+import { useNavigate, useParams } from 'react-router';
 import { useNotification } from '../../Context/NotificationContext';
 import { useData } from '../../Context/DataContext';
 import { getCartMap, saveCart, emptyCart, CART_UPDATED_EVENT, getTableSession, getOrCreateClientSessionId, cartToAddComandOrders } from '../../Utilities/Utilities';
@@ -30,7 +30,7 @@ interface CartPageProps {
 }
 
 
-const pageVariants = {
+const pageVariants: Variants = {
     hidden: { opacity: 0 },
     show: {
         opacity: 1,
@@ -38,7 +38,7 @@ const pageVariants = {
     },
 };
 
-const slideUp = {
+const slideUp: Variants = {
     hidden: { opacity: 0, y: 20 },
     show: {
         opacity: 1,

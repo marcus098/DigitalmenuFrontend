@@ -1,3 +1,13 @@
 # https://www.robotstxt.org/robotstxt.html
 User-agent: *
-Disallow:
+Allow: /
+# Aree riservate: dashboard dei locali, staff, superadmin e link personali
+Disallow: /superadmin
+Disallow: /*/Dashboard
+Disallow: /Waiters/
+Disallow: /urlInvite/
+Disallow: /confirmAccount/
+Disallow: /emailNotConfirmed/
+Disallow: /sso/
+
+Sitemap: https://dineup.axiomgroup.it/sitemap.xml

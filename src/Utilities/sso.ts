@@ -28,11 +28,11 @@ export function ssoLoginUrl(from?: string | null, silent = false): string {
 
 /** Messaggi per /login?sso_error=<codice>. */
 export const SSO_ERRORS: Record<string, string> = {
-    no_access: 'Il tuo Account Axiom non è abilitato a questo servizio. Chiedi l’abilitazione a chi gestisce il tuo account.',
+    no_access: 'Il tuo account SSO non è abilitato a questo servizio. Chiedi l’abilitazione a chi gestisce il tuo account.',
     not_linked: 'Nessun account è collegato a questa email. Chiedi al titolare del locale di invitarti oppure contattaci.',
     disabled: 'Il tuo account o il locale è bloccato. Contatta il titolare del locale o il supporto.',
-    login_required: 'Accedi con il tuo Account Axiom per continuare.',
-    failed: 'Accesso con Account Axiom non riuscito. Riprova.',
+    login_required: 'Accedi con SSO per continuare.',
+    failed: 'Accesso con SSO non riuscito. Riprova.',
 };
 
 export const ssoErrorMessage = (code: string | null | undefined): string | null =>

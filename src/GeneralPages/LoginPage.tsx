@@ -17,7 +17,7 @@ const LoginPage: React.FC = () => {
     const [searchParams] = useSearchParams()
     useRecaptcha()
 
-    // Il pulsante "Accedi con Account Axiom" compare solo se l'accesso SSO è attivo sul backend
+    // Il pulsante "Accedi con SSO" compare solo se l'accesso SSO è attivo sul backend
     const [ssoEnabled, setSsoEnabled] = useState(false)
     const [ssoRedirecting, setSsoRedirecting] = useState(false)
     // Letto all'apertura: la verifica della sessione può riportare su /login senza parametri
@@ -140,7 +140,7 @@ const LoginPage: React.FC = () => {
                             disabled={ssoRedirecting}
                             className="w-full bg-white text-gray-700 font-semibold py-3 px-4 rounded-lg border border-gray-300 shadow-sm hover:bg-orange-50 hover:border-orange-400 focus:outline-none focus:ring-4 focus:ring-orange-400 focus:ring-offset-2 transition-colors duration-300 disabled:opacity-60 disabled:cursor-wait"
                         >
-                            {ssoRedirecting ? "Reindirizzamento..." : "Accedi con Account Axiom"}
+                            {ssoRedirecting ? "Reindirizzamento..." : "Accedi con SSO"}
                         </button>
                     </>
                 )}

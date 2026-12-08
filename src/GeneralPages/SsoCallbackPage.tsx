@@ -37,7 +37,7 @@ const SsoCallbackPage: React.FC = () => {
             .catch(fail);
     }, []);
 
-    return <CustomLoading isTransparent={false} message={"Accesso con Account Axiom in corso..."} isFullPage={true} />;
+    return <CustomLoading isTransparent={false} message={"Accesso con SSO in corso..."} isFullPage={true} />;
 };
 
 export default SsoCallbackPage;

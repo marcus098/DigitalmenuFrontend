@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { AnimatePresence as AnimatePresenceRaw, motion } from 'framer-motion';
 import { useLocation } from 'react-router';
 import { useCookieConsent } from '../../Context/CookieConsentContext';
 import CookiePreferencesModal from './CookiePreferencesModal';
+import { trackPageView } from '../../Utilities/analytics';
 
 // framer-motion 11 + @types/react 18.3 returns Element|undefined; cast for JSX compat.
 const AnimatePresence = AnimatePresenceRaw as React.FC<React.PropsWithChildren<{ initial?: boolean; mode?: 'sync' | 'wait' | 'popLayout' }>>;
@@ -28,6 +29,8 @@ const CookieBanner: React.FC = () => {
     const dark = isClientRoute(pathname);
     // Anteprima del sito dentro "Personalizza Aspetto" (iframe ?preview=1): il banner coprirebbe la pagina
     const isPreview = new URLSearchParams(search).get('preview') === '1';
+    // Pagina vista per Google Analytics (parte solo con il consenso ai cookie analitici)
+    useEffect(() => { trackPageView(pathname); }, [pathname]);
 
     if (isPreview || (!bannerVisible && !preferencesOpen)) return null;
 
@@ -54,15 +57,28 @@ const CookieBanner: React.FC = () => {
                                     : 'bg-white/95 border-slate-200'
                             }`}
                         >
-                            <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:p-6">
-                                <div className="flex-1 text-sm leading-relaxed">
+                            <div className="relative flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:p-6">
+                                {/* Chiudere il banner con la X equivale a rifiutare (Linee guida cookie del Garante, 10 giugno 2021) */}
+                                <button
+                                    type="button"
+                                    onClick={rejectAll}
+                                    aria-label="Chiudi e continua senza accettare"
+                                    title="Chiudi e continua senza accettare"
+                                    className={`absolute right-2 top-2 rounded-lg p-1.5 text-xl leading-none transition ${
+                                        dark ? 'text-[#bdb29a] hover:bg-[#25211a]' : 'text-slate-400 hover:bg-slate-100'
+                                    }`}
+                                >
+                                    ×
+                                </button>
+                                <div className="flex-1 pr-6 text-sm leading-relaxed">
                                     <p className={`mb-1 font-semibold ${dark ? 'text-[#c9a84c]' : 'text-slate-900'}`}>
                                         Rispettiamo la tua privacy
                                     </p>
                                     <p className={dark ? 'text-[#bdb29a]' : 'text-slate-600'}>
-                                        Utilizziamo cookie tecnici necessari al funzionamento del servizio e,
-                                        previo tuo consenso, cookie funzionali, analitici e di marketing.
-                                        Puoi accettare tutti i cookie, rifiutarli o personalizzare le preferenze.{' '}
+                                        Usiamo cookie tecnici, necessari al funzionamento del servizio. Solo con il tuo
+                                        consenso usiamo anche cookie analitici (Google Analytics), per capire in forma
+                                        aggregata come viene usato il sito. Puoi accettarli, rifiutarli o scegliere;
+                                        puoi cambiare idea in ogni momento da «Gestisci cookie».{' '}
                                         <a
                                             href="/privacy"
                                             className={`underline underline-offset-2 ${

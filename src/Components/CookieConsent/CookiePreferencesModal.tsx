@@ -18,28 +18,17 @@ const CATEGORIES: CategoryDef[] = [
         key: 'necessary',
         title: 'Strettamente necessari',
         description:
-            'Cookie indispensabili per il funzionamento del servizio: autenticazione, carrello, preferenze di lingua, sicurezza. Non possono essere disattivati.',
+            'Indispensabili per il funzionamento del servizio: accesso, carrello, tavolo, lingua, sicurezza (reCAPTCHA) e memoria della tua scelta sui cookie. Non possono essere disattivati.',
         required: true,
-    },
-    {
-        key: 'functional',
-        title: 'Funzionali',
-        description:
-            'Memorizzano le tue preferenze di utilizzo (tema, layout, ordinamenti) per migliorare l\'esperienza.',
     },
     {
         key: 'analytics',
         title: 'Analitici',
         description:
-            'Ci aiutano a capire come viene utilizzato il servizio in forma aggregata e anonima per migliorarlo.',
-    },
-    {
-        key: 'marketing',
-        title: 'Marketing',
-        description:
-            'Permettono di mostrare contenuti e promozioni rilevanti per te su questa o altre piattaforme.',
+            'Google Analytics 4: statistiche aggregate sulle pagine visitate, senza Google Signals né pubblicità personalizzata. Con questo consenso Sentry registra anche le prestazioni e, in forma mascherata, le sessioni con errori.',
     },
 ];
+// Categorie "funzionali" e "marketing": oggi non ci sono cookie di questo tipo, quindi non si chiede il consenso
 
 const CookiePreferencesModal: React.FC<Props> = ({ dark }) => {
     const { preferencesOpen, closePreferences, savePreferences, acceptAll, rejectAll, state } = useCookieConsent();
@@ -71,7 +60,8 @@ const CookiePreferencesModal: React.FC<Props> = ({ dark }) => {
         if (key === 'marketing') setMarketing(v);
     };
 
-    const handleSave = () => savePreferences({ functional, analytics, marketing });
+    // functional e marketing restano false finché non esistono cookie di quel tipo
+    const handleSave = () => savePreferences({ functional: false, analytics, marketing: false });
 
     return (
         <AnimatePresence>

@@ -1,4 +1,5 @@
 import * as Sentry from '@sentry/react';
+import { CONSENT_VERSION } from '../Context/CookieConsentContext';
 
 // Categories: errors run under "legitimate interest" with PII scrubbed.
 // Session Replay & performance traces require explicit analytics consent.
@@ -15,7 +16,7 @@ const readAnalyticsConsent = (): boolean => {
         const raw = localStorage.getItem(CONSENT_KEY);
         if (!raw) return false;
         const parsed = JSON.parse(raw) as StoredConsent;
-        return parsed?.state?.analytics === true;
+        return parsed?.version === CONSENT_VERSION && parsed?.state?.analytics === true;
     } catch {
         return false;
     }

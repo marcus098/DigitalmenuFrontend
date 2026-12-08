@@ -1,139 +1,242 @@
 import React from 'react';
+import { Link } from 'react-router';
 import LegalLayout from './LegalLayout';
 import ManageCookiesLink from '../Components/CookieConsent/ManageCookiesLink';
+import { GA_MEASUREMENT_ID } from '../Utilities/analytics';
 
-// SCAFFOLD allineato alle Linee guida del Garante del 10 giugno 2021.
-// Aggiornare la tabella dei cookie quando si aggiungono nuovi servizi (analytics, marketing).
+// Allineata alle Linee guida cookie del Garante (10 giugno 2021) e ai cookie realmente usati dal codice.
+// Se si aggiunge un cookie non tecnico: aggiornare le tabelle e alzare CONSENT_VERSION
+// (CookieConsentContext) così il banner si ripresenta a tutti.
+
+const LAST_UPDATED = '8 dicembre 2026';
 
 const CookiePolicyPage: React.FC = () => {
+    const gaSuffix = GA_MEASUREMENT_ID.replace(/^G-/, '');
     return (
-        <LegalLayout title="Cookie policy" lastUpdated="21 giugno 2026">
+        <LegalLayout title="Cookie policy" lastUpdated={LAST_UPDATED}>
             <p>
-                Questa cookie policy descrive le tipologie di cookie e di tecnologie di tracciamento simili
-                utilizzate dal sito <strong>DineUp</strong> e dalle relative applicazioni web,
-                in conformità alle Linee guida cookie del Garante per la protezione dei dati personali
-                del 10 giugno 2021 e all'art. 122 del D.Lgs. 196/2003.
+                Questa pagina descrive i cookie e le tecnologie simili usati da <strong>DineUp</strong>: il sito
+                dineup.axiomgroup.it, i menu e i siti dei locali che usano DineUp e la dashboard. È redatta secondo
+                l'art. 122 del Codice Privacy e le Linee guida cookie del Garante per la protezione dei dati personali
+                del 10 giugno 2021.
             </p>
 
             <h2>1. Cosa sono i cookie</h2>
             <p>
-                I cookie sono piccoli file di testo che i siti web visitati inviano al terminale dell'utente,
-                dove vengono memorizzati per essere ritrasmessi agli stessi siti alla visita successiva.
-                Tecnologie analoghe (local storage, session storage, pixel) sono assimilate ai cookie
-                ai fini della presente informativa.
+                I cookie sono piccoli file di testo che il sito salva sul tuo dispositivo e rilegge nelle visite
+                successive. Alle stesse regole sono soggetti il local storage e il session storage del browser, che
+                usiamo per alcune funzioni: in questa pagina li chiamiamo tutti "cookie".
             </p>
 
-            <h2>2. Tipologie di cookie utilizzati</h2>
+            <h2>2. In breve</h2>
+            <ul>
+                <li>I <strong>cookie tecnici</strong> servono a far funzionare il servizio e sono sempre attivi.</li>
+                <li>
+                    I <strong>cookie analitici</strong> (Google Analytics) partono <strong>solo se li accetti</strong>.
+                    Prima della tua scelta nessun dato viene inviato a Google Analytics.
+                </li>
+                <li>Non usiamo cookie di profilazione né di marketing.</li>
+                <li>
+                    Puoi cambiare idea in ogni momento da «Gestisci cookie», in fondo alle pagine o qui sotto.
+                    Chiudere il banner con la X equivale a rifiutare.
+                </li>
+            </ul>
 
-            <h3>2.1 Cookie tecnici (sempre attivi)</h3>
+            <h2>3. Cookie tecnici (sempre attivi)</h2>
+            <p>Non richiedono consenso (art. 122, comma 1, Codice Privacy).</p>
+            <div className="overflow-x-auto">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nome</th>
+                            <th>A cosa serve</th>
+                            <th>Durata</th>
+                            <th>Tipo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>rf_token</td>
+                            <td>Mantiene l'accesso a dashboard e account</td>
+                            <td>Fino a scadenza dell'accesso (in genere 24 ore)</td>
+                            <td>Cookie, prima parte</td>
+                        </tr>
+                        <tr>
+                            <td>rf_key</td>
+                            <td>Conferma dell'indirizzo email dopo la registrazione</td>
+                            <td>Fino alla conferma</td>
+                            <td>Cookie, prima parte</td>
+                        </tr>
+                        <tr>
+                            <td>cart_*</td>
+                            <td>Carrello dell'ordine dal menu del locale</td>
+                            <td>1 giorno</td>
+                            <td>Cookie, prima parte</td>
+                        </tr>
+                        <tr>
+                            <td>rf_table_session, rf_client_session, rf_table_id, rf_cart_cleared_comands</td>
+                            <td>Collegamento al tavolo e all'ordine condiviso del tavolo</td>
+                            <td>Fino alla chiusura del tavolo</td>
+                            <td>Local storage</td>
+                        </tr>
+                        <tr>
+                            <td>rf_channel_*, rf_delivery_draft_*, rf_delivery_addr_*, rf_phone_tokens</td>
+                            <td>Asporto e consegna: modalità scelta, dati dell'ordine in compilazione, numero già verificato</td>
+                            <td>Fino a cancellazione (la verifica del numero ha una scadenza decisa dal server)</td>
+                            <td>Local storage</td>
+                        </tr>
+                        <tr>
+                            <td>menuLang:*</td>
+                            <td>Lingua scelta per il menu</td>
+                            <td>Fino a cancellazione</td>
+                            <td>Local storage</td>
+                        </tr>
+                        <tr>
+                            <td>dm_stripe_pk_*, dm_sumup_checkout_*</td>
+                            <td>Completamento del pagamento online in corso</td>
+                            <td>Chiusura della scheda</td>
+                            <td>Session storage</td>
+                        </tr>
+                        <tr>
+                            <td>superadmin_session, impersonation, rf_stale_reload_at, rf_venue_host_*</td>
+                            <td>Assistenza da parte del nostro staff, aggiornamento dell'app, riconoscimento del sito del locale</td>
+                            <td>Chiusura della scheda</td>
+                            <td>Session storage</td>
+                        </tr>
+                        <tr>
+                            <td>tabletPrintHintShown</td>
+                            <td>Ricorda che il suggerimento sulla stampa da tablet è già stato mostrato</td>
+                            <td>Fino a cancellazione</td>
+                            <td>Local storage</td>
+                        </tr>
+                        <tr>
+                            <td>cookieConsent</td>
+                            <td>Ricorda la tua scelta sui cookie</td>
+                            <td>12 mesi</td>
+                            <td>Local storage</td>
+                        </tr>
+                        <tr>
+                            <td>_GRECAPTCHA</td>
+                            <td>Google reCAPTCHA: protezione di accesso e registrazione da bot e abusi (solo su quelle pagine)</td>
+                            <td>6 mesi</td>
+                            <td>Cookie, terza parte (Google)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h2>4. Cookie analitici (solo con il tuo consenso)</h2>
             <p>
-                Necessari al funzionamento del servizio. Non richiedono consenso ai sensi dell'art. 122
-                Codice Privacy.
+                Usiamo <strong>Google Analytics 4</strong> (Google Ireland Limited) per sapere, in forma aggregata,
+                quante persone visitano le pagine e come le usano, così da migliorare il servizio. Lo abbiamo
+                configurato così:
             </p>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Nome</th>
-                        <th>Finalità</th>
-                        <th>Durata</th>
-                        <th>Tipo</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>authToken</td>
-                        <td>Autenticazione utente</td>
-                        <td>Sessione</td>
-                        <td>localStorage</td>
-                    </tr>
-                    <tr>
-                        <td>cart</td>
-                        <td>Carrello ordini cliente</td>
-                        <td>Sessione</td>
-                        <td>localStorage</td>
-                    </tr>
-                    <tr>
-                        <td>i18nextLng</td>
-                        <td>Lingua dell'interfaccia</td>
-                        <td>1 anno</td>
-                        <td>localStorage</td>
-                    </tr>
-                    <tr>
-                        <td>cookieConsent</td>
-                        <td>Memorizza le tue preferenze cookie</td>
-                        <td>12 mesi</td>
-                        <td>localStorage</td>
-                    </tr>
-                </tbody>
-            </table>
-
-            <h3>2.2 Cookie funzionali (consenso opzionale)</h3>
+            <ul>
+                <li>si attiva solo dopo il consenso e si ferma, cancellando i suoi cookie, se lo revochi;</li>
+                <li>Google Signals e la personalizzazione degli annunci sono disattivati;</li>
+                <li>
+                    gli indirizzi delle pagine vengono inviati senza parametri e senza i codici contenuti nei link di
+                    invito e di conferma;
+                </li>
+                <li>Google Analytics 4 non registra né conserva gli indirizzi IP;</li>
+                <li>i dati a livello di singolo utente si cancellano dopo 14 mesi.</li>
+            </ul>
+            <div className="overflow-x-auto">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nome</th>
+                            <th>A cosa serve</th>
+                            <th>Durata</th>
+                            <th>Tipo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>_ga</td>
+                            <td>Distingue i visitatori in modo anonimo</td>
+                            <td>2 anni</td>
+                            <td>Cookie, Google Analytics</td>
+                        </tr>
+                        <tr>
+                            <td>_ga_{gaSuffix}</td>
+                            <td>Mantiene lo stato della sessione di navigazione</td>
+                            <td>2 anni</td>
+                            <td>Cookie, Google Analytics</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
             <p>
-                Migliorano l'esperienza ricordando preferenze come tema, layout, ordinamenti.
-                Attivabili dal banner o dalle preferenze.
+                Con lo stesso consenso, il nostro sistema di monitoraggio degli errori (Sentry) registra anche i tempi
+                di caricamento e, per le sessioni con errori e per una piccola parte delle altre, una ricostruzione
+                della navigazione con tutti i testi, i campi e le immagini mascherati. Senza consenso Sentry riceve solo le segnalazioni di errore, senza indirizzo IP,
+                per il legittimo interesse alla sicurezza e al funzionamento del servizio.
+            </p>
+            <p>
+                Informativa di Google:{' '}
+                <a href="https://policies.google.com/privacy?hl=it" target="_blank" rel="noopener noreferrer">
+                    policies.google.com/privacy
+                </a>
+                . Puoi anche usare il{' '}
+                <a href="https://tools.google.com/dlpage/gaoptout?hl=it" target="_blank" rel="noopener noreferrer">
+                    componente aggiuntivo di Google per disattivare Analytics
+                </a>
+                .
             </p>
 
-            <h3>2.3 Cookie analitici (consenso opzionale)</h3>
+            <h2>5. Altri servizi di terze parti</h2>
             <p>
-                Permettono di analizzare l'utilizzo del servizio in forma aggregata per migliorarlo.
-                Attualmente <strong>non sono attivi</strong> servizi di analytics di terze parti.
-                Quando saranno attivati, ne verrà data informativa aggiornando questa pagina.
+                Questi servizi vengono caricati solo dove servono. Ricevono dal tuo browser l'indirizzo IP, come ogni
+                sito che si visita, ma non li usiamo per profilarti.
             </p>
+            <div className="overflow-x-auto">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Servizio</th>
+                            <th>Dove e perché</th>
+                            <th>Informativa</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Stripe</td>
+                            <td>Pagine di pagamento dei locali che usano Stripe: elaborazione del pagamento e prevenzione delle frodi</td>
+                            <td>
+                                <a href="https://stripe.com/it/privacy" target="_blank" rel="noopener noreferrer">stripe.com/privacy</a>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>SumUp</td>
+                            <td>Pagine di pagamento dei locali che usano SumUp</td>
+                            <td>
+                                <a href="https://www.sumup.com/it-it/privacy/" target="_blank" rel="noopener noreferrer">sumup.com/privacy</a>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Google Fonts</td>
+                            <td>Caratteri tipografici del sito e dei menu (nessun cookie)</td>
+                            <td>
+                                <a href="https://policies.google.com/privacy?hl=it" target="_blank" rel="noopener noreferrer">policies.google.com/privacy</a>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>OpenStreetMap</td>
+                            <td>Mappa della zona di consegna (nessun cookie)</td>
+                            <td>
+                                <a href="https://osmfoundation.org/wiki/Privacy_Policy" target="_blank" rel="noopener noreferrer">osmfoundation.org</a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
 
-            <h3>2.4 Cookie di marketing (consenso opzionale)</h3>
+            <h2>6. Come gestire le preferenze</h2>
             <p>
-                Permettono di mostrare contenuti personalizzati. Attualmente <strong>non sono attivi</strong>{' '}
-                cookie di marketing di terze parti.
-            </p>
-
-            <h2>3. Cookie di terze parti</h2>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Servizio</th>
-                        <th>Finalità</th>
-                        <th>Categoria</th>
-                        <th>Informativa</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>Stripe</td>
-                        <td>Elaborazione pagamenti — caricato solo sulle pagine di pagamento</td>
-                        <td>Tecnico</td>
-                        <td>
-                            <a href="https://stripe.com/it/privacy" target="_blank" rel="noopener noreferrer">
-                                stripe.com/privacy
-                            </a>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>SumUp</td>
-                        <td>Elaborazione pagamenti — caricato solo sulle pagine di pagamento dei locali che usano SumUp</td>
-                        <td>Tecnico</td>
-                        <td>
-                            <a href="https://www.sumup.com/it-it/privacy/" target="_blank" rel="noopener noreferrer">
-                                sumup.com/privacy
-                            </a>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>Google Fonts</td>
-                        <td>Caricamento font tipografici</td>
-                        <td>Tecnico</td>
-                        <td>
-                            <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">
-                                policies.google.com/privacy
-                            </a>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
-
-            <h2>4. Come gestire le preferenze</h2>
-            <p>
-                Puoi modificare le tue preferenze cookie in qualsiasi momento tramite il pulsante qui sotto.
-                La revoca del consenso è semplice quanto il rilascio.
+                Puoi dare o revocare il consenso ai cookie analitici in qualsiasi momento: revocarlo è facile quanto
+                darlo. Se rifiuti o chiudi il banner, non te lo riproponiamo prima di 6 mesi, salvo modifiche a questa
+                pagina; la scelta resta valida per 12 mesi.
             </p>
             <p>
                 <ManageCookiesLink className="inline-flex items-center rounded-xl bg-orange-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-orange-600">
@@ -141,47 +244,38 @@ const CookiePolicyPage: React.FC = () => {
                 </ManageCookiesLink>
             </p>
 
-            <h3>4.1 Disabilitare i cookie dal browser</h3>
+            <h3>6.1 Dal browser</h3>
             <p>
-                In alternativa puoi disabilitare i cookie direttamente dal tuo browser. Tieni presente che
-                disabilitando i cookie tecnici il servizio potrebbe non funzionare correttamente.
+                Puoi anche bloccare o cancellare i cookie dalle impostazioni del browser. Bloccando quelli tecnici,
+                però, accesso, carrello e ordini potrebbero non funzionare.
             </p>
             <ul>
                 <li>
-                    <a href="https://support.google.com/chrome/answer/95647" target="_blank" rel="noopener noreferrer">
-                        Google Chrome
-                    </a>
+                    <a href="https://support.google.com/chrome/answer/95647?hl=it" target="_blank" rel="noopener noreferrer">Google Chrome</a>
                 </li>
                 <li>
-                    <a href="https://support.mozilla.org/it/kb/Gestione%20dei%20cookie" target="_blank" rel="noopener noreferrer">
-                        Mozilla Firefox
-                    </a>
+                    <a href="https://support.mozilla.org/it/kb/Gestione%20dei%20cookie" target="_blank" rel="noopener noreferrer">Mozilla Firefox</a>
                 </li>
                 <li>
-                    <a href="https://support.apple.com/it-it/guide/safari/sfri11471/mac" target="_blank" rel="noopener noreferrer">
-                        Apple Safari
-                    </a>
+                    <a href="https://support.apple.com/it-it/guide/safari/sfri11471/mac" target="_blank" rel="noopener noreferrer">Apple Safari</a>
                 </li>
                 <li>
-                    <a href="https://support.microsoft.com/it-it/microsoft-edge/eliminare-i-cookie-in-microsoft-edge-63947406-40ac-c3b8-57b9-2a946a29ae09" target="_blank" rel="noopener noreferrer">
-                        Microsoft Edge
-                    </a>
+                    <a href="https://support.microsoft.com/it-it/microsoft-edge/eliminare-i-cookie-in-microsoft-edge-63947406-40ac-c3b8-57b9-2a946a29ae09" target="_blank" rel="noopener noreferrer">Microsoft Edge</a>
                 </li>
             </ul>
 
-            <h2>5. Titolare del trattamento</h2>
+            <h2>7. Titolare del trattamento</h2>
             <p>
-                Il titolare del trattamento dei dati raccolti tramite cookie è{' '}
-                <strong>Boukhama Fatima</strong> (nome commerciale <strong>AxiomGroup</strong>),
-                Via Fabio Filzi, 37 — 25128 Brescia (BS), C.F. BKHFTM99P65F258O, P.IVA 04717560983.
-                Per maggiori informazioni consulta la nostra{' '}
-                <a href="/privacy">informativa sulla privacy</a>.
+                Il Titolare è <strong>Boukhama Fatima</strong> (nome commerciale <strong>AxiomGroup</strong>),
+                Via Fabio Filzi, 37 — 25128 Brescia (BS), C.F. BKHFTM99P65F258O, P.IVA 04717560983, email{' '}
+                <a href="mailto:commerciale@axiomgroup.it">commerciale@axiomgroup.it</a>. Tutti i dettagli su
+                trattamenti, diritti e fornitori sono nell'<Link to="/privacy">informativa sulla privacy</Link>.
             </p>
 
-            <h2>6. Modifiche</h2>
+            <h2>8. Modifiche</h2>
             <p>
-                Questa cookie policy può essere modificata in qualsiasi momento. In caso di modifiche
-                sostanziali il banner di consenso verrà ripresentato per acquisire un nuovo consenso.
+                Possiamo aggiornare questa pagina. Se aggiungiamo cookie che richiedono il consenso, il banner si
+                ripresenta per chiederti di nuovo cosa preferisci.
             </p>
         </LegalLayout>
     );

@@ -1,8 +1,12 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { setAnalyticsConsent } from '../Utilities/analytics';
 
 // Bump when the cookie policy changes — forces users to re-consent.
-export const CONSENT_VERSION = 1;
+// 2 = Google Analytics (dicembre 2026)
+export const CONSENT_VERSION = 2;
 const STORAGE_KEY = 'cookieConsent';
+/** La scelta vale 12 mesi (come scritto nella cookie policy), poi il banner si ripresenta */
+const CONSENT_MAX_AGE_MS = 365 * 24 * 60 * 60 * 1000;
 
 export type ConsentCategory = 'necessary' | 'functional' | 'analytics' | 'marketing';
 
@@ -47,6 +51,8 @@ const readStored = (): StoredConsent | null => {
         if (!raw) return null;
         const parsed = JSON.parse(raw) as StoredConsent;
         if (parsed.version !== CONSENT_VERSION) return null;
+        const at = Date.parse(parsed.timestamp);
+        if (!Number.isFinite(at) || Date.now() - at > CONSENT_MAX_AGE_MS) return null;
         return parsed;
     } catch {
         return null;
@@ -59,7 +65,9 @@ const writeStored = (state: ConsentState) => {
         timestamp: new Date().toISOString(),
         state,
     };
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    } catch { /* storage non disponibile: la scelta vale solo per questa visita */ }
 };
 
 export const CookieConsentProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -72,7 +80,8 @@ export const CookieConsentProvider: React.FC<{ children: React.ReactNode }> = ({
     }, []);
 
     const acceptAll = useCallback(() => {
-        persist({ necessary: true, functional: true, analytics: true, marketing: true });
+        // Oggi c'è solo la categoria analitica: le altre restano spente
+        persist({ necessary: true, functional: false, analytics: true, marketing: false });
         setPreferencesOpen(false);
     }, [persist]);
 
@@ -89,9 +98,14 @@ export const CookieConsentProvider: React.FC<{ children: React.ReactNode }> = ({
     const openPreferences = useCallback(() => setPreferencesOpen(true), []);
     const closePreferences = useCallback(() => setPreferencesOpen(false), []);
     const reopenBanner = useCallback(() => {
-        localStorage.removeItem(STORAGE_KEY);
+        try { localStorage.removeItem(STORAGE_KEY); } catch { /* storage non disponibile */ }
         setStored(null);
     }, []);
+
+    // Google Analytics solo con il consenso ai cookie analitici; senza una scelta resta spento
+    useEffect(() => {
+        setAnalyticsConsent(stored?.state.analytics === true);
+    }, [stored]);
 
     // Broadcast consent changes so listeners (e.g. analytics loaders) can react.
     useEffect(() => {

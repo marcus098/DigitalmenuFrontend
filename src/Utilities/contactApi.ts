@@ -20,3 +20,12 @@ export const sendContactRequestApi = (payload: ContactRequestPayload): Promise<A
         data: payload,
         fixed: true,
     });
+
+/** Verifica codice invito Programma Fondatori e notifica apertura → POST /api/public/founder-invite/open. */
+export const openFounderInviteApi = (code: string): Promise<ApiCallResult<{ valid?: boolean; code?: string }>> =>
+    clientApiCall<{ valid?: boolean; code?: string }>({
+        method: "POST",
+        url: "/api/public/founder-invite/open",
+        data: { code },
+        fixed: true,
+    });

@@ -24,8 +24,9 @@ import ConfirmEmailPage from "./Dashboard/Pages/ConfirmEmailPage";
 import WaiterAccountPendingAdminApproval from "./Dashboard/Pages/WaiterAccountPendingAdminApproval";
 import EmailNotConfirmedPage from "./Dashboard/Pages/EmailNotConfirmedPage";
 
-// Sito vetrina ("/") — lazy loaded
-const LandingPage = lazy(() => import("./Landing/LandingPage"));
+// Sito vetrina ("/") e pagina invito riservata — lazy loaded
+const LandingPage       = lazy(() => import("./Landing/LandingPage"));
+const FounderInvitePage = lazy(() => import("./Landing/FounderInvitePage"));
 
 // Legal — lazy loaded
 const PrivacyPolicyPage = lazy(() => import("./GeneralPages/PrivacyPolicyPage"));
@@ -244,6 +245,7 @@ function App() {
               <Route path={"/privacy"} element={<Suspense fallback={<PageLoader />}><PrivacyPolicyPage /></Suspense>} />
               <Route path={"/cookie-policy"} element={<Suspense fallback={<PageLoader />}><CookiePolicyPage /></Suspense>} />
               <Route path={"/elimina-account"} element={<Suspense fallback={<PageLoader />}><DeleteAccountPage /></Suspense>} />
+              <Route path={"/invito/:code"} element={<Suspense fallback={<PageLoader />}><FounderInvitePage /></Suspense>} />
               <Route path={"/superadmin/*"} element={<SuperadminRoutes />} />
               <Route path={"/:localname/Dashboard/*"} element={<DashboardRoutes />} />
               <Route path={"/Waiters/:localname/*"} element={<WaiterRoutes />} />

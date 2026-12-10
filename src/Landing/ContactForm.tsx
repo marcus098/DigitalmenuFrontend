@@ -47,7 +47,7 @@ function validate(f: Fields): Errors {
 
 const ORDER: (keyof Fields)[] = ['name', 'venueName', 'email', 'phone', 'venueType', 'message', 'privacyAccepted'];
 
-const ContactForm: React.FC = () => {
+const ContactForm: React.FC<{ inviteCode?: string }> = ({ inviteCode }) => {
     const uid = useId();
     const id = (k: string) => `${uid}-${k}`;
     const [fields, setFields] = useState<Fields>(EMPTY);
@@ -74,13 +74,15 @@ const ContactForm: React.FC = () => {
         }
         setStatus('sending');
         setServerMessage('');
+        const rawMsg = fields.message.trim();
+        const messageWithInvite = inviteCode ? `[Invito Fondatori: ${inviteCode}]\n${rawMsg}` : rawMsg;
         const res = await sendContactRequestApi({
             name: fields.name.trim(),
             venueName: fields.venueName.trim(),
             email: fields.email.trim(),
             phone: fields.phone.trim(),
             venueType: fields.venueType,
-            message: fields.message.trim(),
+            message: messageWithInvite,
             privacyAccepted: fields.privacyAccepted,
             website: fields.website,
         });

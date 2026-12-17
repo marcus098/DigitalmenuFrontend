@@ -58,3 +58,11 @@ export const getAuditLog = (agencyId?: number | null, limit = 100) => {
     params.set('limit', String(limit));
     return call<AuditEntry[]>('GET', '/audit?' + params.toString());
 };
+
+/** Sito protetto da password (anteprima riservata): la password non viene mai restituita, solo se è impostata. */
+export const getAgencySitePassword = (id: number) => call<{ protected: boolean }>('GET', `/agencies/${id}/site-password`);
+
+export const setAgencySitePassword = (id: number, password: string) =>
+    call<{ protected: boolean }>('PUT', `/agencies/${id}/site-password`, { password });
+
+export const clearAgencySitePassword = (id: number) => call<{ protected: boolean }>('DELETE', `/agencies/${id}/site-password`);

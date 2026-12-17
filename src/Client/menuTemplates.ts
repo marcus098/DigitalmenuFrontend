@@ -65,7 +65,9 @@ export type MenuTemplateKey =
     | 'atelier'
     | 'galleria'
     | 'isola'
-    | 'notturno';
+    | 'notturno'
+    // dalla demo fatta a mano per un cocktail bar (dicembre 2026)
+    | 'neon';
 
 export type VenueTag =
     | 'ristorante'
@@ -1229,6 +1231,35 @@ const SPECS: TemplateSpec[] = [
             productLayout: 'menu', categoryLayout: 'index', categoryNumbers: 'roman', productNumbers: false,
             hero: 'masthead', cardBorder: 'hairline', offsetShadow: false, width: 'wide', ticker: 'static',
             density: 'airy', buttonStyle: 'outline', sectionHeader: 'plain', categoryNav: 'underline',
+        },
+    },
+    {
+        // Dicembre 2026: nato dalla demo fatta a mano per un cocktail bar con apericena sul Garda.
+        // Quasi nero, testo bianco, un solo grottesco secco, pulsanti squadrati bianchi o a filo.
+        // Il "neon" sta nelle foto del locale, non nella pagina: niente colori d'accento, solo bianco e grafite.
+        key: 'neon',
+        label: 'Neon · Cocktail bar',
+        description: 'Fondo quasi nero, testo bianco, un grottesco secco e pulsanti squadrati. Lascia parlare le foto di sera e le luci del locale.',
+        inspiration: 'Le insegne al neon dei cocktail bar e le serate di apericena: la pagina è buia come la sala, le foto fanno la luce.',
+        isNew: true,
+        pairsWith: ['notturno', 'minimal'],
+        venues: ['cocktail', 'bar', 'pub'],
+        palette: {
+            bg: '#070708', card: '#111113', text: '#f2f2f0', muted: '#a9a9a6',
+            accent: '#f2f2f0', accentText: '#070708', secondary: '#26262a', secondaryText: '#f2f2f0',
+            heroBg: '#070708', heroOverlay: 0.45,
+        },
+        fonts: {
+            display: 'Archivo, "Helvetica Neue", Helvetica, Arial, sans-serif',
+            body: 'Archivo, "Helvetica Neue", Helvetica, Arial, sans-serif',
+            google: ['Archivo:ital,wght@0,300;0,400;0,500;0,600;1,400'],
+        },
+        look: {
+            align: 'left', headingCase: 'none', headingStyle: 'normal', headingWeight: 500, headingTracking: '-0.025em',
+            divider: 'hairline', texture: 'none', radius: 0, leaders: false, price: 'plain',
+            productLayout: 'twocol', categoryLayout: 'rows', categoryNumbers: 'none', productNumbers: false,
+            hero: 'overlay', cardBorder: 'hairline', offsetShadow: false, width: 'wide', ticker: 'static',
+            density: 'normal', buttonStyle: 'solid', sectionHeader: 'plain', categoryNav: 'underline',
         },
     },
 ];

@@ -2,14 +2,16 @@ import { ALL_MODULES, MODULE_DESCRIPTIONS, MODULE_LABELS, PLAN_LABELS, PlanCode 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import {
-    ArrowLeft, LogIn, Save, Pin, PinOff, Trash2, RefreshCw, Lock, Users, ScrollText, CreditCard,
+    ArrowLeft, LogIn, Save, Pin, PinOff, Trash2, RefreshCw, Lock, Users, ScrollText, CreditCard, KeyRound,
 } from 'lucide-react';
 import { useLoginContext } from '../Context/LoginContext';
 import { useNotification } from '../Context/NotificationContext';
 import { startImpersonation } from '../Utilities/impersonation';
 import {
-    addAgencyNote, deleteNote, getAgencyDetail, impersonateAgency, setNotePinned, updateAgencySubscription,
+    addAgencyNote, clearAgencySitePassword, deleteNote, getAgencyDetail, getAgencySitePassword, impersonateAgency,
+    setAgencySitePassword, setNotePinned, updateAgencySubscription,
 } from './superadminApi';
+import SitePasswordControl from '../Components/SitePasswordControl';
 import { AgencyDetail, AgencyNote, AgencySummary, SubscriptionStatus, SubscriptionUpdate } from './types';
 import {
     AuditList, Badge, ErrorBox, formatDate, formatDateTime, Modal, PROVIDER_LABEL, relativeTime, Spinner, STATUS_LABEL, StatusBadges,
@@ -390,6 +392,16 @@ const SuperadminAgencyPage: React.FC = () => {
                                 ))}
                             </ul>
                         )}
+                    </Card>
+
+                    {/* ── Sito protetto da password ── */}
+                    <Card title="Anteprima riservata" icon={KeyRound} subtitle="Sito pubblico del locale visibile solo con password">
+                        <SitePasswordControl
+                            key={id}
+                            load={async () => { const r = await getAgencySitePassword(id); return { ok: r.ok, protected: r.data?.protected, message: r.message }; }}
+                            save={async pw => { const r = await setAgencySitePassword(id, pw); return { ok: r.ok, protected: r.data?.protected, message: r.message }; }}
+                            clear={async () => { const r = await clearAgencySitePassword(id); return { ok: r.ok, protected: r.data?.protected, message: r.message }; }}
+                        />
                     </Card>
                 </div>
 

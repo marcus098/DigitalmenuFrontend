@@ -4,6 +4,7 @@ import type { MenuTokens } from '../menuTheme';
 import type { CategoryDto, ProductDto } from '../../types';
 import { formatIndex } from '../menuTemplates';
 import { MenuDescription, MenuMastheadTitle, MenuNumber, MenuPrice, MenuRule } from '../../Components/Client/MenuPrimitives';
+import { Zoomable } from './Lightbox';
 
 /**
  * Impaginazioni "da stampa" del sito a sezioni (dicembre 2026). Ognuna nasce da un oggetto vero:
@@ -13,6 +14,9 @@ import { MenuDescription, MenuMastheadTitle, MenuNumber, MenuPrice, MenuRule } f
  */
 
 export interface PrintImage { url: string; alt: string; caption?: string }
+/** Apertura della foto i-esima a schermo intero (undefined = lightbox spenta). */
+type ZoomFn = (i: number) => (() => void) | undefined;
+const zoomLabel = (im: PrintImage, i: number) => `Ingrandisci la foto ${i + 1}${im.alt ? `: ${im.alt}` : ''}`;
 
 const visibleCats = (cats: CategoryDto[]) => cats.filter(c => c.id > 0 && c.available);
 const priceOf = (pr: ProductDto) => (pr.options?.length ? pr.options[0].price : 0);
@@ -30,10 +34,12 @@ interface HeroBase {
     ctas: React.ReactNode;
     reveal?: string;
     logo?: string;
+    /** Logo grande sopra il titolo (campo "Logo" dell'intestazione). */
+    mark?: React.ReactNode;
 }
 
 /** Manifesto tipografico: nome enorme a bandiera, fatti in colonne, foto ritagliata e sfalsata. */
-export const HeroPoster: React.FC<HeroBase> = ({ id, t, title, subtitle, facts, image, ctas, reveal }) => {
+export const HeroPoster: React.FC<HeroBase> = ({ id, t, title, subtitle, facts, image, ctas, reveal, mark }) => {
     const riso = t.look.ink === 'misregister';
     return (
         <section id={`sec-${id}`} className="lp-poster">
@@ -51,6 +57,7 @@ export const HeroPoster: React.FC<HeroBase> = ({ id, t, title, subtitle, facts, 
                 )}
                 <div className="lp-poster-grid">
                     <div className="lp-poster-main">
+                        {mark}
                         <h1 className="menu-h lp-poster-title">{title}</h1>
                         {subtitle && <p className="lp-poster-sub">{subtitle}</p>}
                         {ctas}
@@ -71,7 +78,7 @@ export const HeroPoster: React.FC<HeroBase> = ({ id, t, title, subtitle, facts, 
 
 /** Il cartoncino del menu appoggiato sul tavolo: testata, fregio, sezioni del menù numerate. */
 export const HeroCard: React.FC<HeroBase & { categories: CategoryDto[]; onCategory: (id: number) => void }> = ({
-    id, t, title, subtitle, facts, image, ctas, reveal, categories, onCategory, logo,
+    id, t, title, subtitle, facts, image, ctas, reveal, categories, onCategory, logo, mark,
 }) => {
     const cats = visibleCats(categories).slice(0, 8);
     const numbers = t.look.categoryNumbers === 'none' ? 'roman' : t.look.categoryNumbers;
@@ -87,7 +94,7 @@ export const HeroCard: React.FC<HeroBase & { categories: CategoryDto[]; onCatego
                     data-reveal={reveal}
                     className={`lp-menucard ${image ? 'md:col-span-6 md:col-start-6 md:row-start-1 md:mt-16' : 'max-w-xl mx-auto w-full'}`}
                 >
-                    {logo && <img src={logo} alt="" className="w-14 h-14 object-cover mx-auto mb-4" style={{ borderRadius: 'var(--menu-radius)' }} />}
+                    {mark ? <div className="flex justify-center">{mark}</div> : logo && <img src={logo} alt="" className="w-14 h-14 object-cover mx-auto mb-4" style={{ borderRadius: 'var(--menu-radius)' }} />}
                     {facts.length > 0 && <p className="lp-menucard-facts">{facts.join(' · ')}</p>}
                     <div className="mt-3">
                         {t.look.headerStyle === 'plain'
@@ -121,7 +128,7 @@ export const HeroCard: React.FC<HeroBase & { categories: CategoryDto[]; onCatego
 
 /** La lavagna (o la bacheca a lettere) all'ingresso: le voci del menù scritte sopra, foto appuntata a lato. */
 export const HeroBoard: React.FC<HeroBase & { categories: CategoryDto[]; onCategory: (id: number) => void; hours: string }> = ({
-    id, t, title, subtitle, facts, image, ctas, reveal, categories, onCategory, hours,
+    id, t, title, subtitle, facts, image, ctas, reveal, categories, onCategory, hours, mark,
 }) => {
     const cats = visibleCats(categories).slice(0, 9);
     const felt = t.look.texture === 'felt';
@@ -130,6 +137,7 @@ export const HeroBoard: React.FC<HeroBase & { categories: CategoryDto[]; onCateg
             <div className={`max-w-6xl mx-auto px-5 md:px-8 py-10 md:py-14 grid gap-10 ${image ? 'md:grid-cols-12' : ''} items-start`}>
                 <div data-reveal={reveal} className={`lp-board ${felt ? 'lp-board--felt' : ''} ${image ? 'md:col-span-7' : 'max-w-2xl mx-auto w-full'}`}>
                     {facts.length > 0 && <p className="lp-board-facts">{facts[0]}</p>}
+                    {mark}
                     <h1 className="menu-h lp-board-title">{title}</h1>
                     {subtitle && <p className="lp-board-sub">{subtitle}</p>}
                     {cats.length > 0 && (
@@ -168,7 +176,7 @@ export const HeroBoard: React.FC<HeroBase & { categories: CategoryDto[]; onCateg
 };
 
 /** Copertina da rivista: foto panoramica pulita (senza velo), titolo grande a sinistra e testo + pulsanti a destra. */
-export const HeroEditorial: React.FC<HeroBase> = ({ id, title, subtitle, facts, image, ctas, reveal, logo }) => (
+export const HeroEditorial: React.FC<HeroBase> = ({ id, title, subtitle, facts, image, ctas, reveal, logo, mark }) => (
     <section id={`sec-${id}`} className="lp-edhero">
         <div className="max-w-6xl mx-auto px-5 md:px-8 pt-6 md:pt-10 pb-12 md:pb-20" data-reveal={reveal}>
             {(facts.length > 0 || logo) && (
@@ -185,7 +193,10 @@ export const HeroEditorial: React.FC<HeroBase> = ({ id, title, subtitle, facts, 
                 </figure>
             )}
             <div className="lp-edhero-foot">
-                <h1 className="menu-h lp-edhero-title">{title}</h1>
+                <div className="lp-edhero-head">
+                    {mark}
+                    <h1 className="menu-h lp-edhero-title">{title}</h1>
+                </div>
                 <div className="lp-edhero-aside">
                     {subtitle && <p className="lp-edhero-sub">{subtitle}</p>}
                     <div className="lp-edhero-ctas">{ctas}</div>
@@ -196,7 +207,7 @@ export const HeroEditorial: React.FC<HeroBase> = ({ id, title, subtitle, facts, 
 );
 
 /** 50/50 a tutta altezza: metà schermo tela pulita e ariosa, metà schermo foto piena senza margini. */
-export const HeroSplitFull: React.FC<HeroBase> = ({ id, title, subtitle, facts, image, ctas, reveal, logo }) => (
+export const HeroSplitFull: React.FC<HeroBase> = ({ id, title, subtitle, facts, image, ctas, reveal, logo, mark }) => (
     <section id={`sec-${id}`} className={`lp-splitfull ${image ? '' : 'lp-splitfull--noimg'}`}>
         <div className="lp-splitfull-copy" data-reveal={reveal}>
             <div className="lp-splitfull-top">
@@ -204,6 +215,7 @@ export const HeroSplitFull: React.FC<HeroBase> = ({ id, title, subtitle, facts, 
                 {facts.length > 0 && <p className="lp-splitfull-facts">{facts.join(' · ')}</p>}
             </div>
             <div className="lp-splitfull-mid">
+                {mark}
                 <h1 className="menu-h lp-splitfull-title">{title}</h1>
                 <MenuRule className="my-6" style={{ maxWidth: 120 }} />
                 {subtitle && <p className="lp-splitfull-sub">{subtitle}</p>}
@@ -219,10 +231,10 @@ export const HeroSplitFull: React.FC<HeroBase> = ({ id, title, subtitle, facts, 
 );
 
 /** Arco architettonico: foto ritagliata ad arco al centro con tipografia calma e simmetrica. */
-export const HeroArch: React.FC<HeroBase> = ({ id, title, subtitle, facts, image, ctas, reveal, logo }) => (
+export const HeroArch: React.FC<HeroBase> = ({ id, title, subtitle, facts, image, ctas, reveal, logo, mark }) => (
     <section id={`sec-${id}`} className="lp-archhero">
         <div className="max-w-5xl mx-auto px-5 md:px-8 pt-10 md:pt-16 pb-14 md:pb-24 text-center" data-reveal={reveal}>
-            {logo && <img src={logo} alt="" className="w-12 h-12 object-cover mx-auto mb-4" style={{ borderRadius: '999px' }} />}
+            {mark ? <div className="flex justify-center">{mark}</div> : logo && <img src={logo} alt="" className="w-12 h-12 object-cover mx-auto mb-4" style={{ borderRadius: '999px' }} />}
             {facts.length > 0 && <p className="lp-archhero-facts">{facts.join('  ·  ')}</p>}
             <h1 className="menu-h lp-archhero-title">{title}</h1>
             {image && (
@@ -288,12 +300,12 @@ export const AboutNote: React.FC<{ title: string; text: string; image?: PrintIma
 // ─── Galleria ────────────────────────────────────────────────────────────────
 
 /** Provino a contatto: striscia di pellicola con le perforazioni e i numeri dei fotogrammi. */
-export const GalleryFilmstrip: React.FC<{ items: PrintImage[]; label: string }> = ({ items, label }) => (
+export const GalleryFilmstrip: React.FC<{ items: PrintImage[]; label: string; zoom?: ZoomFn }> = ({ items, label, zoom }) => (
     <div className="lp-film" role="region" aria-label={label} tabIndex={0}>
         <div className="lp-film-track">
             {items.map((im, i) => (
                 <figure key={i} className="lp-item lp-film-frame" style={{ ['--i' as any]: i }}>
-                    <img src={im.url} alt={im.alt} loading="lazy" />
+                    <Zoomable onOpen={zoom?.(i)} label={zoomLabel(im, i)}><img src={im.url} alt={im.alt} loading="lazy" /></Zoomable>
                     <figcaption>
                         <span aria-hidden="true">{String(i + 1).padStart(2, '0')}A ▸</span>
                         {im.caption ? ` ${im.caption}` : ''}
@@ -305,14 +317,14 @@ export const GalleryFilmstrip: React.FC<{ items: PrintImage[]; label: string }> 
 );
 
 /** Collage editoriale: una foto grande, due piccole impilate, didascalie numerate sotto. */
-export const GalleryCollage: React.FC<{ items: PrintImage[] }> = ({ items }) => {
+export const GalleryCollage: React.FC<{ items: PrintImage[]; zoom?: ZoomFn }> = ({ items, zoom }) => {
     const captions = items.map((im, i) => ({ n: i + 1, text: im.caption || im.alt })).filter(c => c.text);
     return (
         <>
             <div className="lp-collage">
                 {items.map((im, i) => (
                     <figure key={i} className={`lp-item lp-collage-${i < 3 ? i : 'x'}`} style={{ ['--i' as any]: i }}>
-                        <img src={im.url} alt={im.alt} loading="lazy" />
+                        <Zoomable onOpen={zoom?.(i)} label={zoomLabel(im, i)}><img src={im.url} alt={im.alt} loading="lazy" /></Zoomable>
                         <span className="lp-collage-n" aria-hidden="true">{i + 1}</span>
                     </figure>
                 ))}
@@ -327,7 +339,7 @@ export const GalleryCollage: React.FC<{ items: PrintImage[] }> = ({ items }) => 
 };
 
 /** Diario fotografico (lookbook): coppie asimmetriche con grande respiro e didascalie discrete. */
-export const GalleryLookbook: React.FC<{ items: PrintImage[] }> = ({ items }) => {
+export const GalleryLookbook: React.FC<{ items: PrintImage[]; zoom?: ZoomFn }> = ({ items, zoom }) => {
     const pairs: PrintImage[][] = [];
     for (let i = 0; i < items.length; i += 2) pairs.push(items.slice(i, i + 2));
     return (
@@ -339,7 +351,7 @@ export const GalleryLookbook: React.FC<{ items: PrintImage[] }> = ({ items }) =>
                         return (
                             <figure key={idx} className={`lp-item ${j === 0 ? 'lp-lookbook-lead' : 'lp-lookbook-detail'}`} style={{ ['--i' as any]: idx }}>
                                 <div className="lp-lookbook-frame">
-                                    <img src={im.url} alt={im.alt} loading="lazy" />
+                                    <Zoomable onOpen={zoom?.(idx)} label={zoomLabel(im, idx)}><img src={im.url} alt={im.alt} loading="lazy" /></Zoomable>
                                 </div>
                                 {(im.caption || im.alt) && (
                                     <figcaption>

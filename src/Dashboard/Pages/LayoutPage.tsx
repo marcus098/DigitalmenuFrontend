@@ -9,6 +9,8 @@ import { FEATURE_ICONS } from "../../Utilities/featureIcons";
 import { AVAILABLE_FONTS } from "../../Utilities/fonts";
 import TemplateLibrary from "../../Components/Dashboard/TemplateLibrary";
 import LookCustomizer from "../../Components/Dashboard/LookCustomizer";
+import SitePasswordControl from "../../Components/SitePasswordControl";
+import { clearSitePasswordApi, getSitePasswordApi, setSitePasswordApi } from "../../Utilities/api";
 import LandingEditor, { LandingUpdater } from "../../Components/Dashboard/landing/LandingEditor";
 import { ColorInput, ToggleInput } from "../../Components/Dashboard/landing/EditorFields";
 import {
@@ -349,6 +351,14 @@ const ControlPanel: React.FC<{
                         <label className="label-style">Titolo sezione Prenotazioni</label>
                         <input type="text" value={(draftTheme as any).sectionBookingTitle || ''} onChange={e => updateThemeValue('sectionBookingTitle', e.target.value)} className="input-style mt-1" placeholder="Prenota il tuo Tavolo" />
                     </div>
+                    <hr />
+                    {/* Salvata subito, indipendente dal pulsante "Salva" del layout */}
+                    <SitePasswordControl
+                        hint="Chi apre il sito vede la schermata “Anteprima riservata” e deve inserire la password. Si salva subito, senza il pulsante Salva."
+                        load={async () => { const r = await getSitePasswordApi(); return { ok: r.success, protected: r.data?.protected, message: r.message }; }}
+                        save={async pw => { const r = await setSitePasswordApi(pw); return { ok: r.success, protected: r.data?.protected, message: r.message }; }}
+                        clear={async () => { const r = await clearSitePasswordApi(); return { ok: r.success, protected: r.data?.protected, message: r.message }; }}
+                    />
                 </div>
             )}
 

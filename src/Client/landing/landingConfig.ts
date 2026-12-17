@@ -32,13 +32,17 @@ export const LIMITS = {
     author: 80,
     url: 500,
     dayText: 60,
+    /** Fasce orarie della formula (es. aperitivo, apericena). */
+    offerSlots: 6,
 } as const;
 
 // ─── Tipi ─────────────────────────────────────────────────────────────────────
 
 export type SectionType =
     | 'hero' | 'about' | 'gallery' | 'features' | 'highlights' | 'testimonials' | 'hours'
-    | 'location' | 'reservations' | 'contact' | 'announcement' | 'text' | 'video' | 'categories' | 'ticker';
+    | 'location' | 'reservations' | 'contact' | 'announcement' | 'text' | 'video' | 'categories' | 'ticker'
+    // dicembre 2026: formula a prezzo fisso con fasce orarie (apericena, brunch, menù pranzo…)
+    | 'offer';
 
 export type AnimationKind = 'none' | 'fade' | 'slide-up' | 'slide-side' | 'zoom' | 'stagger';
 export type SectionBg = 'theme' | 'primary' | 'secondary' | 'custom' | 'image';
@@ -113,9 +117,17 @@ export interface HeroSection extends Base<'hero'> {
     overlayOpacity: number | null;
     align: Align;
     height: 'medium' | 'large' | 'full';
+    /** Logo (PNG trasparente) sopra il titolo; null = nessuno. */
+    logo: LandingImage | null;
+    logoSize: 'small' | 'medium' | 'large';
+    /** Avviso "Aperto ora · chiude alle…" calcolato dalla sezione Orari (ora di Roma). */
+    liveStatus: boolean;
+    /** Velo sulla foto: uniforme oppure sfumato (scuro in basso e a sinistra, dove sta il testo). */
+    scrim: 'flat' | 'fade';
 }
 export interface AboutSection extends Base<'about'> { text: string; image: LandingImage | null; imagePosition: 'left' | 'right'; variant: AboutVariant }
-export interface GallerySection extends Base<'gallery'> { items: LandingImage[]; layout: GalleryLayout }
+/** lightbox: un tocco sulla foto la apre a schermo intero (frecce, Esc, scorrimento col dito). */
+export interface GallerySection extends Base<'gallery'> { items: LandingImage[]; layout: GalleryLayout; lightbox: boolean }
 export interface FeaturesSection extends Base<'features'> { items: FeatureCard[] }
 export interface HighlightsSection extends Base<'highlights'> { productIds: number[]; layout: HighlightsLayout; showPrices: boolean }
 export interface Testimonial { text: string; author: string; stars: number }
@@ -130,11 +142,33 @@ export interface TextSection extends Base<'text'> { text: string }
 export interface VideoSection extends Base<'video'> { videoUrl: string; caption: string }
 export interface CategoriesSection extends Base<'categories'> { showButton: boolean }
 export type TickerSection = Base<'ticker'>;
+/** Fascia della serata nella linea del tempo: "Aperitivo 18:00–20:00". Orari "HH:MM" (vuoto = non mostrata). */
+export interface OfferSlot { label: string; start: string; end: string }
+/**
+ * Formula a prezzo fisso (apericena, brunch, menù pranzo…): prezzo grande, condizioni,
+ * orario della formula e linea del tempo della serata con il segno "adesso".
+ *  - 'stage': foto a tutta larghezza con il testo in basso (come una locandina);
+ *  - 'side':  foto a lato, su fondo pieno.
+ */
+export interface OfferSection extends Base<'offer'> {
+    text: string;
+    /** Testo libero: "14 €", "da 12 €"… */
+    price: string;
+    priceNote: string;
+    /** Orario della formula, "18:00–22:00": serve anche all'avviso "in corso" dell'intestazione. */
+    time: string;
+    slots: OfferSlot[];
+    /** Aggiunge alla linea del tempo l'orario di oggi del locale (dalla sezione Orari). */
+    venueHours: boolean;
+    image: LandingImage | null;
+    buttons: LandingButton[];
+    layout: 'stage' | 'side';
+}
 
 export type LandingSection =
     | HeroSection | AboutSection | GallerySection | FeaturesSection | HighlightsSection | TestimonialsSection
     | HoursSection | LocationSection | ReservationsSection | ContactSection | AnnouncementSection | TextSection
-    | VideoSection | CategoriesSection | TickerSection;
+    | VideoSection | CategoriesSection | TickerSection | OfferSection;
 
 export interface LandingGlobal {
     /** 'template' oppure chiave di FONT_PAIRINGS. */
@@ -144,6 +178,8 @@ export interface LandingGlobal {
     animation: 'off' | 'subtle' | 'lively';
     dividers: 'template' | 'none' | 'line' | 'wave';
     backToTop: boolean;
+    /** Barra fissa in basso sul telefono: Chiama · WhatsApp · Indicazioni · Menù (solo le voci disponibili). */
+    actionBar: boolean;
 }
 
 export interface LandingConfig {
@@ -157,6 +193,7 @@ export interface LandingConfig {
 export const SECTION_META: Record<SectionType, { label: string; description: string; single?: boolean }> = {
     hero:         { label: 'Intestazione (hero)', description: 'Foto, titolo e pulsanti in cima alla pagina' },
     announcement: { label: 'Barra avvisi',         description: 'Messaggio in evidenza sopra la pagina', single: true },
+    offer:        { label: 'Formula a prezzo fisso', description: 'Apericena, brunch o menù pranzo: prezzo, orari e linea del tempo' },
     about:        { label: 'Chi siamo',            description: 'La vostra storia con una foto' },
     gallery:      { label: 'Galleria foto',        description: 'Fino a 12 foto in griglia, mosaico o carosello' },
     features:     { label: 'Punti di forza',       description: 'Box con icona, titolo e sottotitolo' },
@@ -173,7 +210,7 @@ export const SECTION_META: Record<SectionType, { label: string; description: str
 };
 
 export const SECTION_ORDER: SectionType[] = [
-    'hero', 'announcement', 'about', 'gallery', 'features', 'highlights', 'categories', 'ticker',
+    'hero', 'announcement', 'offer', 'about', 'gallery', 'features', 'highlights', 'categories', 'ticker',
     'testimonials', 'hours', 'location', 'reservations', 'contact', 'text', 'video',
 ];
 
@@ -204,6 +241,9 @@ export const FONT_PAIRINGS: FontPairing[] = [
         google: ['Caveat+Brush', 'Vollkorn:ital,wght@0,400;0,600;1,400'] },
     { key: 'street',      label: 'Street — Bungee + Archivo',                display: 'Bungee, Impact, sans-serif', body: 'Archivo, Arial, sans-serif',
         google: ['Bungee', 'Archivo:wght@400;500;700'] },
+    // un solo neo-grottesco secco, titoli medi e stretti (le insegne dei cocktail bar di oggi)
+    { key: 'grottesco',   label: 'Grottesco — Archivo',                       display: 'Archivo, "Helvetica Neue", Arial, sans-serif', body: 'Archivo, "Helvetica Neue", Arial, sans-serif',
+        google: ['Archivo:ital,wght@0,300;0,400;0,500;0,600;1,400'] },
 ];
 
 export const fontPairingHref = (p: FontPairing): string =>
@@ -225,6 +265,7 @@ export const DEFAULT_GLOBAL: LandingGlobal = {
     animation: 'subtle',
     dividers: 'template',
     backToTop: false,
+    actionBar: false,
 };
 
 export const defaultSectionStyle = (animation: AnimationKind = 'fade'): SectionStyle => ({
@@ -245,9 +286,10 @@ export function newSection(type: SectionType): LandingSection {
             ...base('hero'), variant: 'image', subtitle: '', images: [], interval: 5,
             buttons: [{ label: 'Sfoglia il menù', action: 'menu', href: '' }, { label: 'Prenota un tavolo', action: 'reserve', href: '' }],
             showTakeaway: false, showFacts: true, overlayColor: '', overlayOpacity: null, align: 'template', height: 'large',
+            logo: null, logoSize: 'medium', liveStatus: false, scrim: 'flat',
         };
         case 'about': return { ...base('about', 'La nostra storia'), text: '', image: null, imagePosition: 'left', variant: 'side' };
-        case 'gallery': return { ...base('gallery', 'Galleria'), items: [], layout: 'grid' };
+        case 'gallery': return { ...base('gallery', 'Galleria'), items: [], layout: 'grid', lightbox: true };
         case 'features': return { ...base('features', 'Perché sceglierci'), items: DEFAULT_FEATURE_CARDS.map(f => ({ ...f })) };
         case 'highlights': return { ...base('highlights', 'I nostri piatti'), productIds: [], layout: 'cards', showPrices: true };
         case 'testimonials': return { ...base('testimonials', 'Dicono di noi'), items: [{ text: '', author: '', stars: 5 }] };
@@ -260,6 +302,11 @@ export function newSection(type: SectionType): LandingSection {
         case 'video': return { ...base('video', ''), videoUrl: '', caption: '' };
         case 'categories': return { ...base('categories', 'Il menù'), showButton: true };
         case 'ticker': return { ...base('ticker'), style: defaultSectionStyle('none') };
+        case 'offer': return {
+            ...base('offer', 'Apericena'), text: '', price: '', priceNote: 'a persona · bevande escluse', time: '18:00–22:00',
+            slots: [], venueHours: true, image: null, layout: 'stage',
+            buttons: [{ label: 'Prenota un tavolo', action: 'reserve', href: '' }],
+        };
     }
 }
 
@@ -313,6 +360,18 @@ const image = (v: unknown): LandingImage | null => {
 const images = (v: unknown, max: number): LandingImage[] =>
     arr(v).map(image).filter((x): x is LandingImage => !!x).slice(0, max);
 
+const buttons = (v: unknown): LandingButton[] =>
+    arr(v).filter(isObj).slice(0, LIMITS.heroButtons).map(b => ({
+        label: str(b.label, LIMITS.label),
+        action: oneOf(b.action, ['menu', 'reserve', 'call', 'whatsapp', 'link', 'takeaway'] as const, 'menu'),
+        href: str(b.href, LIMITS.url),
+    }));
+/** Orario "HH:MM" (anche "9:30" → "09:30"); altrimenti vuoto. */
+const hhmm = (v: unknown): string => {
+    const m = typeof v === 'string' ? /^(\d{1,2}):(\d{2})$/.exec(v.trim()) : null;
+    return m && +m[1] <= 24 && +m[2] < 60 ? `${m[1].padStart(2, '0')}:${m[2]}` : '';
+};
+
 const SECTION_TYPES = Object.keys(SECTION_META) as SectionType[];
 const ANIMS: AnimationKind[] = ['none', 'fade', 'slide-up', 'slide-side', 'zoom', 'stagger'];
 
@@ -346,17 +405,18 @@ function normalizeSection(v: unknown): LandingSection | null {
             subtitle: str(v.subtitle, LIMITS.subtitle),
             images: images(v.images, LIMITS.heroImages),
             interval: num(v.interval, 3, 15, 5),
-            buttons: arr(v.buttons).filter(isObj).slice(0, LIMITS.heroButtons).map(b => ({
-                label: str(b.label, LIMITS.label),
-                action: oneOf(b.action, ['menu', 'reserve', 'call', 'whatsapp', 'link', 'takeaway'] as const, 'menu'),
-                href: str(b.href, LIMITS.url),
-            })),
+            buttons: buttons(v.buttons),
             showTakeaway: bool(v.showTakeaway, false),
             showFacts: bool(v.showFacts, true),
             overlayColor: str(v.overlayColor, 7),
             overlayOpacity: v.overlayOpacity === null || v.overlayOpacity === undefined ? null : num(v.overlayOpacity, 0, 1, 0.6),
             align: oneOf(v.align, ['template', 'left', 'center'] as const, 'template'),
             height: oneOf(v.height, ['medium', 'large', 'full'] as const, 'large'),
+            // campi di dicembre 2026: i config salvati prima non li hanno → hero come prima
+            logo: image(v.logo),
+            logoSize: oneOf(v.logoSize, ['small', 'medium', 'large'] as const, 'medium'),
+            liveStatus: bool(v.liveStatus, false),
+            scrim: oneOf(v.scrim, ['flat', 'fade'] as const, 'flat'),
         };
         case 'about': return {
             ...common, type, text: str(v.text, LIMITS.text), image: image(v.image),
@@ -366,6 +426,7 @@ function normalizeSection(v: unknown): LandingSection | null {
         case 'gallery': return {
             ...common, type, items: images(v.items, LIMITS.gallery),
             layout: oneOf(v.layout, ['grid', 'masonry', 'carousel', 'filmstrip', 'collage', 'lookbook'] as const, 'grid'),
+            lightbox: bool(v.lightbox, true),
         };
         case 'features': return {
             ...common, type,
@@ -403,6 +464,18 @@ function normalizeSection(v: unknown): LandingSection | null {
         case 'video': return { ...common, type, videoUrl: str(v.videoUrl, LIMITS.url), caption: str(v.caption, LIMITS.short) };
         case 'categories': return { ...common, type, showButton: bool(v.showButton, true) };
         case 'ticker': return { ...common, type };
+        case 'offer': return {
+            ...common, type,
+            text: str(v.text, LIMITS.text), price: str(v.price, LIMITS.label), priceNote: str(v.priceNote, LIMITS.short),
+            time: str(v.time, LIMITS.dayText),
+            slots: arr(v.slots).filter(isObj).slice(0, LIMITS.offerSlots).map(x => ({
+                label: str(x.label, LIMITS.label), start: hhmm(x.start), end: hhmm(x.end),
+            })),
+            venueHours: bool(v.venueHours, true),
+            image: image(v.image),
+            buttons: buttons(v.buttons),
+            layout: oneOf(v.layout, ['stage', 'side'] as const, 'stage'),
+        };
     }
 }
 
@@ -427,6 +500,7 @@ export function parseLandingConfig(raw: unknown): LandingConfig | null {
         animation: oneOf(g.animation, ['off', 'subtle', 'lively'] as const, 'subtle'),
         dividers: oneOf(g.dividers, ['template', 'none', 'line', 'wave'] as const, 'template'),
         backToTop: bool(g.backToTop, false),
+        actionBar: bool(g.actionBar, false),
     };
     const seen = new Set<string>();
     const sections = v.sections.map(normalizeSection).filter((x): x is LandingSection => !!x).slice(0, LIMITS.sections)
@@ -548,11 +622,16 @@ export function cleanConfigForSave(config: LandingConfig): LandingConfig {
         switch (s.type) {
             case 'hero':
                 c.images = fixImgs(s.images);
+                c.logo = fixImg(s.logo);
                 c.overlayColor = validHex(s.overlayColor);
                 c.buttons = s.buttons.map(b => ({ ...b, href: b.action === 'link' ? (safeLinkHref(b.href) || '') : '' }));
                 break;
             case 'about': c.image = fixImg(s.image); break;
             case 'gallery': c.items = fixImgs(s.items); break;
+            case 'offer':
+                c.image = fixImg(s.image);
+                c.buttons = s.buttons.map(b => ({ ...b, href: b.action === 'link' ? (safeLinkHref(b.href) || '') : '' }));
+                break;
             case 'announcement':
                 c.href = s.href ? (safeHttpsUrl(s.href) || '') : '';
                 c.bgColor = validHex(s.bgColor);

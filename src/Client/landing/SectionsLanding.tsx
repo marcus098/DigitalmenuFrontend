@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowUp, ChevronLeft, ChevronRight, Clock, ExternalLink, Mail, MapPin, MessageCircle, Phone, Star } from 'lucide-react';
+import { ArrowUp, BookOpen, ChevronLeft, ChevronRight, Clock, ExternalLink, Mail, MapPin, MessageCircle, Phone, Star } from 'lucide-react';
 import { useData } from '../../Context/DataContext';
 import { resolveImageUrl } from '../../Utilities/Utilities';
 import { useMenuLook } from '../../Components/Client/MenuThemeProvider';
@@ -13,10 +13,12 @@ import ClientCategoriesList from '../../Components/Client/ClientCategoriesList';
 import type { MenuTokens } from '../menuTheme';
 import type { ProductDto } from '../../types';
 import { BookingForm, Btn, FbIcon, FeatureIcon, IgIcon, isDarkColor, LandingProps, SectionTitle, TkIcon } from './LandingPrimitives';
+import { Lightbox, useLightbox, Zoomable } from './Lightbox';
+import { alle, fmtMin, Interval, liveStatus, parseRange, RomeNow, useRomeNow, weekIntervals } from './liveHours';
 import {
-    AboutSection, AnnouncementSection, CategoriesSection, ContactSection, FeaturesSection, FONT_PAIRINGS, fontPairingHref, GallerySection,
+    AboutSection, AnnouncementSection, CategoriesSection, ContactSection, DayHours, FeaturesSection, FONT_PAIRINGS, fontPairingHref, GallerySection,
     HeroSection, HighlightsSection, HoursSection, LandingButton, LandingConfig, LandingGlobal, LandingSection, LocationSection,
-    mailHref, mapsEmbedUrl, mapsSearchUrl, ReservationsSection, safeHttpsUrl, safeImageSrc, safeLinkHref, SectionStyle,
+    mailHref, mapsEmbedUrl, mapsSearchUrl, OfferSection, ReservationsSection, safeHttpsUrl, safeImageSrc, safeLinkHref, SectionStyle,
     telHref, TestimonialsSection, TextSection, toVideoEmbed, validHex, VideoSection, WEEKDAYS, whatsappHref,
 } from './landingConfig';
 
@@ -185,6 +187,10 @@ interface Ctx {
     reservationsId: string | null;
     products: Map<number, ProductDto>;
     animate: boolean;
+    /** Orari della prima sezione Orari (anche se nascosta): servono all'avviso "Aperto ora" e alla linea del tempo. */
+    hoursDays: DayHours[] | null;
+    /** Prima formula a prezzo fisso attiva: l'intestazione dice "Apericena fino alle 22:00" mentre è in corso. */
+    offer: OfferSection | null;
 }
 
 const alignOf = (a: 'template' | 'left' | 'center', t: MenuTokens) => (a === 'template' ? t.look.align === 'center' : a === 'center');
@@ -211,10 +217,42 @@ function resolveButton(b: LandingButton, c: Ctx): ResolvedButton | null {
     }
 }
 
+// ─── Orari vivi ───────────────────────────────────────────────────────────────
+
+/** Velo "sfumato" della foto: chiaro in alto, pieno in basso e a sinistra, poi sfuma nel fondo pagina. */
+const fadeScrim = (color: string, opacity: number): string => {
+    const a = (x: number) => mix(color, Math.round(Math.max(0, Math.min(1, x)) * 100));
+    return `linear-gradient(180deg, ${a(opacity * 0.9)} 0%, ${a(opacity * 0.15)} 38%, ${a(opacity * 1.6)} 84%, var(--menu-bg) 100%),`
+        + ` linear-gradient(90deg, ${a(opacity * 1.5)} 0%, ${a(opacity * 0.4)} 55%, transparent 100%)`;
+};
+
+/** Minuti "assoluti" della formula in corso adesso (gestisce la fascia dopo mezzanotte). */
+const inRange = (iv: Interval, min: number) => (min >= iv.start && min < iv.end) || (iv.end > 1440 && min < iv.end - 1440);
+
+/**
+ * "● Aperto ora · chiude all'01:00   Apericena fino alle 22:00": calcolato dalla sezione Orari sull'ora di Roma.
+ * Senza orari leggibili non compare nulla (meglio niente che un'informazione sbagliata).
+ */
+const LiveBadge: React.FC<{ c: Ctx; now: RomeNow; centered: boolean }> = ({ c, now, centered }) => {
+    const st = liveStatus(c.hoursDays || undefined, now);
+    if (!st) return null;
+    let extra = '';
+    const o = c.offer;
+    const oiv = o ? parseRange(o.time) : null;
+    if (st.open && o && oiv && inRange(oiv, now.min)) extra = `${o.title.trim() || 'Formula'} fino ${alle(oiv.end)}`;
+    return (
+        <p className={`lp-live ${st.open ? 'is-open' : ''} ${centered ? 'justify-center' : ''}`} role="status">
+            <span className="lp-live-main"><span className="lp-live-dot" aria-hidden="true" />{st.text}</span>
+            {extra && <span className="lp-live-extra">{extra}</span>}
+        </p>
+    );
+};
+
 // ─── Hero ─────────────────────────────────────────────────────────────────────
 
 const HERO_HEIGHT: Record<HeroSection['height'], string> = {
-    medium: 'min(60vh, 520px)', large: 'min(82vh, 700px)', full: 'calc(100svh - 60px)',
+    // --lp-bar-h: altezza della barra azioni sul telefono (0 se spenta), così i pulsanti non finiscono sotto
+    medium: 'min(60vh, 520px)', large: 'min(82vh, 700px)', full: 'calc(100svh - 60px - var(--lp-bar-h, 0px))',
 };
 
 const HeroView: React.FC<{ s: HeroSection; c: Ctx }> = ({ s, c }) => {
@@ -231,6 +269,14 @@ const HeroView: React.FC<{ s: HeroSection; c: Ctx }> = ({ s, c }) => {
     const facts = s.showFacts ? [p.address, p.hours].filter(Boolean) : [];
     const minHeight = HERO_HEIGHT[s.height];
     const reveal = c.animate && s.style.animation !== 'none' ? s.style.animation : undefined;
+
+    // Logo sopra il titolo e avviso "Aperto ora" (campi di dicembre 2026, spenti nei config precedenti)
+    const logoUrl = imgUrl(s.logo?.src);
+    const mark = logoUrl
+        ? <img src={logoUrl} alt={s.logo?.alt.trim() || p.name} className={`lp-hero-logo lp-hero-logo--${s.logoSize}`} />
+        : null;
+    const now = useRomeNow(s.liveStatus);
+    const status = s.liveStatus ? <LiveBadge c={c} now={now} centered={centered} /> : null;
 
     // Slideshow: cambio foto automatico (fermo con "riduci movimento")
     const [slide, setSlide] = useState(0);
@@ -260,6 +306,8 @@ const HeroView: React.FC<{ s: HeroSection; c: Ctx }> = ({ s, c }) => {
             </div>
         );
     };
+    /** Avviso orari + pulsanti (le intestazioni "da stampa" ricevono tutto nello slot dei pulsanti). */
+    const actions = (onPhoto: boolean) => (status ? <>{status}{ctas(onPhoto)}</> : ctas(onPhoto));
 
     if (variant === 'image' || variant === 'slideshow') {
         const shown = variant === 'slideshow' ? imgs : imgs.slice(0, 1);
@@ -278,17 +326,29 @@ const HeroView: React.FC<{ s: HeroSection; c: Ctx }> = ({ s, c }) => {
                                 loading={i === 0 ? 'eager' : 'lazy'}
                             />
                         ))}
-                        <div className="absolute inset-0" style={{ backgroundColor: overlayColor, opacity: overlayOpacity }} />
+                        {s.scrim === 'fade'
+                            // velo sfumato: leggero in alto, pieno in basso e a sinistra dove sta il testo, poi sfuma nel fondo pagina
+                            ? <div className="absolute inset-0" aria-hidden="true" style={{ background: fadeScrim(overlayColor, overlayOpacity) }} />
+                            : <div className="absolute inset-0" style={{ backgroundColor: overlayColor, opacity: overlayOpacity }} />}
                     </>
                 )}
                 <div data-reveal={reveal} className={`relative ${wrap} flex flex-col justify-end ${centered ? 'text-center items-center' : ''}`} style={{ minHeight, paddingTop: 96, paddingBottom: 56 }}>
                     {facts.length > 0 && <p className="lp-facts" style={{ color: heroText, opacity: 0.85 }}>{facts.join(' · ')}</p>}
-                    <h1 className="menu-h mt-3" style={{ color: heroText, fontSize: 'clamp(3rem, 15vw, 7.5rem)', lineHeight: 0.95, textShadow: shown.length && heroDark ? '0 1px 2px rgba(0,0,0,0.35)' : 'none' }}>
+                    {mark}
+                    <h1 className="menu-h mt-3" style={{
+                        color: heroText,
+                        // un nome sta su una riga enorme; una frase ("Il locale che non c'era.") va più piccola
+                        fontSize: title.length > 18 ? 'clamp(2.4rem, 9.5vw, 5.4rem)' : 'clamp(3rem, 15vw, 7.5rem)',
+                        lineHeight: title.length > 18 ? 1.02 : 0.95,
+                        maxWidth: title.length > 18 ? '16ch' : undefined,
+                        textShadow: shown.length && heroDark ? '0 1px 2px rgba(0,0,0,0.35)' : 'none',
+                    }}>
                         {title}
                     </h1>
                     {subtitle && (
                         <p className="mt-4 max-w-xl" style={{ color: heroText, opacity: 0.9, fontSize: 'clamp(1rem, 3.6vw, 1.25rem)', lineHeight: 1.45 }}>{subtitle}</p>
                     )}
+                    {status && <div style={{ color: heroText }}>{status}</div>}
                     {ctas(true)}
                     {count > 1 && (
                         <div className="flex gap-2 mt-8" role="group" aria-label="Foto">
@@ -313,7 +373,7 @@ const HeroView: React.FC<{ s: HeroSection; c: Ctx }> = ({ s, c }) => {
     if (variant === 'poster' || variant === 'card' || variant === 'board' || variant === 'editorial' || variant === 'split-full' || variant === 'arch') {
         const im = imgs[0] ? { url: imgs[0].url, alt: imgs[0].alt } : undefined;
         const onCategory = (id: number) => p.navigate(`/${p.localname}/Products/${id}`);
-        const base = { id: s.id, t, title, subtitle, facts, image: im, ctas: ctas(false), reveal, logo: p.logoImg };
+        const base = { id: s.id, t, title, subtitle, facts, image: im, ctas: actions(false), reveal, logo: p.logoImg, mark };
         if (variant === 'poster') return <HeroPoster {...base} />;
         if (variant === 'card') return <HeroCard {...base} categories={p.categories} onCategory={onCategory} />;
         if (variant === 'editorial') return <HeroEditorial {...base} />;
@@ -329,9 +389,10 @@ const HeroView: React.FC<{ s: HeroSection; c: Ctx }> = ({ s, c }) => {
                 <div className={`${wrap} grid grid-cols-1 ${im ? 'md:grid-cols-2' : ''} gap-8 md:gap-12 items-center py-10 md:py-16`} style={{ minHeight: s.height === 'medium' ? undefined : minHeight }}>
                     <div data-reveal={reveal} className={centered ? 'text-center flex flex-col items-center' : ''}>
                         {facts.length > 0 && <p className="lp-facts">{facts.join(' · ')}</p>}
+                        {mark}
                         <h1 className="menu-h mt-3" style={{ fontSize: 'clamp(2.6rem, 9vw, 5.5rem)', lineHeight: 0.98, textAlign: centered ? 'center' : 'left' }}>{title}</h1>
                         {subtitle && <p className="mt-4 max-w-xl" style={{ color: 'var(--menu-muted)', fontSize: 'clamp(1rem, 3.4vw, 1.2rem)', lineHeight: 1.5 }}>{subtitle}</p>}
-                        {ctas(false)}
+                        {actions(false)}
                     </div>
                     {im && (
                         <div className="relative overflow-hidden" style={{ aspectRatio: '4 / 5', maxHeight: minHeight, borderRadius: 'var(--menu-radius)', backgroundColor: overlayColor }}>
@@ -347,11 +408,11 @@ const HeroView: React.FC<{ s: HeroSection; c: Ctx }> = ({ s, c }) => {
         return (
             <section id={`sec-${s.id}`} style={sectionColors(s.style, t)}>
                 <div data-reveal={reveal} className={`${wrap} flex flex-col justify-center ${centered ? 'text-center items-center' : ''}`} style={{ minHeight: s.height === 'medium' ? 280 : s.height === 'large' ? 440 : minHeight, paddingTop: 56, paddingBottom: 56 }}>
-                    {p.logoImg && <img src={p.logoImg} alt="" className="w-16 h-16 object-cover mb-6" style={{ borderRadius: 'var(--menu-radius)' }} />}
+                    {mark || (p.logoImg && <img src={p.logoImg} alt="" className="w-16 h-16 object-cover mb-6" style={{ borderRadius: 'var(--menu-radius)' }} />)}
                     {facts.length > 0 && <p className="lp-facts">{facts.join(' · ')}</p>}
                     <h1 className="menu-h mt-3" style={{ fontSize: 'clamp(3rem, 13vw, 6.5rem)', lineHeight: 0.95, textAlign: centered ? 'center' : 'left' }}>{title}</h1>
                     {subtitle && <p className="mt-5 max-w-xl" style={{ color: 'var(--menu-muted)', fontSize: 'clamp(1.05rem, 3.8vw, 1.3rem)', lineHeight: 1.5 }}>{subtitle}</p>}
-                    {ctas(false)}
+                    {actions(false)}
                 </div>
             </section>
         );
@@ -362,7 +423,7 @@ const HeroView: React.FC<{ s: HeroSection; c: Ctx }> = ({ s, c }) => {
     return (
         <div id={`sec-${s.id}`}>
             <section data-reveal={reveal} className={`${wrap} pt-12 md:pt-20 pb-10 ${centered ? 'text-center' : ''}`}>
-                {p.logoImg && (
+                {mark ? <div className={centered ? 'flex justify-center' : ''}>{mark}</div> : p.logoImg && (
                     <img src={p.logoImg} alt="" className={`w-16 h-16 object-cover mb-6 ${centered ? 'mx-auto' : ''}`} style={{ borderRadius: 'var(--menu-radius)' }} />
                 )}
                 {facts.length > 0 && <p className="lp-facts">{facts.join(' · ')}</p>}
@@ -375,7 +436,7 @@ const HeroView: React.FC<{ s: HeroSection; c: Ctx }> = ({ s, c }) => {
                         {subtitle}
                     </p>
                 )}
-                {ctas(false)}
+                {actions(false)}
             </section>
             {im && (
                 <figure className={`${wrap} pb-4`}>
@@ -418,16 +479,25 @@ const AboutView: React.FC<ViewProps<AboutSection>> = ({ s, c, centered }) => {
 const GalleryView: React.FC<ViewProps<GallerySection>> = ({ s, centered }) => {
     const items = s.items.map(i => ({ ...i, url: imgUrl(i.src) })).filter(i => i.url);
     const track = useRef<HTMLDivElement>(null);
+    const lb = useLightbox(s.lightbox);
     if (!items.length) return null;
     const caption = (text?: string) => text?.trim()
         ? <figcaption className="mt-2 text-sm" style={{ color: 'var(--menu-muted)' }}>{text}</figcaption>
         : null;
-    const head = s.title.trim() ? <SectionTitle eyebrow={s.eyebrow} title={s.title} centered={centered} /> : null;
     const pimgs = items.map(i => ({ url: i.url, alt: i.alt, caption: i.caption }));
+    const zoom = lb.openAt;
+    const zoomLabel = (alt: string, i: number) => `Ingrandisci la foto ${i + 1}${alt ? `: ${alt}` : ''}`;
+    // La lightbox sta in un portale: va bene accanto al titolo in ogni impaginazione
+    const head = (
+        <>
+            {s.title.trim() ? <SectionTitle eyebrow={s.eyebrow} title={s.title} centered={centered} /> : null}
+            {s.lightbox && <Lightbox items={pimgs} index={lb.index} onClose={lb.close} onIndex={lb.setIndex} />}
+        </>
+    );
 
-    if (s.layout === 'filmstrip') return <>{head}<GalleryFilmstrip items={pimgs} label={s.title || 'Galleria'} /></>;
-    if (s.layout === 'collage') return <>{head}<GalleryCollage items={pimgs} /></>;
-    if (s.layout === 'lookbook') return <>{head}<GalleryLookbook items={pimgs} /></>;
+    if (s.layout === 'filmstrip') return <>{head}<GalleryFilmstrip items={pimgs} label={s.title || 'Galleria'} zoom={zoom} /></>;
+    if (s.layout === 'collage') return <>{head}<GalleryCollage items={pimgs} zoom={zoom} /></>;
+    if (s.layout === 'lookbook') return <>{head}<GalleryLookbook items={pimgs} zoom={zoom} /></>;
 
     if (s.layout === 'carousel') {
         const scroll = (dir: 1 | -1) => {
@@ -442,7 +512,9 @@ const GalleryView: React.FC<ViewProps<GallerySection>> = ({ s, centered }) => {
                         {items.map((im, i) => (
                             <figure key={i} className="lp-item shrink-0 w-[82%] sm:w-[48%] lg:w-[38%]" style={{ ['--i' as any]: i }}>
                                 <div className="relative overflow-hidden" style={{ aspectRatio: '4 / 3', borderRadius: 'var(--menu-radius)' }}>
-                                    <img src={im.url} alt={im.alt} loading="lazy" className="absolute inset-0 w-full h-full object-cover" />
+                                    <Zoomable onOpen={zoom(i)} label={zoomLabel(im.alt, i)} className="absolute inset-0">
+                                        <img src={im.url} alt={im.alt} loading="lazy" className="absolute inset-0 w-full h-full object-cover" />
+                                    </Zoomable>
                                 </div>
                                 {caption(im.caption)}
                             </figure>
@@ -470,7 +542,9 @@ const GalleryView: React.FC<ViewProps<GallerySection>> = ({ s, centered }) => {
                 <div className="columns-2 md:columns-3 gap-3 md:gap-4">
                     {items.map((im, i) => (
                         <figure key={i} className="lp-item mb-3 md:mb-4" style={{ breakInside: 'avoid', ['--i' as any]: i }}>
-                            <img src={im.url} alt={im.alt} loading="lazy" className="w-full h-auto block" style={{ borderRadius: 'var(--menu-radius)' }} />
+                            <Zoomable onOpen={zoom(i)} label={zoomLabel(im.alt, i)}>
+                                <img src={im.url} alt={im.alt} loading="lazy" className="w-full h-auto block" style={{ borderRadius: 'var(--menu-radius)' }} />
+                            </Zoomable>
                             {caption(im.caption)}
                         </figure>
                     ))}
@@ -486,7 +560,9 @@ const GalleryView: React.FC<ViewProps<GallerySection>> = ({ s, centered }) => {
                 {items.map((im, i) => (
                     <figure key={i} className="lp-item" style={{ ['--i' as any]: i }}>
                         <div className="relative overflow-hidden" style={{ aspectRatio: '1 / 1', borderRadius: 'var(--menu-radius)' }}>
-                            <img src={im.url} alt={im.alt} loading="lazy" className="absolute inset-0 w-full h-full object-cover" />
+                            <Zoomable onOpen={zoom(i)} label={zoomLabel(im.alt, i)} className="absolute inset-0">
+                                <img src={im.url} alt={im.alt} loading="lazy" className="absolute inset-0 w-full h-full object-cover" />
+                            </Zoomable>
                         </div>
                         {caption(im.caption)}
                     </figure>
@@ -861,6 +937,196 @@ const AnnouncementBar: React.FC<{ s: AnnouncementSection; t: MenuTokens }> = ({ 
     );
 };
 
+// ─── Formula a prezzo fisso ───────────────────────────────────────────────────
+
+const slotMin = (v: string): number | null => {
+    const m = /^(\d{2}):(\d{2})$/.exec(v);
+    return m ? +m[1] * 60 + +m[2] : null;
+};
+
+interface TimelineRow { label: string; iv: Interval; venue?: boolean }
+
+/**
+ * Linea del tempo della serata: una riga per fascia (aperitivo, formula, locale) su un asse orario,
+ * con il segno "adesso" se l'ora di Roma cade dentro l'asse. Solo grafica (aria-hidden): gli stessi
+ * orari sono scritti come testo sopra.
+ */
+const OfferTimeline: React.FC<{ rows: TimelineRow[]; now: RomeNow; live: boolean; mainLabel: string }> = ({ rows, now, live, mainLabel }) => {
+    const from = Math.floor(Math.min(...rows.map(r => r.iv.start)) / 60) * 60;
+    const to = Math.ceil(Math.max(...rows.map(r => r.iv.end)) / 60) * 60;
+    const span = Math.max(60, to - from);
+    const pct = (m: number) => `${((m - from) / span) * 100}%`;
+    const step = span > 8 * 60 ? 120 : 60;
+    const ticks: number[] = [];
+    for (let m = from; m <= to; m += step) ticks.push(m);
+    let nowAbs: number | null = live ? now.min : null;
+    if (nowAbs !== null && nowAbs < from && nowAbs + 1440 <= to) nowAbs += 1440;
+    if (nowAbs !== null && (nowAbs < from || nowAbs > to)) nowAbs = null;
+    return (
+        <div className="lp-tl" aria-hidden="true">
+            {rows.map((r, i) => {
+                const on = nowAbs !== null && nowAbs >= r.iv.start && nowAbs < r.iv.end;
+                return (
+                    <div key={i} className="lp-tl-row">
+                        <span className="lp-tl-label">{r.label}</span>
+                        <span className="lp-tl-track">
+                            <span
+                                className={`lp-tl-bar ${r.label === mainLabel && !r.venue ? 'is-main' : ''} ${r.venue ? 'is-venue' : ''} ${on ? 'is-on' : ''}`}
+                                style={{ left: pct(r.iv.start), width: `${((r.iv.end - r.iv.start) / span) * 100}%` }}
+                            />
+                        </span>
+                    </div>
+                );
+            })}
+            <div className="lp-tl-row lp-tl-axis">
+                <span className="lp-tl-label" />
+                <span className="lp-tl-track">
+                    {ticks.map((m, i) => (
+                        <span key={m} className={`lp-tl-tick ${i === 0 ? 'is-first' : ''} ${i === ticks.length - 1 && i > 0 ? 'is-last' : ''}`} style={{ left: pct(m) }}>{fmtMin(m).slice(0, 2)}</span>
+                    ))}
+                    {nowAbs !== null && (
+                        <span className="lp-tl-now" style={{ left: pct(nowAbs), ['--rows' as any]: rows.length }}>
+                            <span>adesso {fmtMin(nowAbs)}</span>
+                        </span>
+                    )}
+                </span>
+            </div>
+        </div>
+    );
+};
+
+const OfferView: React.FC<{ s: OfferSection; c: Ctx }> = ({ s, c }) => {
+    const { t, wrap } = c;
+    const now = useRomeNow(true);
+    const u = imgUrl(s.image?.src);
+    const stage = s.layout === 'stage' && !!u;
+    const reveal = c.animate && s.style.animation !== 'none' ? s.style.animation : undefined;
+    const title = s.title.trim();
+    const buttons = s.buttons.map(b => resolveButton(b, c)).filter((b): b is ResolvedButton => !!b);
+
+    // Fasce scritte dal locale + orario di oggi del locale (o del prossimo giorno di apertura)
+    const rows: TimelineRow[] = s.slots.map(x => {
+        const a = slotMin(x.start), b = slotMin(x.end);
+        if (a === null || b === null) return null;
+        return { label: x.label.trim() || title || 'Formula', iv: { start: a, end: b <= a ? b + 1440 : b } };
+    }).filter((x): x is TimelineRow => !!x);
+    const week = c.hoursDays ? weekIntervals(c.hoursDays) : [];
+    const todayIvs = week[now.dow] || [];
+    let venueIvs: Interval[] = todayIvs;
+    for (let i = 1; !venueIvs.length && i <= 7 && week.length; i++) venueIvs = week[(now.dow + i) % 7] || [];
+    if (s.venueHours && venueIvs.length) {
+        rows.push({ label: 'Il locale', venue: true, iv: { start: Math.min(...venueIvs.map(v => v.start)), end: Math.max(...venueIvs.map(v => v.end)) } });
+    }
+    // il segno "adesso" solo nei giorni di apertura (o se non si conoscono gli orari)
+    const live = !c.hoursDays || todayIvs.length > 0;
+    const main = parseRange(s.time);
+    const mainOn = !!main && live && inRange(main, now.min);
+    // la fascia con lo stesso orario della formula è quella evidenziata nella linea del tempo
+    const mainLabel = rows.find(r => !r.venue && main && r.iv.start === main.start && r.iv.end === main.end)?.label || '';
+
+    const meta = (rows.length > 0 || main) && (
+        <dl className="lp-offer-meta">
+            {rows.length === 0 && main && (
+                <div><dt>Orario</dt><dd>{fmtMin(main.start)} – {fmtMin(main.end)}</dd></div>
+            )}
+            {rows.map((r, i) => (
+                <div key={i}>
+                    <dt>{r.label}</dt>
+                    <dd>
+                        {fmtMin(r.iv.start)} – {fmtMin(r.iv.end)}
+                        {live && inRange(r.iv, now.min) && <span className="lp-offer-on">in corso</span>}
+                    </dd>
+                </div>
+            ))}
+        </dl>
+    );
+
+    const priceBlock = (s.price.trim() || buttons.length > 0) && (
+        <div className="lp-offer-side">
+            {s.price.trim() && (
+                <p className="lp-offer-price">
+                    <span className="lp-offer-price-big">{s.price}</span>
+                    {s.priceNote.trim() && <span className="lp-offer-price-note">{s.priceNote}</span>}
+                </p>
+            )}
+            {buttons.length > 0 && (
+                <div className="flex flex-wrap gap-3">
+                    {buttons.map((b, i) => (i === 0
+                        ? <Btn key={i} onClick={b.onClick} href={b.href}>{b.label}</Btn>
+                        : <Btn key={i} variant="ghost" onClick={b.onClick} href={b.href}>{b.label}</Btn>))}
+                </div>
+            )}
+        </div>
+    );
+
+    const copy = (
+        <div className="lp-offer-copy">
+            {s.eyebrow.trim() && <p className="lp-eyebrow">{s.eyebrow}</p>}
+            {title && <h2 className="menu-h lp-offer-title">{title}</h2>}
+            {s.text.trim() && <div className="lp-offer-text"><Paragraphs text={s.text} /></div>}
+            {mainOn && rows.length === 0 && <p className="lp-offer-on lp-offer-on--solo">in corso adesso</p>}
+            {meta}
+            {rows.length > 0 && <OfferTimeline rows={rows} now={now} live={live} mainLabel={mainLabel} />}
+        </div>
+    );
+
+    if (stage) {
+        return (
+            <section id={`sec-${s.id}`} className="lp-offer lp-offer--stage scroll-mt-16">
+                <div className="lp-offer-bg" aria-hidden={s.image?.alt ? undefined : true}>
+                    <img src={u} alt={s.image?.alt || ''} loading="lazy" />
+                </div>
+                <div className="lp-offer-scrim" aria-hidden="true" />
+                <div data-reveal={reveal} className={`${wrap} lp-offer-in`}>
+                    {copy}
+                    {priceBlock}
+                </div>
+            </section>
+        );
+    }
+    return (
+        <section id={`sec-${s.id}`} className="lp-offer lp-offer--side scroll-mt-16" style={sectionColors(s.style, t)}>
+            <div data-reveal={reveal} className={`${wrap} ${SPACING[s.style.spacing]} lp-offer-grid ${u ? 'has-img' : ''}`}>
+                <div>
+                    {copy}
+                    {priceBlock && <div className="mt-8">{priceBlock}</div>}
+                </div>
+                {u && (
+                    <figure className="lp-offer-photo">
+                        <img src={u} alt={s.image?.alt || ''} loading="lazy" />
+                    </figure>
+                )}
+            </div>
+        </section>
+    );
+};
+
+// ─── Barra azioni (telefono) ──────────────────────────────────────────────────
+
+/** Barra fissa in basso sul telefono: Chiama · WhatsApp · Indicazioni · Menù, solo le voci che il locale ha. */
+const ActionBar: React.FC<{ p: Props }> = ({ p }) => {
+    const tel = telHref(p.phone);
+    const wa = whatsappHref(p.whatsapp);
+    const address = p.address.trim();
+    const items: { key: string; label: string; icon: React.ReactNode; href?: string; onClick?: () => void; external?: boolean }[] = [];
+    if (tel) items.push({ key: 'tel', label: 'Chiama', icon: <Phone aria-hidden="true" />, href: tel });
+    if (wa) items.push({ key: 'wa', label: 'WhatsApp', icon: <MessageCircle aria-hidden="true" />, href: wa, external: true });
+    if (address) items.push({ key: 'map', label: 'Indicazioni', icon: <MapPin aria-hidden="true" />, href: mapsSearchUrl(address), external: true });
+    items.push({ key: 'menu', label: 'Menù', icon: <BookOpen aria-hidden="true" />, onClick: p.goToMenu });
+    if (items.length < 2) return null;
+    return (
+        <>
+            {/* spazio in fondo: la barra non copre il piede della pagina */}
+            <div className="lp-actionbar-spacer md:hidden" aria-hidden="true" />
+            <nav className="lp-actionbar md:hidden" aria-label="Azioni rapide" style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
+                {items.map(x => (x.href
+                    ? <a key={x.key} href={x.href} className="menu-focus" {...(x.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{x.icon}<span>{x.label}</span></a>
+                    : <button key={x.key} type="button" onClick={x.onClick} className="menu-focus">{x.icon}<span>{x.label}</span></button>))}
+            </nav>
+        </>
+    );
+};
+
 // ─── Pagina ───────────────────────────────────────────────────────────────────
 
 const NO_RULE: LandingSection['type'][] = ['hero', 'ticker', 'features', 'announcement'];
@@ -882,6 +1148,7 @@ function hasContent(s: LandingSection, c: Ctx): boolean {
         case 'text': return !!(s.title.trim() || s.text.trim());
         case 'video': return !!toVideoEmbed(s.videoUrl);
         case 'categories': return cats();
+        case 'offer': return !!(s.title.trim() || s.text.trim() || s.price.trim() || imgUrl(s.image?.src));
         default: return true;
     }
 }
@@ -933,6 +1200,7 @@ const SectionsLanding: React.FC<Props> = (p) => {
     const body = enabled.filter(s => s.type !== 'announcement');
     const reservations = body.find(s => s.type === 'reservations');
 
+    const hoursSec = p.config.sections.find((s): s is HoursSection => s.type === 'hours');
     const c: Ctx = {
         p, t, g,
         wrap: `${look.width === 'narrow' ? 'max-w-3xl' : 'max-w-6xl'} mx-auto px-5 md:px-8`,
@@ -940,11 +1208,14 @@ const SectionsLanding: React.FC<Props> = (p) => {
         reservationsId: reservations && p.showBooking ? reservations.id : null,
         products: productsMap,
         animate,
+        hoursDays: hoursSec ? hoursSec.days : null,
+        offer: body.find((s): s is OfferSection => s.type === 'offer') || null,
     };
 
     // Voci del menu in alto: solo le sezioni presenti
     const navItems: [string, string][] = [];
     const firstOf = (types: LandingSection['type'][]) => body.find(s => types.includes(s.type));
+    if (c.offer && c.offer.title.trim() && hasContent(c.offer, c)) navItems.push([c.offer.title.trim().slice(0, 24), c.offer.id]);
     const menuSec = firstOf(['categories', 'highlights']);
     if (menuSec) navItems.push(['Menù', menuSec.id]);
     const aboutSec = firstOf(['about']);
@@ -955,6 +1226,7 @@ const SectionsLanding: React.FC<Props> = (p) => {
 
     const renderBody = (s: LandingSection, index: number) => {
         if (s.type === 'hero') return <HeroView key={s.id} s={s} c={c} />;
+        if (s.type === 'offer') return hasContent(s, c) ? <OfferView key={s.id} s={s} c={c} /> : null;
         const centered = alignOf(s.style.titleAlign, t);
         if (s.type === 'ticker') return <TickerView key={s.id} c={c} centered={centered} />;
 
@@ -1003,7 +1275,7 @@ const SectionsLanding: React.FC<Props> = (p) => {
     return (
         <div
             ref={rootRef}
-            className={`menu-page min-h-screen overflow-x-hidden ${ready ? 'lp-anim' : ''}`}
+            className={`menu-page min-h-screen overflow-x-hidden ${ready ? 'lp-anim' : ''} ${g.actionBar ? 'lp-has-bar' : ''}`}
             data-lp-intensity={g.animation}
             style={{ ...(p.pageBgGradient ? { background: p.pageBgGradient } : {}), ...rootVars } as React.CSSProperties}
         >
@@ -1051,12 +1323,14 @@ const SectionsLanding: React.FC<Props> = (p) => {
                 </div>
             </footer>
 
+            {g.actionBar && <ActionBar p={p} />}
+
             {g.backToTop && showTop && (
                 <button
                     type="button"
                     onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
                     aria-label="Torna su"
-                    className="menu-focus fixed bottom-5 right-5 z-40 w-12 h-12 inline-flex items-center justify-center shadow-lg"
+                    className={`menu-focus fixed right-5 z-40 w-12 h-12 inline-flex items-center justify-center shadow-lg ${g.actionBar ? 'lp-totop--bar' : 'bottom-5'}`}
                     style={{ background: 'var(--menu-accent)', color: 'var(--menu-accent-text)', borderRadius: 'var(--lp-btn-radius, 999px)' }}
                 >
                     <ArrowUp className="w-5 h-5" />

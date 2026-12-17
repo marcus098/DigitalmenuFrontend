@@ -1,8 +1,8 @@
 {
   "$comment": "GENERATO da scripts/export-pdf-tokens.mjs a partire da src/Client/menuTemplates.ts. Non modificare a mano: npm run export:pdf-tokens",
   "schemaVersion": 1,
-  "count": 37,
-  "allFontsHref": "https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Spectral:ital,wght@0,400;0,500;0,600;1,400&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,700;0,800;1,400&family=Gloock&family=Cardo:ital,wght@0,400;0,700;1,400&family=Coustard:wght@400;900&family=Bitter:ital,wght@0,400;0,500;0,700;1,400&family=Caveat+Brush&family=Patrick+Hand&family=Holtwood+One+SC&family=Barlow+Semi+Condensed:wght@400;500;600&family=Limelight&family=Josefin+Sans:ital,wght@0,400;0,600;1,400&family=Chivo:ital,wght@0,400;0,500;0,700;0,800;1,400&family=Alfa+Slab+One&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&family=Bungee&family=Archivo:wght@400;500;700&family=Shippori+Mincho:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=IM+Fell+English+SC&family=Crimson+Pro:ital,wght@0,400;0,500;0,600;1,400&family=Young+Serif&family=Red+Hat+Text:wght@400;500;600;700&family=Gilda+Display&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Rokkitt:wght@600;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Courier+Prime:wght@400;700&family=Corben:wght@400;700&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Marcellus&family=Karla:ital,wght@0,400;0,500;0,700;1,400&family=Antonio:wght@600;700&family=Libre+Franklin:wght@400;500;700&family=Yellowtail&family=Dela+Gothic+One&family=Zen+Maru+Gothic:wght@400;500;700&family=Vollkorn:ital,wght@0,600;0,700;0,800;1,600&family=Kalam:wght@400;700&family=Reem+Kufi:wght@500;600;700&family=Cairo:wght@400;500;600;700&family=Alegreya+SC:wght@500;700;800&family=Alegreya:ital,wght@0,400;0,500;0,700;1,400&family=Libre+Bodoni:ital,wght@0,500;0,700;1,500&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=Bowlby+One&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Zen+Old+Mincho:wght@600;900&family=Zen+Kaku+Gothic+Antique:wght@400;500;700&family=Ultra&family=Zilla+Slab:ital,wght@0,400;0,500;0,700;1,400&family=Special+Elite&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Elsie:wght@400;900&family=Sorts+Mill+Goudy:ital@0;1&family=Pinyon+Script&family=Shrikhand&family=Rubik:ital,wght@0,400;0,500;0,700;1,400&family=Albert+Sans:ital,wght@0,400;0,500;0,700;0,800;1,400&family=Rakkas&family=Asap:ital,wght@0,400;0,500;0,700;1,400&family=Big+Shoulders+Display:wght@600;700;800&family=Big+Shoulders+Text:wght@400;500;600;700&family=Grenze+Gotisch:wght@500;600;700&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;1,400&family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400;500;600&family=Baskervville:ital@0;1&family=Karla:ital,wght@0,400;0,500;0,600;1,400&display=swap",
+  "count": 38,
+  "allFontsHref": "https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Spectral:ital,wght@0,400;0,500;0,600;1,400&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,700;0,800;1,400&family=Gloock&family=Cardo:ital,wght@0,400;0,700;1,400&family=Coustard:wght@400;900&family=Bitter:ital,wght@0,400;0,500;0,700;1,400&family=Caveat+Brush&family=Patrick+Hand&family=Holtwood+One+SC&family=Barlow+Semi+Condensed:wght@400;500;600&family=Limelight&family=Josefin+Sans:ital,wght@0,400;0,600;1,400&family=Chivo:ital,wght@0,400;0,500;0,700;0,800;1,400&family=Alfa+Slab+One&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&family=Bungee&family=Archivo:wght@400;500;700&family=Shippori+Mincho:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=IM+Fell+English+SC&family=Crimson+Pro:ital,wght@0,400;0,500;0,600;1,400&family=Young+Serif&family=Red+Hat+Text:wght@400;500;600;700&family=Gilda+Display&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Rokkitt:wght@600;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Courier+Prime:wght@400;700&family=Corben:wght@400;700&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Marcellus&family=Karla:ital,wght@0,400;0,500;0,700;1,400&family=Antonio:wght@600;700&family=Libre+Franklin:wght@400;500;700&family=Yellowtail&family=Dela+Gothic+One&family=Zen+Maru+Gothic:wght@400;500;700&family=Vollkorn:ital,wght@0,600;0,700;0,800;1,600&family=Kalam:wght@400;700&family=Reem+Kufi:wght@500;600;700&family=Cairo:wght@400;500;600;700&family=Alegreya+SC:wght@500;700;800&family=Alegreya:ital,wght@0,400;0,500;0,700;1,400&family=Libre+Bodoni:ital,wght@0,500;0,700;1,500&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=Bowlby+One&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Zen+Old+Mincho:wght@600;900&family=Zen+Kaku+Gothic+Antique:wght@400;500;700&family=Ultra&family=Zilla+Slab:ital,wght@0,400;0,500;0,700;1,400&family=Special+Elite&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Elsie:wght@400;900&family=Sorts+Mill+Goudy:ital@0;1&family=Pinyon+Script&family=Shrikhand&family=Rubik:ital,wght@0,400;0,500;0,700;1,400&family=Albert+Sans:ital,wght@0,400;0,500;0,700;0,800;1,400&family=Rakkas&family=Asap:ital,wght@0,400;0,500;0,700;1,400&family=Big+Shoulders+Display:wght@600;700;800&family=Big+Shoulders+Text:wght@400;500;600;700&family=Grenze+Gotisch:wght@500;600;700&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;1,400&family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400;500;600&family=Baskervville:ital@0;1&family=Karla:ital,wght@0,400;0,500;0,600;1,400&family=Archivo:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap",
   "templates": [
     {
       "id": "default",
@@ -6490,6 +6490,178 @@
         "accentText/accent": 8.88,
         "secondaryText/secondary": 14.17,
         "emph(accent)/bg": 8.88
+      }
+    },
+    {
+      "id": "neon",
+      "name": "Neon · Cocktail bar",
+      "description": "Fondo quasi nero, testo bianco, un grottesco secco e pulsanti squadrati. Lascia parlare le foto di sera e le luci del locale.",
+      "inspiration": "Le insegne al neon dei cocktail bar e le serate di apericena: la pagina è buia come la sala, le foto fanno la luce.",
+      "isNew": true,
+      "venues": [
+        "cocktail",
+        "bar",
+        "pub"
+      ],
+      "dark": true,
+      "palette": {
+        "bg": "#070708",
+        "card": "#111113",
+        "text": "#f2f2f0",
+        "muted": "#a9a9a6",
+        "accent": "#f2f2f0",
+        "accentText": "#070708",
+        "secondary": "#26262a",
+        "secondaryText": "#f2f2f0",
+        "heroBg": "#070708",
+        "heroOverlay": 0.45
+      },
+      "emph": "#f2f2f0",
+      "fonts": {
+        "display": "Archivo, \"Helvetica Neue\", Helvetica, Arial, sans-serif",
+        "body": "Archivo, \"Helvetica Neue\", Helvetica, Arial, sans-serif",
+        "price": "Archivo, \"Helvetica Neue\", Helvetica, Arial, sans-serif",
+        "accent": "Archivo, \"Helvetica Neue\", Helvetica, Arial, sans-serif",
+        "displayName": "Archivo",
+        "bodyName": "Archivo",
+        "priceName": "Archivo",
+        "accentName": "Archivo",
+        "google": [
+          "Archivo:ital,wght@0,300;0,400;0,500;0,600;1,400"
+        ],
+        "googleHref": "https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap"
+      },
+      "pairings": [
+        {
+          "id": "neon",
+          "name": "Del template",
+          "fonts": {
+            "display": "Archivo, \"Helvetica Neue\", Helvetica, Arial, sans-serif",
+            "body": "Archivo, \"Helvetica Neue\", Helvetica, Arial, sans-serif",
+            "price": "Archivo, \"Helvetica Neue\", Helvetica, Arial, sans-serif",
+            "accent": "Archivo, \"Helvetica Neue\", Helvetica, Arial, sans-serif",
+            "displayName": "Archivo",
+            "bodyName": "Archivo",
+            "priceName": "Archivo",
+            "accentName": "Archivo",
+            "google": [
+              "Archivo:ital,wght@0,300;0,400;0,500;0,600;1,400"
+            ],
+            "googleHref": "https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap"
+          }
+        },
+        {
+          "id": "notturno",
+          "name": "Notturno · Sala intima",
+          "fonts": {
+            "display": "\"Instrument Serif\", Georgia, serif",
+            "body": "\"Hanken Grotesk\", \"Segoe UI\", sans-serif",
+            "price": "\"Hanken Grotesk\", \"Segoe UI\", sans-serif",
+            "accent": "\"Instrument Serif\", Georgia, serif",
+            "displayName": "Instrument Serif",
+            "bodyName": "Hanken Grotesk",
+            "priceName": "Hanken Grotesk",
+            "accentName": "Instrument Serif",
+            "google": [
+              "Instrument+Serif:ital@0;1",
+              "Hanken+Grotesk:ital,wght@0,400;0,500;0,600;1,400"
+            ],
+            "googleHref": "https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;1,400&display=swap"
+          }
+        },
+        {
+          "id": "minimal",
+          "name": "Minimal · Stile svizzero",
+          "fonts": {
+            "display": "\"Schibsted Grotesk\", \"Helvetica Neue\", Arial, sans-serif",
+            "body": "\"Schibsted Grotesk\", \"Helvetica Neue\", Arial, sans-serif",
+            "price": "\"Schibsted Grotesk\", \"Helvetica Neue\", Arial, sans-serif",
+            "accent": "\"Schibsted Grotesk\", \"Helvetica Neue\", Arial, sans-serif",
+            "displayName": "Schibsted Grotesk",
+            "bodyName": "Schibsted Grotesk",
+            "priceName": "Schibsted Grotesk",
+            "accentName": "Schibsted Grotesk",
+            "google": [
+              "Schibsted+Grotesk:ital,wght@0,400;0,500;0,700;0,800;1,400"
+            ],
+            "googleHref": "https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,700;0,800;1,400&display=swap"
+          }
+        }
+      ],
+      "ornaments": {
+        "divider": "hairline",
+        "texture": "none",
+        "headerStyle": "plain",
+        "sectionHeader": "plain",
+        "ink": "none",
+        "numberStyle": "plain",
+        "leaders": false,
+        "price": "plain",
+        "pricePosition": "right",
+        "density": "normal",
+        "productNumbers": false,
+        "categoryNumbers": "none",
+        "headingCase": "none",
+        "headingStyle": "normal",
+        "headingWeight": 500,
+        "headingTracking": "-0.025em",
+        "align": "left",
+        "descStyle": "auto",
+        "imageShape": "square",
+        "radius": 0
+      },
+      "print": {
+        "productLayout": "twocol",
+        "columns": 2,
+        "priceColor": "#f2f2f0",
+        "accentSwatches": [
+          "#f2f2f0",
+          "#26262a"
+        ],
+        "densities": [
+          "airy",
+          "compact"
+        ]
+      },
+      "look": {
+        "imageShape": "square",
+        "density": "normal",
+        "pricePosition": "right",
+        "sectionHeader": "plain",
+        "categoryNav": "underline",
+        "headerStyle": "plain",
+        "buttonStyle": "solid",
+        "descStyle": "auto",
+        "ink": "none",
+        "numberStyle": "plain",
+        "align": "left",
+        "headingCase": "none",
+        "headingStyle": "normal",
+        "headingWeight": 500,
+        "headingTracking": "-0.025em",
+        "divider": "hairline",
+        "texture": "none",
+        "radius": 0,
+        "leaders": false,
+        "price": "plain",
+        "productLayout": "twocol",
+        "categoryLayout": "rows",
+        "categoryNumbers": "none",
+        "productNumbers": false,
+        "hero": "overlay",
+        "cardBorder": "hairline",
+        "offsetShadow": false,
+        "width": "wide",
+        "ticker": "static"
+      },
+      "contrast": {
+        "text/bg": 17.96,
+        "text/card": 16.83,
+        "muted/bg": 8.55,
+        "muted/card": 8,
+        "accentText/accent": 17.96,
+        "secondaryText/secondary": 13.45,
+        "emph(accent)/bg": 17.96
       }
     }
   ]

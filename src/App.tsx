@@ -23,6 +23,7 @@ import WaiterSignupPage from "./Dashboard/Pages/WaiterSignupPage";
 import ConfirmEmailPage from "./Dashboard/Pages/ConfirmEmailPage";
 import WaiterAccountPendingAdminApproval from "./Dashboard/Pages/WaiterAccountPendingAdminApproval";
 import EmailNotConfirmedPage from "./Dashboard/Pages/EmailNotConfirmedPage";
+import SiteAccessGate from "./Client/SiteAccessGate";
 
 // Sito vetrina ("/") e pagina invito riservata — lazy loaded
 const LandingPage       = lazy(() => import("./Landing/LandingPage"));
@@ -106,30 +107,33 @@ const WaiterRoutes = () => (
 );
 
 const ClientRoutes = () => (
-  <DataProvider dashboard={false}>
-    <NotificationProvider>
-      <MenuThemeProvider>
-        <Suspense fallback={<PageLoader />}>
-          <Routes>
-            <Route index element={<VenueLandingPage />} />
-            <Route path={"Categories"} element={<ClientCategoriesPage />} />
-            <Route path={"Products/:idCategory"} element={<ClientProductsPage />} />
-            <Route path={"Product/:idProduct"} element={<ClientProductPage />} />
-            <Route path={"Allergens"} element={<ClientCategoriesPage />} />
-            <Route path={"/cart"} element={<CartPage waiter={false} />} />
-            <Route path="/history" element={<HistoryOrdersPage />} />
-            <Route path="/order-status/:comandId" element={<OrderStatusPage />} />
-            <Route path="/payment/:comandId" element={<PaymentPage />} />
-            <Route path="/delivery" element={<DeliveryCheckoutPage />} />
-            <Route path="/table-access" element={<TableAccessCodePage />} />
-            <Route path="/table-session" element={<TableSessionWaitingPage />} />
-            <Route path="/table-live" element={<TableLivePage />} />
-          </Routes>
-        </Suspense>
-        <NotificationDisplay />
-      </MenuThemeProvider>
-    </NotificationProvider>
-  </DataProvider>
+  // sito protetto da password: schermata "Anteprima riservata" finché non si inserisce la password
+  <SiteAccessGate>
+    <DataProvider dashboard={false}>
+      <NotificationProvider>
+        <MenuThemeProvider>
+          <Suspense fallback={<PageLoader />}>
+            <Routes>
+              <Route index element={<VenueLandingPage />} />
+              <Route path={"Categories"} element={<ClientCategoriesPage />} />
+              <Route path={"Products/:idCategory"} element={<ClientProductsPage />} />
+              <Route path={"Product/:idProduct"} element={<ClientProductPage />} />
+              <Route path={"Allergens"} element={<ClientCategoriesPage />} />
+              <Route path={"/cart"} element={<CartPage waiter={false} />} />
+              <Route path="/history" element={<HistoryOrdersPage />} />
+              <Route path="/order-status/:comandId" element={<OrderStatusPage />} />
+              <Route path="/payment/:comandId" element={<PaymentPage />} />
+              <Route path="/delivery" element={<DeliveryCheckoutPage />} />
+              <Route path="/table-access" element={<TableAccessCodePage />} />
+              <Route path="/table-session" element={<TableSessionWaitingPage />} />
+              <Route path="/table-live" element={<TableLivePage />} />
+            </Routes>
+          </Suspense>
+          <NotificationDisplay />
+        </MenuThemeProvider>
+      </NotificationProvider>
+    </DataProvider>
+  </SiteAccessGate>
 );
 
 const DashboardRoutes = () => (

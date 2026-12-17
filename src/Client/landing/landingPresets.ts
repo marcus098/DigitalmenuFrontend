@@ -521,12 +521,56 @@ export const LANDING_PRESETS: LandingPreset[] = [
             sec('location', { style: anim('fade') }),
         ],
     },
+
+    // ── Dalla demo fatta a mano per un cocktail bar con apericena (dicembre 2026) ─
+    {
+        key: 'apericena',
+        label: 'Cocktail bar · Apericena',
+        description: 'Foto di sera a tutto schermo col logo e l\'avviso "Aperto ora", la formula dell\'apericena con prezzo e linea del tempo, il menù, le feste, la prenotazione, il locale in collage, dove siamo e la barra azioni sul telefono.',
+        inspiration: 'Le serate dei cocktail bar di paese: apericena dalle 18, luci al neon, si decide dal telefono dove andare.',
+        isNew: true,
+        templateKey: 'neon',
+        global: { buttonShape: 'square', cardStyle: 'flat', dividers: 'none', animation: 'subtle', actionBar: true },
+        build: () => [
+            sec('announcement', { enabled: false }),
+            sec('hero', {
+                variant: 'image', height: 'full', align: 'left', scrim: 'fade', overlayOpacity: 0.5,
+                liveStatus: true, logoSize: 'medium', showFacts: false,
+                buttons: [{ label: 'Prenota l\'apericena', action: 'reserve', href: '' }, { label: 'Sfoglia il menù', action: 'menu', href: '' }],
+                style: anim('fade'),
+            }),
+            sec('offer', {
+                title: 'Apericena',
+                text: 'Stuzzichini caldi e freddi, affettati, formaggi e fritti preparati al momento. Anche senza prenotazione.',
+                priceNote: 'a persona · bevande escluse · min. 2',
+                time: '18:00–22:00',
+                slots: [{ label: 'Aperitivo', start: '18:00', end: '20:00' }, { label: 'Apericena', start: '18:00', end: '22:00' }],
+                venueHours: true, layout: 'stage',
+                buttons: [{ label: 'Prenota l\'apericena', action: 'reserve', href: '' }, { label: 'Per gruppi e feste', action: 'whatsapp', href: '' }],
+                style: anim('fade'),
+            }),
+            sec('categories', { title: 'Menù', showButton: true, style: { animation: 'fade', spacing: 'airy' } }),
+            sec('highlights', { title: 'Da ordinare almeno una volta', layout: 'menu', style: anim('stagger') }),
+            sec('text', {
+                title: 'Feste ed eventi privati',
+                text: 'Compleanni, lauree e tavolate di gruppo, anche con l\'apericena dedicata. Scriveteci data e numero di invitati: vi mandiamo un preventivo.',
+                style: { animation: 'fade', spacing: 'airy' },
+            }),
+            sec('reservations', { title: 'Prenota un tavolo', style: { animation: 'fade', spacing: 'airy' } }),
+            sec('about', { title: 'Il locale', variant: 'editorial', style: { animation: 'fade', spacing: 'airy' } }),
+            sec('gallery', { title: '', layout: 'collage', lightbox: true, style: anim('stagger') }),
+            sec('location', { title: 'Dove siamo', showMap: true, style: { animation: 'fade', spacing: 'airy' } }),
+            sec('hours', { title: 'Orari', style: anim('fade') }),
+            sec('contact', { title: 'Contatti', style: anim('fade') }),
+        ],
+    },
 ];
 
 /** Campi di impaginazione decisi dal modello (i contenuti invece restano quelli del locale). */
 const LAYOUT_KEYS: Partial<Record<SectionType, string[]>> = {
-    hero: ['variant', 'height', 'align', 'showTakeaway'],
-    gallery: ['layout'],
+    hero: ['variant', 'height', 'align', 'showTakeaway', 'scrim', 'liveStatus', 'logoSize'],
+    gallery: ['layout', 'lightbox'],
+    offer: ['layout', 'venueHours'],
     highlights: ['layout'],
     about: ['imagePosition', 'variant'],
 };

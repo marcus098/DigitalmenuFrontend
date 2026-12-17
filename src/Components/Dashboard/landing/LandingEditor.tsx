@@ -10,7 +10,7 @@ import { IS_ADMIN, StyleDto } from '../../../types';
 import {
     AboutSection, AnnouncementSection, buildInitialConfig, ButtonAction, CategoriesSection, configByteSize, ContactSection,
     duplicateSection, FeaturesSection, FONT_PAIRINGS, GallerySection, HeroSection, HighlightsSection, HoursSection,
-    LANDING_MAX_BYTES, LandingConfig, LandingGlobal, LandingSection, LIMITS, LocationSection, newSection, parseLandingConfig,
+    LandingButton, LANDING_MAX_BYTES, LandingConfig, LandingGlobal, LandingSection, LIMITS, LocationSection, newSection, OfferSection, parseLandingConfig,
     ReservationsSection, safeHttpsUrl, safeLinkHref, SECTION_META, SECTION_ORDER, SectionStyle, TestimonialsSection,
     TextSection, toVideoEmbed, VideoSection, WEEKDAYS,
 } from '../../../Client/landing/landingConfig';
@@ -117,6 +117,41 @@ const ACTION_LABEL: [ButtonAction, string][] = [
     ['menu', 'Apri il menù'], ['reserve', 'Prenota (va al modulo)'], ['call', 'Chiama il locale'], ['whatsapp', 'WhatsApp'], ['takeaway', 'Asporto'], ['link', 'Link esterno'],
 ];
 
+/** Pulsanti (intestazione, formula): testo, azione e link. */
+const ButtonsEditor: React.FC<{ buttons: LandingButton[]; draft: StyleDto; update: (fn: (list: LandingButton[]) => LandingButton[]) => void }> = ({ buttons, draft, update }) => {
+    const d: any = draft;
+    return (
+        <div className="space-y-2">
+            <p className="label-style text-sm">Pulsanti (max {LIMITS.heroButtons})</p>
+            {buttons.map((b, i) => {
+                const setB = (patch: Partial<typeof b>) => update(list => list.map((x, k) => (k === i ? { ...x, ...patch } : x)));
+                return (
+                    <div key={i} className="p-3 bg-slate-50 border rounded-lg space-y-2">
+                        <div className="flex gap-2">
+                            <input type="text" value={b.label} maxLength={LIMITS.label} onChange={e => setB({ label: e.target.value })} className="input-style flex-1 min-w-0" placeholder="Testo del pulsante" aria-label={`Testo pulsante ${i + 1}`} />
+                            <button type="button" onClick={() => update(list => list.filter((_, k) => k !== i))} className="p-2 text-gray-400 hover:text-red-600" aria-label="Rimuovi pulsante"><Trash2 className="w-4 h-4" /></button>
+                        </div>
+                        <select value={b.action} onChange={e => setB({ action: e.target.value as ButtonAction })} className="input-style" aria-label={`Azione pulsante ${i + 1}`}>
+                            {ACTION_LABEL.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                        </select>
+                        {b.action === 'link' && (
+                            <TextField label="Indirizzo del link" value={b.href} max={LIMITS.url} placeholder="https://…" onChange={v => setB({ href: v })}
+                                error={urlError(b.href, safeLinkHref, 'Usa un link che inizia con https://')} />
+                        )}
+                        {b.action === 'call' && !d.phone && <p className="text-[11px] text-amber-600">Aggiungi il telefono nel tab Contenuti, altrimenti il pulsante non compare.</p>}
+                        {b.action === 'whatsapp' && !d.whatsapp && <p className="text-[11px] text-amber-600">Aggiungi il numero WhatsApp nel tab Contenuti.</p>}
+                    </div>
+                );
+            })}
+            {buttons.length < LIMITS.heroButtons && (
+                <button type="button" onClick={() => update(list => [...list, { label: '', action: 'menu', href: '' }])} className="btn-secondary text-sm w-full justify-center flex items-center gap-2">
+                    <Plus className="w-4 h-4" /> Aggiungi pulsante
+                </button>
+            )}
+        </div>
+    );
+};
+
 const HeroEditor: React.FC<{ s: HeroSection; up: Upd<HeroSection>; draft: StyleDto }> = ({ s, up, draft }) => {
     const d: any = draft;
     return (
@@ -144,39 +179,22 @@ const HeroEditor: React.FC<{ s: HeroSection; up: Upd<HeroSection>; draft: StyleD
             ) : s.variant !== 'minimal' && (
                 <ImageSlot label="Foto" image={s.images[0] || null} onChange={img => up(cur => ({ images: img ? [img, ...cur.images.slice(1)] : cur.images.slice(1) }))} />
             )}
-            <div className="space-y-2">
-                <p className="label-style text-sm">Pulsanti (max {LIMITS.heroButtons})</p>
-                {s.buttons.map((b, i) => {
-                    const setB = (patch: Partial<typeof b>) => up(cur => ({ buttons: cur.buttons.map((x, k) => (k === i ? { ...x, ...patch } : x)) }));
-                    return (
-                        <div key={i} className="p-3 bg-slate-50 border rounded-lg space-y-2">
-                            <div className="flex gap-2">
-                                <input type="text" value={b.label} maxLength={LIMITS.label} onChange={e => setB({ label: e.target.value })} className="input-style flex-1 min-w-0" placeholder="Testo del pulsante" aria-label={`Testo pulsante ${i + 1}`} />
-                                <button type="button" onClick={() => up(cur => ({ buttons: cur.buttons.filter((_, k) => k !== i) }))} className="p-2 text-gray-400 hover:text-red-600" aria-label="Rimuovi pulsante"><Trash2 className="w-4 h-4" /></button>
-                            </div>
-                            <select value={b.action} onChange={e => setB({ action: e.target.value as ButtonAction })} className="input-style" aria-label={`Azione pulsante ${i + 1}`}>
-                                {ACTION_LABEL.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-                            </select>
-                            {b.action === 'link' && (
-                                <TextField label="Indirizzo del link" value={b.href} max={LIMITS.url} placeholder="https://…" onChange={v => setB({ href: v })}
-                                    error={urlError(b.href, safeLinkHref, 'Usa un link che inizia con https://')} />
-                            )}
-                            {b.action === 'call' && !d.phone && <p className="text-[11px] text-amber-600">Aggiungi il telefono nel tab Contenuti, altrimenti il pulsante non compare.</p>}
-                            {b.action === 'whatsapp' && !d.whatsapp && <p className="text-[11px] text-amber-600">Aggiungi il numero WhatsApp nel tab Contenuti.</p>}
-                        </div>
-                    );
-                })}
-                {s.buttons.length < LIMITS.heroButtons && (
-                    <button type="button" onClick={() => up(cur => ({ buttons: [...cur.buttons, { label: '', action: 'menu', href: '' }] }))} className="btn-secondary text-sm w-full justify-center flex items-center gap-2">
-                        <Plus className="w-4 h-4" /> Aggiungi pulsante
-                    </button>
-                )}
-            </div>
+            <ButtonsEditor buttons={s.buttons} draft={draft} update={fn => up(cur => ({ buttons: fn(cur.buttons) }))} />
             <ToggleInput label='Pulsante "Asporto"' checked={s.showTakeaway} onChange={v => up({ showTakeaway: v })} />
             <ToggleInput label="Indirizzo e orari sopra il titolo" checked={s.showFacts} onChange={v => up({ showFacts: v })} />
+            <ToggleInput
+                label='Avviso "Aperto ora · chiude alle…"'
+                checked={s.liveStatus}
+                onChange={v => up({ liveStatus: v })}
+                description="Calcolato sull'ora italiana dagli orari della sezione Orari (anche dopo mezzanotte). Se gli orari non si leggono, non compare."
+            />
+            <ImageSlot label="Logo sopra il titolo (facoltativo)" image={s.logo} onChange={img => up({ logo: img })} aspect="3 / 1" />
+            {s.logo && <Segmented label="Grandezza del logo" value={s.logoSize} onChange={v => up({ logoSize: v })} options={[['small', 'Piccolo'], ['medium', 'Medio'], ['large', 'Grande']]} />}
+            {s.logo && <p className="text-[11px] text-gray-400 -mt-2">Meglio un PNG con fondo trasparente. Se la descrizione è vuota si usa il nome del locale.</p>}
             {(s.variant === 'image' || s.variant === 'slideshow' || s.variant === 'template') && (
                 <>
                     <ColorInput label="Colore del velo sulla foto" value={s.overlayColor} emptyLabel="Come il colore hero" onChange={v => up({ overlayColor: v })} />
+                    <Segmented label="Velo" value={s.scrim} onChange={v => up({ scrim: v })} options={[['flat', 'Uniforme'], ['fade', 'Sfumato verso il testo']]} />
                     <div>
                         <div className="flex items-center justify-between">
                             <label className="label-style text-sm">Opacità del velo: {Math.round((s.overlayOpacity ?? d.heroOverlayOpacity ?? 0.6) * 100)}%</label>
@@ -207,8 +225,53 @@ const GalleryEditor: React.FC<{ s: GallerySection; up: Upd<GallerySection> }> = 
         <TitleFields s={s} up={up} />
         <SelectField label="Disposizione" value={s.layout} onChange={v => up({ layout: v })} options={[['grid', 'Griglia'], ['masonry', 'Mosaico'], ['carousel', 'Carosello'], ['lookbook', 'Diario fotografico (lookbook)'], ['filmstrip', 'Provino a contatto (pellicola)'], ['collage', 'Collage con didascalie numerate']]} />
         <ImageListEditor label="Foto" items={s.items} max={LIMITS.gallery} withCaption update={fn => up(cur => ({ items: fn(cur.items) }))} />
+        <ToggleInput label="Foto a schermo intero" checked={s.lightbox} onChange={v => up({ lightbox: v })} description="Un tocco sulla foto la ingrandisce, con frecce e scorrimento col dito" />
     </>
 );
+
+const OfferEditor: React.FC<{ s: OfferSection; up: Upd<OfferSection>; draft: StyleDto }> = ({ s, up, draft }) => {
+    const setSlot = (i: number, patch: Partial<OfferSection['slots'][number]>) =>
+        up(cur => ({ slots: cur.slots.map((x, k) => (k === i ? { ...x, ...patch } : x)) }));
+    return (
+        <>
+            <TitleFields s={s} up={up} titlePlaceholder="es. Apericena, Brunch della domenica, Menù pranzo" />
+            <TextField label="Cosa comprende" value={s.text} max={LIMITS.text} multiline rows={3} placeholder="es. Stuzzichini caldi e freddi, affettati, formaggi e fritti preparati al momento." onChange={v => up({ text: v })} />
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <TextField label="Prezzo" value={s.price} max={LIMITS.label} placeholder="14 €" onChange={v => up({ price: v })} />
+                <div className="sm:col-span-2">
+                    <TextField label="Condizioni" value={s.priceNote} max={LIMITS.short} placeholder="a persona · bevande escluse · min. 2" onChange={v => up({ priceNote: v })} />
+                </div>
+            </div>
+            <TextField
+                label="Orario della formula" value={s.time} max={LIMITS.dayText} placeholder="18:00–22:00"
+                hint={'Mentre è in corso, l\'intestazione con l\'avviso orari aggiunge "fino alle…"'}
+                onChange={v => up({ time: v })}
+            />
+            <div className="space-y-2">
+                <p className="label-style text-sm">Linea del tempo della serata (max {LIMITS.offerSlots})</p>
+                {s.slots.map((x, i) => (
+                    <div key={i} className="flex flex-wrap items-center gap-2 p-2 bg-slate-50 border rounded-lg">
+                        <input type="text" value={x.label} maxLength={LIMITS.label} onChange={e => setSlot(i, { label: e.target.value })} className="input-style flex-1 min-w-[8rem]" placeholder="Aperitivo" aria-label={`Nome fascia ${i + 1}`} />
+                        <input type="time" value={x.start} onChange={e => setSlot(i, { start: e.target.value })} className="input-style w-[7.5rem]" aria-label={`Inizio fascia ${i + 1}`} />
+                        <span className="text-gray-400" aria-hidden="true">–</span>
+                        <input type="time" value={x.end} onChange={e => setSlot(i, { end: e.target.value })} className="input-style w-[7.5rem]" aria-label={`Fine fascia ${i + 1}`} />
+                        <button type="button" onClick={() => up(cur => ({ slots: cur.slots.filter((_, k) => k !== i) }))} className="p-2 text-gray-400 hover:text-red-600" aria-label={`Rimuovi fascia ${i + 1}`}><Trash2 className="w-4 h-4" /></button>
+                    </div>
+                ))}
+                {s.slots.length < LIMITS.offerSlots && (
+                    <button type="button" onClick={() => up(cur => ({ slots: [...cur.slots, { label: '', start: '18:00', end: '20:00' }] }))} className="btn-secondary text-sm w-full justify-center flex items-center gap-2">
+                        <Plus className="w-4 h-4" /> Aggiungi fascia
+                    </button>
+                )}
+                <ToggleInput label={'Aggiungi l\'orario del locale'} checked={s.venueHours} onChange={v => up({ venueHours: v })} description="Riga «Il locale» con l'orario di oggi, presa dalla sezione Orari" />
+                <p className="text-[11px] text-gray-400">Se la fine è prima dell'inizio (es. 18:00–01:00) vale fino al giorno dopo. Il segno «adesso» segue l'ora italiana.</p>
+            </div>
+            <ImageSlot label="Foto" image={s.image} onChange={img => up({ image: img })} aspect="4 / 3" />
+            <Segmented label="Impaginazione" value={s.layout} onChange={v => up({ layout: v })} options={[['stage', 'Foto a tutta larghezza'], ['side', 'Foto a lato']]} />
+            <ButtonsEditor buttons={s.buttons} draft={draft} update={fn => up(cur => ({ buttons: fn(cur.buttons) }))} />
+        </>
+    );
+};
 
 const FeaturesEditor: React.FC<{ s: FeaturesSection; up: Upd<FeaturesSection>; primary: string }> = ({ s, up, primary }) => (
     <>
@@ -505,6 +568,7 @@ const LandingEditor: React.FC<Props> = ({ draftTheme, updateThemeValue, updateLa
             case 'hero': return <HeroEditor s={s} up={up} draft={draftTheme} />;
             case 'about': return <AboutEditor s={s} up={up} />;
             case 'gallery': return <GalleryEditor s={s} up={up} />;
+            case 'offer': return <OfferEditor s={s} up={up} draft={draftTheme} />;
             case 'features': return <FeaturesEditor s={s} up={up} primary={draftTheme.primary} />;
             case 'highlights': return <HighlightsEditor s={s} up={up} />;
             case 'testimonials': return <TestimonialsEditor s={s} up={up} />;
@@ -562,6 +626,7 @@ const LandingEditor: React.FC<Props> = ({ draftTheme, updateThemeValue, updateLa
                     <Segmented label="Stile delle schede" value={g.cardStyle} onChange={v => setGlobal('cardStyle', v)} options={[['template', 'Template'], ['flat', 'Piatte'], ['bordered', 'Con bordo'], ['shadow', 'Con ombra']]} />
                     <Segmented label="Separatori tra le sezioni" value={g.dividers} onChange={v => setGlobal('dividers', v)} options={[['template', 'Template'], ['none', 'Nessuno'], ['line', 'Linea'], ['wave', 'Onda']]} />
                     <ToggleInput label='Pulsante "Torna su"' checked={g.backToTop} onChange={v => setGlobal('backToTop', v)} />
+                    <ToggleInput label="Barra azioni sul telefono" checked={g.actionBar} onChange={v => setGlobal('actionBar', v)} description="Fissa in basso: Chiama · WhatsApp · Indicazioni · Menù (solo le voci che avete compilato)" />
                     <p className="text-[11px] text-gray-400">Chi ha attivato "riduci movimento" sul telefono vede la pagina senza animazioni.</p>
                 </Panel>
 
@@ -619,7 +684,7 @@ const LandingEditor: React.FC<Props> = ({ draftTheme, updateThemeValue, updateLa
                                         <div className="px-3 sm:px-4 pb-4 pt-1 space-y-4 border-t">
                                             <div className="pt-3 space-y-4">{renderEditor(s)}</div>
                                             {s.type !== 'ticker' && s.type !== 'announcement' && (
-                                                <StyleEditor st={s.style} noBg={s.type === 'hero' && (s.variant === 'image' || s.variant === 'slideshow' || s.variant === 'template')} onChange={st => patchSection(s.id, { style: st })} />
+                                                <StyleEditor st={s.style} noBg={(s.type === 'hero' && (s.variant === 'image' || s.variant === 'slideshow' || s.variant === 'template')) || (s.type === 'offer' && s.layout === 'stage' && !!s.image)} onChange={st => patchSection(s.id, { style: st })} />
                                             )}
                                             <button
                                                 type="button"

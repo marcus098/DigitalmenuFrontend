@@ -18,6 +18,7 @@ import {
 } from "../types";
 import {deleteCookie, getCookie} from "./Utilities";
 import {apiCall, ApiCallResult, clientApiCall} from "./helper";
+import {installSiteAccess} from "./siteAccess";
 import {endImpersonation, getImpersonationToken, IMPERSONATION_FORBIDDEN_EVENT, isImpersonating} from "./impersonation";
 import {UserProfile} from "../Dashboard/Pages/ProfilePage";
 import {CheckoutRequest, Comand, ComandItemChange} from "../ComandType";
@@ -1007,6 +1008,28 @@ clientInstance.interceptors.response.use(response => {
     // Posso aggiungere un trattamento degli errori qui
     return Promise.reject(error);
 });
+
+// Sito protetto da password: header X-Site-Access sulle chiamate pubbliche e avviso sulle risposte SITE_LOCKED
+installSiteAccess(instance);
+installSiteAccess(clientInstance);
+
+/** Sblocco del sito protetto: {token, expiresAt}. 401 = password sbagliata, 429 = troppi tentativi. */
+export const unlockSiteApi = async (localname: string, password: string) =>
+    clientApiCall<{ token: string; expiresAt: string }>({ method: POST, fixed: true, url: `/api/public/site-access/${encodeURIComponent(localname)}`, data: { password } })
+
+/** Staff del locale o superadmin: token per vedere il proprio sito protetto senza digitare la password. */
+export const previewSiteAccessApi = async (localname: string) =>
+    apiCall<{ token: string; expiresAt: string }>({ method: POST, fixed: true, url: `/api/site-access/preview/${encodeURIComponent(localname)}` })
+
+/** Titolare: password del proprio sito (mai restituita, solo se è impostata). */
+export const getSitePasswordApi = async () =>
+    apiCall<{ protected: boolean }>({ method: GET, fixed: true, url: "/api/site-access/password" })
+
+export const setSitePasswordApi = async (password: string) =>
+    apiCall<{ protected: boolean }>({ method: PUT, fixed: true, url: "/api/site-access/password", data: { password } })
+
+export const clearSitePasswordApi = async () =>
+    apiCall<{ protected: boolean }>({ method: DELETE, fixed: true, url: "/api/site-access/password" })
 // ── Consegna a domicilio (dashboard + rider) — contratto: docs/DOMICILIO.md nel backend ──────────
 const DELIVERY_SETTINGS = "/api/delivery/settings"
 const DELIVERY_ORDERS = "/api/delivery/orders"

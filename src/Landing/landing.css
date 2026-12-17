@@ -650,3 +650,37 @@ html:has(.lp) { scroll-behavior: smooth; }
     .lp *, .lp *::before, .lp *::after { transition: none !important; animation: none !important; }
     html:has(.lp) { scroll-behavior: auto !important; }
 }
+
+/* ─── Prezzi ─────────────────────────────────────────────────────────────── */
+.lp .price-card {
+    position: relative;
+    background: var(--paper);
+    border-radius: 22px;
+    padding: 24px;
+    box-shadow: 0 1px 0 var(--rule), var(--shadow-soft);
+    min-width: 0;
+}
+.lp .price-card.is-featured { background: var(--night); color: var(--on-night); box-shadow: 0 30px 60px -30px rgba(42, 31, 24, .55); }
+.lp .price-card.is-featured .price-pitch,
+.lp .price-card.is-featured .price-note,
+.lp .price-card.is-featured .price-unit { color: var(--on-night-2); }
+.lp .price-card.is-featured .price-check { color: var(--orange); }
+.lp .price-base { border: 2px solid var(--orange); }
+.lp .price-custom { background: var(--cream-2); box-shadow: none; border: 1px solid var(--rule-2); }
+.lp .price-pitch { font-size: 15px; line-height: 1.5; color: var(--ink-2); }
+.lp .price-num { font-family: var(--f-display); font-weight: 900; font-size: 44px; line-height: 1; letter-spacing: -0.02em; }
+.lp .price-unit { font-size: 15px; font-weight: 600; color: var(--muted); }
+.lp .price-note { font-size: 13.5px; font-weight: 600; color: var(--orange-text); }
+.lp .price-check { color: var(--orange-text); }
+.lp .price-badge {
+    display: inline-flex; align-items: center; height: 26px; padding: 0 11px;
+    border-radius: 999px; background: var(--orange); color: #fff;
+    font-size: 12px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase;
+}
+.lp .price-badge.is-ok { background: var(--ok-bg); color: var(--ok); }
+/* Su schermi larghi le quattro card affiancate allineano il prezzo alla stessa altezza */
+@media (min-width: 1280px) { .lp .price-pitch-fix { min-height: 4.5em; } }
+
+/* ─── Invito Fondatori: listino impaginato come un menù ──────────────────── */
+.lp .listino-row { display: flex; align-items: baseline; gap: 10px; }
+.lp .listino-dots { flex: 1; min-width: 24px; border-bottom: 2px dotted var(--rule-2); transform: translateY(-5px); }

@@ -1,32 +1,53 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
-import { ArrowRight, Check, Gift, Sparkles, Store, UtensilsCrossed, Smartphone, Award } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import './landing.css';
 import { AI_NAME, BRAND_NAME, COMPANY_LEGAL, COMPANY_NAME, CONTACT_EMAIL } from './brand';
 import { Wordmark } from './BrandMark';
 import ContactForm from './ContactForm';
 import { openFounderInviteApi } from '../Utilities/contactApi';
 
-const MODULES = [
-    {
-        icon: UtensilsCrossed,
-        name: 'Modulo Sala',
-        tag: `${AI_NAME} inclusa`,
-        desc: 'Tavoli, ordini dal telefono del cliente, app per i camerieri, comande in tempo reale in cucina/stampante e cassa.',
-    },
-    {
-        icon: Smartphone,
-        name: 'Modulo Online',
-        tag: `${AI_NAME} inclusa`,
-        desc: 'Prenotazioni tavoli, asporto con fasce orarie, consegne a domicilio e pagamenti online diretti sul tuo conto.',
-    },
-    {
-        icon: Award,
-        name: 'Tessere fedeltà',
-        tag: `${AI_NAME} inclusa`,
-        desc: 'Raccolta punti digitale per i tuoi clienti abituali, sconti dedicati e fidelizzazione senza carte di plastica.',
-    },
+// Pagina del QR sul volantino "Programma Fondatori". Stessa grafica del sito vetrina (landing.css),
+// ma con il tono di un invito: chi siamo, cosa offriamo, cosa chiediamo, come si parte.
+// Prezzi allineati alla sezione #prezzi della pagina principale (Pricing.tsx).
+
+const GIVE = [
+    ['Sei mesi di tutto DineUp', `Sala, ordini dal tavolo, cassa, prenotazioni, asporto, consegne, tessere fedeltà e ${AI_NAME}. Nessun modulo bloccato.`],
+    ['Il menù lo carichiamo noi', 'Ci mandi le foto del menù o il PDF: inseriamo piatti, varianti, allergeni e traduzioni, e ti prepariamo i QR per i tavoli.'],
+    ['Un numero da chiamare', 'Il primo servizio lo seguiamo con te, e per tutti i sei mesi parli con noi direttamente, non con un call center.'],
 ] as const;
+
+const ASK = [
+    'Due minuti ogni due settimane per dirci cosa funziona e cosa no.',
+    'Alla fine, due righe sincere su com’è andata.',
+    'Il permesso di dire che il tuo locale usa DineUp.',
+] as const;
+
+const STEPS = [
+    ['Passiamo da te', 'Venti minuti nel locale, all’ora che preferisci, anche a cucina chiusa. Ti facciamo vedere tutto sul tuo telefono.'],
+    ['Ci mandi il menù', 'Foto, PDF o il menù cartaceo: lo carichiamo noi e te lo facciamo controllare.'],
+    ['Primo servizio', 'QR sui tavoli, stampante collegata, camerieri con l’app. Il primo ordine parte dal tavolo.'],
+    ['Fra sei mesi decidi tu', 'Nessun rinnovo automatico e nessuna carta da lasciare oggi. Se vuoi restare, scegli cosa tenere.'],
+] as const;
+
+const LISTINO: [string, string, string][] = [
+    ['Base', 'menù digitale con QR e sito del locale', '5 €'],
+    ['Fedeltà', 'tessere a punti per i clienti abituali', '15 €'],
+    ['Online', 'prenotazioni, asporto e consegne', '19 €'],
+    ['Sala', 'ordini dal tavolo, camerieri, cucina e cassa', '39 €'],
+    ['Completo', `tutto quanto, con ${AI_NAME}`, '70 €'],
+];
+
+const MiniHeader: React.FC<{ code?: string }> = ({ code }) => (
+    <header className="border-b border-[var(--rule)] bg-[var(--cream)]">
+        <div className="wrap flex h-16 items-center justify-between gap-4">
+            <Link to="/" aria-label={`${BRAND_NAME}, vai al sito`}><Wordmark size={26} /></Link>
+            {code
+                ? <span className="label tnum">Invito {code}</span>
+                : <Link to="/" className="link-u text-[15px] font-semibold">Il sito</Link>}
+        </div>
+    </header>
+);
 
 const FounderInvitePage: React.FC = () => {
     const { code } = useParams<{ code: string }>();
@@ -36,7 +57,7 @@ const FounderInvitePage: React.FC = () => {
     // Pagina riservata: non indicizzabile dai motori di ricerca
     useEffect(() => {
         const prevTitle = document.title;
-        document.title = `${BRAND_NAME} — Invito Programma Fondatori Brescia`;
+        document.title = `${BRAND_NAME} — Invito Programma Fondatori`;
         let robots = document.head.querySelector<HTMLMetaElement>('meta[name="robots"]');
         const created = !robots;
         const prevContent = robots?.getAttribute('content') ?? null;
@@ -75,33 +96,28 @@ const FounderInvitePage: React.FC = () => {
 
     if (status === 'loading') {
         return (
-            <div className="lp min-h-screen flex items-center justify-center">
-                <div className="w-8 h-8 border-2 border-[var(--ink)] border-t-transparent rounded-full animate-spin" aria-label="Caricamento invito" />
+            <div className="lp flex min-h-screen items-center justify-center">
+                <div className="h-8 w-8 animate-spin rounded-full border-2 border-[var(--ink)] border-t-transparent" aria-label="Caricamento invito" />
             </div>
         );
     }
 
     if (status === 'invalid') {
         return (
-            <div className="lp min-h-screen flex flex-col">
-                <header className="border-b border-[var(--line)]">
-                    <div className="max-w-5xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
-                        <Link to="/" aria-label={BRAND_NAME}><Wordmark size={24} /></Link>
-                    </div>
-                </header>
-                <main className="flex-1 flex items-center justify-center px-5 py-16">
-                    <div className="max-w-md w-full border border-[var(--line)] bg-[var(--paper)] p-7 sm:p-9 text-center">
-                        <p className="label text-[var(--accent-text)]">Accesso su invito</p>
-                        <h1 className="text-[26px] font-semibold tracking-[-0.03em] leading-tight mt-3">
-                            Codice invito non valido
-                        </h1>
-                        <p className="mt-3 text-[15px] text-[var(--ink-2)] leading-relaxed">
-                            Questa pagina è riservata ai locali che hanno ricevuto il volantino del Programma Fondatori.
-                            Controlla il QR code oppure visita il sito principale.
+            <div className="lp flex min-h-screen flex-col">
+                <MiniHeader />
+                <main className="wrap flex flex-1 items-center py-20">
+                    <div className="max-w-[560px]">
+                        <p className="eyebrow">Programma Fondatori</p>
+                        <h1 className="h2 mt-5">Questo invito non è valido.</h1>
+                        <p className="lead mt-5">
+                            Forse il QR si è rovinato, oppure i posti del programma sono finiti. Puoi comunque
+                            scoprire {BRAND_NAME} sul sito, o scriverci: ti rispondiamo noi, non un bot.
                         </p>
-                        <Link to="/" className="btn btn-dark mt-6 inline-flex items-center gap-2">
-                            Vai al sito {BRAND_NAME} <ArrowRight className="w-4 h-4" />
-                        </Link>
+                        <div className="mt-8 flex flex-wrap gap-3">
+                            <Link to="/" className="btn btn-orange">Vai al sito <ArrowRight size={18} className="arr" aria-hidden="true" /></Link>
+                            <a href={`mailto:${CONTACT_EMAIL}`} className="btn btn-line">{CONTACT_EMAIL}</a>
+                        </div>
                     </div>
                 </main>
             </div>
@@ -109,171 +125,179 @@ const FounderInvitePage: React.FC = () => {
     }
 
     return (
-        <div className="lp min-h-screen flex flex-col">
-            {/* Header essenziale */}
-            <header className="border-b border-[var(--line)] bg-[var(--bg)]/95 sticky top-0 z-20 backdrop-blur-sm">
-                <div className="max-w-5xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
-                    <Link to="/" aria-label={BRAND_NAME}><Wordmark size={24} /></Link>
-                    <span className="font-mono text-[11px] font-semibold tracking-[0.12em] uppercase px-2.5 py-1 border border-[var(--line)] text-[var(--ink-2)]">
-                        {verifiedCode}
-                    </span>
-                </div>
-            </header>
+        <div className="lp flex min-h-screen flex-col">
+            <MiniHeader code={verifiedCode} />
 
             <main className="flex-1">
-                {/* Hero riservato */}
-                <section className="max-w-5xl mx-auto px-5 sm:px-8 pt-10 sm:pt-16 pb-12 sm:pb-16">
-                    <div className="inline-flex items-center gap-2 text-[12px] font-semibold tracking-[0.12em] uppercase text-[var(--accent-text)]">
-                        <span className="inline-block h-[6px] w-[6px] bg-[var(--accent)]" aria-hidden="true" />
-                        Invito riservato · Brescia e provincia
-                    </div>
-
-                    <h1 className="mt-4 text-[34px] sm:text-[52px] font-semibold tracking-[-0.035em] leading-[1.04] max-w-3xl">
-                        6 mesi gratuiti di {BRAND_NAME}, tutto incluso nel tuo locale.
-                    </h1>
-
-                    <p className="mt-5 text-[16px] sm:text-[18px] text-[var(--ink-2)] leading-relaxed max-w-2xl">
-                        Hai inquadrato il volantino del <strong className="text-[var(--ink)] font-semibold">Programma Fondatori</strong>.
-                        Cerchiamo 15 locali nella zona di Brescia per provare la piattaforma completa per 6 mesi a costo zero:
-                        il menù lo carichiamo noi, senza impegno né carta di credito.
-                    </p>
-
-                    <div className="mt-7 flex flex-wrap items-center gap-3">
-                        <a href="#aderisci" className="btn btn-dark inline-flex items-center gap-2">
-                            Richiedi la demo di 20 minuti <ArrowRight className="w-4 h-4" />
-                        </a>
-                        <a href="#come-funziona" className="btn btn-line">
-                            Cosa è incluso
-                        </a>
-                    </div>
-
-                    {/* 3 pilastri chiari */}
-                    <div className="mt-10 sm:mt-12 grid grid-cols-1 sm:grid-cols-3 gap-4 border-t border-[var(--line)] pt-8">
-                        <div>
-                            <div className="flex items-center gap-2 text-[var(--accent-text)] text-xs font-semibold uppercase tracking-[0.1em]">
-                                <Gift className="w-4 h-4" /> 6 mesi a 0 €
-                            </div>
-                            <p className="mt-2 font-semibold text-[16px]">Tutto attivo fin dal primo giorno</p>
-                            <p className="mt-1 text-[14px] text-[var(--ink-2)] leading-relaxed">
-                                Provi l’intera suite senza limiti per 6 mesi. Nessun vincolo di rinnovo.
-                            </p>
-                        </div>
-                        <div>
-                            <div className="flex items-center gap-2 text-[var(--accent-text)] text-xs font-semibold uppercase tracking-[0.1em]">
-                                <Store className="w-4 h-4" /> Pensiamo a tutto noi
-                            </div>
-                            <p className="mt-2 font-semibold text-[16px]">Carichiamo noi il tuo menù</p>
-                            <p className="mt-1 text-[14px] text-[var(--ink-2)] leading-relaxed">
-                                Ci mandi le foto o il PDF del menù e prepariamo piatti, varianti, allergeni e QR.
-                            </p>
-                        </div>
-                        <div>
-                            <div className="flex items-center gap-2 text-[var(--accent-text)] text-xs font-semibold uppercase tracking-[0.1em]">
-                                <Sparkles className="w-4 h-4" /> Zero sorprese dopo
-                            </div>
-                            <p className="mt-2 font-semibold text-[16px]">Poi scegli solo ciò che usi</p>
-                            <p className="mt-1 text-[14px] text-[var(--ink-2)] leading-relaxed">
-                                Finiti i 6 mesi il menù digitale e il sito restano gratuiti; attivi solo i moduli che ti servono.
-                            </p>
-                        </div>
-                    </div>
-                </section>
-
-                {/* Struttura Base gratuito + Moduli opzionali (senza prezzi, come richiesto) */}
-                <section id="come-funziona" className="border-y border-[var(--line)] bg-[var(--paper)]">
-                    <div className="max-w-5xl mx-auto px-5 sm:px-8 py-12 sm:py-16">
-                        <p className="label text-[var(--accent-text)]">Come funziona dopo i 6 mesi</p>
-                        <h2 className="mt-2 text-[26px] sm:text-[36px] font-semibold tracking-[-0.03em] leading-tight max-w-2xl">
-                            Una base gratuita per sempre. E aggiungi solo i moduli che ti servono.
-                        </h2>
-
-                        {/* Base gratuito */}
-                        <div className="mt-8 border border-[var(--ink)] bg-[var(--bg)] p-6 sm:p-7">
-                            <div className="flex flex-wrap items-center justify-between gap-2">
-                                <span className="text-[11px] font-bold tracking-[0.14em] uppercase text-[var(--accent-text)]">
-                                    Sempre gratuito
-                                </span>
-                                <span className="text-xs font-semibold px-2.5 py-0.5 bg-[var(--ink)] text-[var(--bg)]">
-                                    Modulo Base · 0 €
-                                </span>
-                            </div>
-                            <h3 className="mt-2 text-[20px] sm:text-[22px] font-semibold tracking-[-0.02em]">
-                                Menù digitale, sito vetrina e gestione del menù
-                            </h3>
-                            <ul className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-[14px] text-[var(--ink-2)]">
-                                {[
-                                    'Menù digitale con QR dal telefono (senza app)',
-                                    'Gestione piatti, prezzi, varianti, allergeni e traduzioni',
-                                    'Sito vetrina del locale personalizzabile',
-                                    'Stampa del menù in PDF pronto per la sala',
-                                ].map(item => (
-                                    <li key={item} className="flex items-start gap-2">
-                                        <Check className="w-4 h-4 text-[var(--accent-text)] flex-shrink-0 mt-0.5" />
-                                        <span>{item}</span>
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
-
-                        {/* Moduli opzionali con AI inclusa */}
-                        <div className="mt-6">
-                            <p className="text-[13px] font-semibold text-[var(--ink-2)] mb-3">
-                                Moduli aggiuntivi (tutti inclusi gratis nei 6 mesi Fondatori, con <strong className="text-[var(--ink)]">{AI_NAME} inclusa</strong> in ogni modulo):
-                            </p>
-                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                                {MODULES.map(({ icon: Icon, name, tag, desc }) => (
-                                    <div key={name} className="border border-[var(--line)] bg-[var(--bg)] p-5 flex flex-col">
-                                        <div className="flex items-center justify-between gap-2">
-                                            <Icon className="w-5 h-5 text-[var(--accent-text)]" />
-                                            <span className="text-[11px] font-semibold text-[var(--accent-text)] bg-orange-50 border border-orange-200 px-2 py-0.5">
-                                                {tag}
-                                            </span>
-                                        </div>
-                                        <h3 className="mt-3 text-[17px] font-semibold tracking-[-0.02em]">{name}</h3>
-                                        <p className="mt-1.5 text-[14px] text-[var(--ink-2)] leading-relaxed flex-1">{desc}</p>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-
-                        <p className="mt-6 text-[13px] text-[var(--ink-2)]">
-                            Cosa chiediamo ai Fondatori in cambio dei 6 mesi gratuiti: un breve parere ogni due settimane per migliorare il prodotto, una testimonianza finale e il permesso di citare il tuo locale.
+                {/* ── Apertura ─────────────────────────────────────────── */}
+                <section className="on-night relative overflow-hidden" aria-labelledby="invito-title">
+                    <img src="/landing/sala.webp" alt="" aria-hidden="true"
+                         className="absolute inset-0 h-full w-full object-cover opacity-35" />
+                    <div className="absolute inset-0 bg-gradient-to-r from-[var(--night)] via-[rgba(22,17,14,.88)] to-[rgba(22,17,14,.35)]" aria-hidden="true" />
+                    <div className="wrap relative py-16 sm:py-24">
+                        <p className="eyebrow on-dark">Programma Fondatori · Brescia e provincia</p>
+                        <h1 id="invito-title" className="display mt-5 max-w-[860px] text-[clamp(40px,9vw,52px)] sm:text-[68px] lg:text-[80px]">
+                            Sei mesi di {BRAND_NAME}.<br />
+                            <span className="text-[var(--orange)]">Nel tuo locale, gratis.</span>
+                        </h1>
+                        <p className="mt-6 max-w-[600px] text-[17px] leading-[1.6] text-[rgba(251,247,243,.86)] sm:text-[19px]">
+                            Hai inquadrato il nostro volantino. Siamo {COMPANY_NAME}, di Brescia: cerchiamo quindici locali
+                            che usino {BRAND_NAME} per sei mesi in servizio vero, e ci dicano senza giri di parole cosa
+                            va migliorato.
                         </p>
+                        <div className="mt-8 flex flex-wrap items-center gap-3">
+                            <a href="#aderisci" className="btn btn-orange">
+                                Fissiamo la demo <ArrowRight size={18} className="arr" aria-hidden="true" />
+                            </a>
+                            <Link to="/" className="btn btn-glass">Com’è fatto {BRAND_NAME}</Link>
+                        </div>
+                        <dl className="hero-facts mt-14 grid grid-cols-2 gap-x-6 gap-y-4 pt-5 md:grid-cols-4">
+                            {[
+                                ['Posti', '15 locali'],
+                                ['Durata', '6 mesi'],
+                                ['Costo', '0 €'],
+                                ['Per iniziare', '20 minuti'],
+                            ].map(([k, v]) => (
+                                <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
+                            ))}
+                        </dl>
                     </div>
                 </section>
 
-                {/* Form di adesione */}
-                <section id="aderisci" className="max-w-5xl mx-auto px-5 sm:px-8 py-12 sm:py-16">
-                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-                        <div className="lg:col-span-5">
-                            <p className="label text-[var(--accent-text)]">Passiamo da te</p>
-                            <h2 className="mt-2 text-[28px] sm:text-[34px] font-semibold tracking-[-0.03em] leading-tight">
-                                Demo di 20 minuti direttamente nel tuo locale.
-                            </h2>
-                            <p className="mt-3 text-[15px] text-[var(--ink-2)] leading-relaxed">
-                                Lasciaci il nome del locale e un recapito: ti ricontattiamo per fissare un’ora comoda (anche fuori servizio)
-                                e farti vedere tutto dal vivo.
-                            </p>
-                            <div className="mt-6 pt-5 border-t border-[var(--line)] text-[14px] text-[var(--ink-2)] space-y-1.5">
-                                <p>Codice riservato: <strong className="font-mono text-[var(--ink)]">{verifiedCode}</strong></p>
-                                <p>
-                                    Preferisci scrivere via email?{' '}
-                                    <a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`Programma Fondatori (${verifiedCode})`)}`} className="underline text-[var(--ink)]">
-                                        {CONTACT_EMAIL}
-                                    </a>
+                {/* ── Lo scambio ───────────────────────────────────────── */}
+                <section aria-labelledby="scambio-title">
+                    <div className="wrap py-20 sm:py-28">
+                        <p className="eyebrow">L’accordo</p>
+                        <h2 id="scambio-title" className="h2 mt-5 max-w-[760px]">Uno scambio semplice, scritto chiaro.</h2>
+                        <div className="mt-12 grid gap-12 lg:grid-cols-12 lg:gap-10">
+                            <div className="lg:col-span-7">
+                                <p className="label">Noi ti diamo</p>
+                                <ol className="mt-4 border-t border-[var(--rule-2)]">
+                                    {GIVE.map(([t, d], i) => (
+                                        <li key={t} className="grid grid-cols-[44px_1fr] gap-x-3 border-b border-[var(--rule-2)] py-6">
+                                            <span className="text-[28px] font-black leading-none text-[var(--orange-text)] tnum" style={{ fontFamily: 'var(--f-display)' }}>
+                                                {String(i + 1).padStart(2, '0')}
+                                            </span>
+                                            <div>
+                                                <p className="feat-t">{t}</p>
+                                                <p className="mt-1.5 max-w-[520px] text-[16px] text-[var(--ink-2)]">{d}</p>
+                                            </div>
+                                        </li>
+                                    ))}
+                                </ol>
+                            </div>
+                            <div className="lg:col-span-4 lg:col-start-9">
+                                <div className="rounded-[24px] bg-[var(--cream-2)] p-7">
+                                    <p className="label">Tu ci dai</p>
+                                    <ul className="mt-4 grid gap-4">
+                                        {ASK.map(a => (
+                                            <li key={a} className="flex gap-3 text-[16px] leading-snug">
+                                                <span className="mt-[9px] h-[7px] w-[7px] flex-none rounded-full bg-[var(--orange)]" aria-hidden="true" />
+                                                <span>{a}</span>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                    <p className="mt-6 border-t border-[var(--rule-2)] pt-5 text-[14.5px] text-[var(--ink-2)]">
+                                        Nessun impegno e nessuna carta di credito.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                {/* ── Come si parte ────────────────────────────────────── */}
+                <section aria-labelledby="passi-title" className="bg-[var(--cream-2)]">
+                    <div className="wrap py-20 sm:py-28">
+                        <p className="eyebrow">Come si parte</p>
+                        <h2 id="passi-title" className="h2 mt-5">Dal volantino al primo ordine.</h2>
+                        <ol className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
+                            {STEPS.map(([t, d], i) => (
+                                <li key={t} className="border-t-2 border-[var(--ink)] pt-5">
+                                    <span className="label tnum">Passo {i + 1}</span>
+                                    <p className="feat-t mt-2 text-[21px]">{t}</p>
+                                    <p className="mt-2 text-[15.5px] text-[var(--ink-2)]">{d}</p>
+                                </li>
+                            ))}
+                        </ol>
+                    </div>
+                </section>
+
+                {/* ── Dopo i sei mesi: listino impaginato come un menù ── */}
+                <section aria-labelledby="dopo-title">
+                    <div className="wrap py-20 sm:py-28">
+                        <div className="grid gap-12 lg:grid-cols-12 lg:gap-10">
+                            <div className="lg:col-span-5">
+                                <p className="eyebrow">Dopo i sei mesi</p>
+                                <h2 id="dopo-title" className="h2 mt-5">Il conto, senza sorprese.</h2>
+                                <p className="lead mt-5 max-w-[440px]">
+                                    Se {BRAND_NAME} ti è servito, tieni solo quello che usi. Prezzi al mese, IVA esclusa,
+                                    e nessuna percentuale sui tuoi incassi.
                                 </p>
                             </div>
+                            <div className="lg:col-span-6 lg:col-start-7">
+                                <div className="listino rounded-[24px] bg-[var(--paper)] p-7 sm:p-9 shadow-[0_30px_60px_-34px_rgba(42,31,24,.4)]">
+                                    <p className="text-center font-black tracking-[0.18em] text-[13px] uppercase text-[var(--muted)]" style={{ fontFamily: 'var(--f-display)' }}>
+                                        Listino
+                                    </p>
+                                    <ul className="mt-6 grid gap-5">
+                                        {LISTINO.map(([name, desc, price]) => (
+                                            <li key={name}>
+                                                <div className="listino-row">
+                                                    <span className="feat-t text-[20px]">{name}</span>
+                                                    <span className="listino-dots" aria-hidden="true" />
+                                                    <span className="feat-t text-[20px] tnum">{price}</span>
+                                                </div>
+                                                <p className="mt-0.5 text-[14.5px] italic text-[var(--ink-2)]">{desc}</p>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                    <p className="mt-7 border-t border-dashed border-[var(--rule-2)] pt-5 text-[13.5px] text-[var(--muted)]">
+                                        Ogni modulo comprende la Base. Più locali o esigenze particolari?{' '}
+                                        <a href="#aderisci" className="link-u font-semibold text-[var(--ink)]">Parliamone</a>.
+                                    </p>
+                                </div>
+                            </div>
                         </div>
-                        <div className="lg:col-span-7">
-                            <ContactForm inviteCode={verifiedCode} />
+                    </div>
+                </section>
+
+                {/* ── Adesione ─────────────────────────────────────────── */}
+                <section id="aderisci" aria-labelledby="aderisci-title" className="bg-[var(--cream-2)]">
+                    <div className="wrap py-20 sm:py-28">
+                        <div className="grid gap-12 lg:grid-cols-12 lg:gap-10">
+                            <div className="lg:col-span-5">
+                                <p className="eyebrow">Passiamo da te</p>
+                                <h2 id="aderisci-title" className="h2 mt-5">Venti minuti, nel tuo locale.</h2>
+                                <p className="lead mt-5 max-w-[440px]">
+                                    Lasciaci il nome del locale e un numero. Ti chiamiamo per trovare un’ora comoda,
+                                    anche fuori dal servizio.
+                                </p>
+                                <p className="mt-9 text-[15px] text-[var(--ink-2)]">
+                                    Preferisci scrivere?{' '}
+                                    <a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`Programma Fondatori (${verifiedCode})`)}`}
+                                       className="link-u font-semibold text-[var(--ink)]">{CONTACT_EMAIL}</a>
+                                    <br />Il tuo codice invito: <strong className="tnum text-[var(--ink)]">{verifiedCode}</strong>
+                                </p>
+                            </div>
+                            <div className="lg:col-span-7">
+                                <div className="rounded-[28px] bg-white p-5 shadow-[0_30px_60px_-30px_rgba(42,31,24,.35)] sm:p-9">
+                                    <ContactForm inviteCode={verifiedCode} />
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </section>
             </main>
 
-            <footer className="border-t border-[var(--line)] py-6 text-center text-[12px] text-[var(--ink-2)] px-5">
-                {BRAND_NAME} è un prodotto {COMPANY_NAME} di {COMPANY_LEGAL.holder}, {COMPANY_LEGAL.address} · P.IVA {COMPANY_LEGAL.vat} ·{' '}
-                <Link to="/privacy" className="underline">Privacy</Link>
+            <footer className="on-night">
+                <div className="wrap flex flex-col gap-2 py-8 text-[13px] text-[var(--on-night-2)] sm:flex-row sm:items-center sm:justify-between">
+                    <span>{BRAND_NAME} è un prodotto {COMPANY_NAME} · {COMPANY_LEGAL.holder}, {COMPANY_LEGAL.address} · P.IVA {COMPANY_LEGAL.vat}</span>
+                    <span className="flex gap-5">
+                        <Link to="/privacy" className="link-u">Privacy</Link>
+                        <Link to="/cookie-policy" className="link-u">Cookie</Link>
+                    </span>
+                </div>
             </footer>
         </div>
     );

@@ -10,6 +10,7 @@ import { Wordmark } from './BrandMark';
 import { AiCard, OrderCard } from './AppCards';
 import EveningStory from './EveningStory';
 import Features from './Features';
+import Pricing from './Pricing';
 import ContactForm from './ContactForm';
 import ManageCookiesLink from '../Components/CookieConsent/ManageCookiesLink';
 
@@ -58,6 +59,7 @@ const NAV = [
     { href: '#funzioni', label: 'Funzioni' },
     { href: '#axiomai', label: AI_NAME },
     { href: '#pagamenti', label: 'Pagamenti' },
+    { href: '#prezzi', label: 'Prezzi' },
     { href: '#faq', label: 'Domande' },
 ];
 
@@ -88,7 +90,7 @@ const FAQ: { q: string; a: string }[] = [
     },
     {
         q: 'Quanto costa?',
-        a: 'Dipende dal locale e da cosa ti serve. Scrivici dal modulo qui sotto: ti rispondiamo con una proposta su misura.',
+        a: 'La Base (menu digitale con QR e sito del locale) è gratis per i primi 6 mesi, poi costa 5 € al mese. Sala 39 €, Online 19 €, Fedeltà 15 € al mese, ognuno con la Base compresa; il pacchetto Completo, con AxiomAI, 70 € al mese. Prezzi IVA esclusa e nessuna commissione sugli ordini. Per più locali o esigenze particolari ti facciamo una proposta su misura.',
     },
 ];
 
@@ -533,6 +535,23 @@ const LandingPage: React.FC = () => {
                 <AiSection />
                 <PaymentsSection />
 
+                {/* ── Prezzi ────────────────────────────────────────────── */}
+                <section id="prezzi" aria-labelledby="prezzi-title">
+                    <div className="wrap py-20 sm:py-28">
+                        <Reveal className="mb-10 grid gap-5 lg:grid-cols-12 lg:items-end">
+                            <div className="lg:col-span-7">
+                                <p className="eyebrow">Prezzi</p>
+                                <h2 id="prezzi-title" className="h2 mt-5">Parti gratis. Paghi solo quello che usi.</h2>
+                            </div>
+                            <p className="lead lg:col-span-4 lg:col-start-9">
+                                Sei mesi di Base gratis, poi aggiungi i moduli che ti servono quando ti servono.
+                                Nessuna percentuale sui tuoi incassi.
+                            </p>
+                        </Reveal>
+                        <Reveal><Pricing /></Reveal>
+                    </div>
+                </section>
+
                 {/* ── FAQ ───────────────────────────────────────────────── */}
                 <section id="faq" aria-labelledby="faq-title">
                     <div className="wrap py-20 sm:py-28">
@@ -615,6 +634,7 @@ const LandingPage: React.FC = () => {
                                 <li><a href="#serata" className="link-u">Come funziona</a></li>
                                 <li><a href="#funzioni" className="link-u">Funzioni</a></li>
                                 <li><a href="#axiomai" className="link-u">{AI_NAME}</a></li>
+                                <li><a href="#prezzi" className="link-u">Prezzi</a></li>
                                 <li><Link to="/signup" className="link-u">Registra il locale</Link></li>
                                 <li><Link to="/login" className="link-u">Accedi</Link></li>
                             </ul>

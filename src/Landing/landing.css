@@ -680,6 +680,13 @@ html:has(.lp) { scroll-behavior: smooth; }
 .lp .price-badge.is-ok { background: var(--ok-bg); color: var(--ok); }
 /* Su schermi larghi le quattro card affiancate allineano il prezzo alla stessa altezza */
 @media (min-width: 1280px) { .lp .price-pitch-fix { min-height: 4.5em; } }
+.lp .price-sub { margin-top: 4px; font-size: 13.5px; color: var(--muted); }
+.lp .price-card.is-featured .price-sub { color: var(--on-night-2); }
+.lp .price-switch { display: inline-flex; padding: 4px; gap: 4px; border-radius: 999px; background: var(--cream-2); border: 1px solid var(--rule-2); }
+.lp .price-switch button { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; border-radius: 999px; font-weight: 700; font-size: 14.5px; color: var(--ink-2); }
+.lp .price-switch button.is-on { background: var(--night); color: var(--on-night); }
+.lp .price-switch button:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+.lp .price-switch-save { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--ok-bg); color: var(--ok); }
 
 /* ─── Invito Fondatori: listino impaginato come un menù ──────────────────── */
 .lp .listino-row { display: flex; align-items: baseline; gap: 10px; }

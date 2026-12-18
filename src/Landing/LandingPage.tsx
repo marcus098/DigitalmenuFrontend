@@ -90,7 +90,7 @@ const FAQ: { q: string; a: string }[] = [
     },
     {
         q: 'Quanto costa?',
-        a: 'La Base (menu digitale con QR e sito del locale) è gratis per i primi 6 mesi, poi costa 5 € al mese. Sala 39 €, Online 19 €, Fedeltà 15 € al mese, ognuno con la Base compresa; il pacchetto Completo, con AxiomAI, 70 € al mese. Prezzi IVA esclusa e nessuna commissione sugli ordini. Per più locali o esigenze particolari ti facciamo una proposta su misura.',
+        a: 'La Base (menu digitale con QR e sito del locale) è gratis per i primi 6 mesi, poi costa 5 € al mese. Sala 39 €, Online 19 €, Fedeltà 15 € al mese, ognuno con la Base compresa; il pacchetto Completo, con AxiomAI, 70 € al mese. Con il pagamento annuale hai 2 mesi gratis: per esempio la Base costa 50 € all’anno invece di 60 €. Prezzi IVA esclusa e nessuna commissione sugli ordini. Per più locali o esigenze particolari ti facciamo una proposta su misura.',
     },
 ];
 
@@ -277,7 +277,7 @@ const Hero: React.FC<{ onPlay: () => void }> = ({ onPlay }) => {
                     {...fade(0.2)}
                 >
                     Tutto il tuo locale,<br />
-                    <span className="text-[var(--orange)]">in un’unica app.</span>
+                    <span className="text-[var(--orange)]">in un’unica app</span>
                 </motion.h1>
                 <div className="grid items-end gap-10 lg:grid-cols-12">
                     <div className="lg:col-span-8">
@@ -379,7 +379,7 @@ const AiSection: React.FC = () => (
             <div className="grid items-center gap-14 lg:grid-cols-12 lg:gap-10">
                 <Reveal className="lg:col-span-6">
                     <p className="eyebrow">{AI_NAME} · intelligenza artificiale integrata</p>
-                    <h2 id="ai-title" className="h2 mt-5">Ogni mattina, il punto sulla sera prima.</h2>
+                    <h2 id="ai-title" className="h2 mt-5">Ogni mattina, il punto sulla sera prima</h2>
                     <p className="lead mt-5 max-w-[520px]">
                         {AI_NAME} legge ordini, incassi e prenotazioni del tuo locale e te li restituisce in poche
                         righe chiare: cosa ha funzionato, cosa è finito troppo presto, cosa conviene cambiare.
@@ -421,7 +421,7 @@ const PaymentsSection: React.FC = () => (
                 <Reveal className="lg:col-span-6">
                     <p className="eyebrow">Pagamenti</p>
                     <h2 id="pagamenti-title" className="h2 mt-5">
-                        I soldi vanno sul tuo conto. <span className="text-[var(--orange-text)]">Non sul nostro.</span>
+                        I soldi vanno sul tuo conto. <span className="text-[var(--orange-text)]">Non sul nostro</span>
                     </h2>
                     <p className="lead mt-5 max-w-[520px]">
                         Colleghi il tuo account Stripe o SumUp e i clienti pagano dal telefono o in contactless.
@@ -506,7 +506,7 @@ const LandingPage: React.FC = () => {
                         <Reveal className="mb-10 lg:mb-14 grid gap-5 lg:grid-cols-12 lg:items-end">
                             <div className="lg:col-span-7">
                                 <p className="eyebrow">Come funziona</p>
-                                <h2 id="serata-title" className="h2 mt-5">Una sera, dall’ordine al conto.</h2>
+                                <h2 id="serata-title" className="h2 mt-5">Una sera, dall’ordine al conto</h2>
                             </div>
                             <p className="lead lg:col-span-4 lg:col-start-9">
                                 Tavolo 7, sabato sera. Ecco cosa succede, e chi vede cosa, senza un solo foglietto.
@@ -522,7 +522,7 @@ const LandingPage: React.FC = () => {
                         <Reveal className="mb-10 grid gap-5 lg:grid-cols-12 lg:items-end">
                             <div className="lg:col-span-7">
                                 <p className="eyebrow">Tutto quello che fa</p>
-                                <h2 id="funzioni-title" className="h2 mt-5">Nove strumenti. Un solo posto dove guardare.</h2>
+                                <h2 id="funzioni-title" className="h2 mt-5">Nove strumenti. Un solo posto dove guardare</h2>
                             </div>
                             <p className="lead lg:col-span-4 lg:col-start-9">
                                 Cambi un prezzo e cambia ovunque: sul tavolo, sui telefoni della sala, in cassa.
@@ -541,7 +541,7 @@ const LandingPage: React.FC = () => {
                         <Reveal className="mb-10 grid gap-5 lg:grid-cols-12 lg:items-end">
                             <div className="lg:col-span-7">
                                 <p className="eyebrow">Prezzi</p>
-                                <h2 id="prezzi-title" className="h2 mt-5">Parti gratis. Paghi solo quello che usi.</h2>
+                                <h2 id="prezzi-title" className="h2 mt-5">Parti gratis. Paghi solo quello che usi</h2>
                             </div>
                             <p className="lead lg:col-span-4 lg:col-start-9">
                                 Sei mesi di Base gratis, poi aggiungi i moduli che ti servono quando ti servono.
@@ -558,7 +558,7 @@ const LandingPage: React.FC = () => {
                         <div className="grid gap-10 lg:grid-cols-12 lg:gap-10">
                             <Reveal className="lg:col-span-4">
                                 <p className="eyebrow">Domande</p>
-                                <h2 id="faq-title" className="h2 mt-5">Le domande che ci fanno tutti.</h2>
+                                <h2 id="faq-title" className="h2 mt-5">Le domande che ci fanno tutti</h2>
                                 <p className="mt-5 text-[16px] text-[var(--ink-2)]">
                                     Non trovi la tua? <a href="#contatti" className="link-u font-semibold text-[var(--ink)]">Scrivici</a>.
                                 </p>
@@ -585,7 +585,7 @@ const LandingPage: React.FC = () => {
                         <div className="grid gap-12 lg:grid-cols-12 lg:gap-10">
                             <Reveal className="lg:col-span-5">
                                 <p className="eyebrow">Richiedi una demo</p>
-                                <h2 id="contatti-title" className="h2 mt-5">Parliamo del tuo locale.</h2>
+                                <h2 id="contatti-title" className="h2 mt-5">Parliamo del tuo locale</h2>
                                 <p className="lead mt-5 max-w-[440px]">
                                     Raccontaci come lavorate e cosa vorreste cambiare. Ti risponde una persona di {COMPANY_NAME},
                                     non un bot.

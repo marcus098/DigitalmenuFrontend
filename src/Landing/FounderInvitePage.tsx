@@ -109,7 +109,7 @@ const FounderInvitePage: React.FC = () => {
                 <main className="wrap flex flex-1 items-center py-20">
                     <div className="max-w-[560px]">
                         <p className="eyebrow">Programma Fondatori</p>
-                        <h1 className="h2 mt-5">Questo invito non è valido.</h1>
+                        <h1 className="h2 mt-5">Questo invito non è valido</h1>
                         <p className="lead mt-5">
                             Forse il QR si è rovinato, oppure i posti del programma sono finiti. Puoi comunque
                             scoprire {BRAND_NAME} sul sito, o scriverci: ti rispondiamo noi, non un bot.
@@ -138,7 +138,7 @@ const FounderInvitePage: React.FC = () => {
                         <p className="eyebrow on-dark">Programma Fondatori · Brescia e provincia</p>
                         <h1 id="invito-title" className="display mt-5 max-w-[860px] text-[clamp(40px,9vw,52px)] sm:text-[68px] lg:text-[80px]">
                             Sei mesi di {BRAND_NAME}.<br />
-                            <span className="text-[var(--orange)]">Nel tuo locale, gratis.</span>
+                            <span className="text-[var(--orange)]">Nel tuo locale, gratis</span>
                         </h1>
                         <p className="mt-6 max-w-[600px] text-[17px] leading-[1.6] text-[rgba(251,247,243,.86)] sm:text-[19px]">
                             Hai inquadrato il nostro volantino. Siamo {COMPANY_NAME}, di Brescia: cerchiamo quindici locali
@@ -168,7 +168,7 @@ const FounderInvitePage: React.FC = () => {
                 <section aria-labelledby="scambio-title">
                     <div className="wrap py-20 sm:py-28">
                         <p className="eyebrow">L’accordo</p>
-                        <h2 id="scambio-title" className="h2 mt-5 max-w-[760px]">Uno scambio semplice, scritto chiaro.</h2>
+                        <h2 id="scambio-title" className="h2 mt-5 max-w-[760px]">Uno scambio semplice, scritto chiaro</h2>
                         <div className="mt-12 grid gap-12 lg:grid-cols-12 lg:gap-10">
                             <div className="lg:col-span-7">
                                 <p className="label">Noi ti diamo</p>
@@ -210,7 +210,7 @@ const FounderInvitePage: React.FC = () => {
                 <section aria-labelledby="passi-title" className="bg-[var(--cream-2)]">
                     <div className="wrap py-20 sm:py-28">
                         <p className="eyebrow">Come si parte</p>
-                        <h2 id="passi-title" className="h2 mt-5">Dal volantino al primo ordine.</h2>
+                        <h2 id="passi-title" className="h2 mt-5">Dal volantino al primo ordine</h2>
                         <ol className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
                             {STEPS.map(([t, d], i) => (
                                 <li key={t} className="border-t-2 border-[var(--ink)] pt-5">
@@ -229,7 +229,7 @@ const FounderInvitePage: React.FC = () => {
                         <div className="grid gap-12 lg:grid-cols-12 lg:gap-10">
                             <div className="lg:col-span-5">
                                 <p className="eyebrow">Dopo i sei mesi</p>
-                                <h2 id="dopo-title" className="h2 mt-5">Il conto, senza sorprese.</h2>
+                                <h2 id="dopo-title" className="h2 mt-5">Il conto, senza sorprese</h2>
                                 <p className="lead mt-5 max-w-[440px]">
                                     Se {BRAND_NAME} ti è servito, tieni solo quello che usi. Prezzi al mese, IVA esclusa,
                                     e nessuna percentuale sui tuoi incassi.
@@ -268,7 +268,7 @@ const FounderInvitePage: React.FC = () => {
                         <div className="grid gap-12 lg:grid-cols-12 lg:gap-10">
                             <div className="lg:col-span-5">
                                 <p className="eyebrow">Passiamo da te</p>
-                                <h2 id="aderisci-title" className="h2 mt-5">Venti minuti, nel tuo locale.</h2>
+                                <h2 id="aderisci-title" className="h2 mt-5">Venti minuti, nel tuo locale</h2>
                                 <p className="lead mt-5 max-w-[440px]">
                                     Lasciaci il nome del locale e un numero. Ti chiamiamo per trovare un’ora comoda,
                                     anche fuori dal servizio.

@@ -1,17 +1,18 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { ArrowRight, Check } from 'lucide-react';
 import { AI_NAME, BRAND_NAME } from './brand';
 
 /**
  * Listino pubblico (IVA esclusa). I pacchetti corrispondono ai moduli del backend
  * (AppModule: SALA, ONLINE, LOYALTY, AI; PlanCode: FREE, SALA, COMPLETO, CUSTOM).
+ * Annuale = 10 mensilità (2 mesi gratis), pagato in un'unica soluzione.
  * Se cambiano i prezzi, aggiornare anche la FAQ "Quanto costa?" e il volantino in Commerciale/DineUp/volantino.
  */
 type Plan = {
     id: string;
     name: string;
-    price: string;
-    unit?: string;
+    /** Prezzo mensile in euro (IVA esclusa). */
+    monthly: number;
     note: string;
     pitch: string;
     items: string[];
@@ -21,8 +22,7 @@ type Plan = {
 const BASE: Plan = {
     id: 'base',
     name: 'Base',
-    price: '5 €',
-    unit: '/mese',
+    monthly: 5,
     note: 'I primi 6 mesi sono gratis',
     pitch: 'Il menu digitale e il sito del locale. Il punto da cui partono tutti.',
     items: [
@@ -40,8 +40,7 @@ const MODULES: Plan[] = [
     {
         id: 'sala',
         name: 'Sala',
-        price: '39 €',
-        unit: '/mese',
+        monthly: 39,
         note: 'Base compresa',
         pitch: 'Ordini dal tavolo, camerieri, cucina e cassa collegati tra loro.',
         items: [
@@ -56,8 +55,7 @@ const MODULES: Plan[] = [
     {
         id: 'online',
         name: 'Online',
-        price: '19 €',
-        unit: '/mese',
+        monthly: 19,
         note: 'Base compresa',
         pitch: 'Prenotazioni, asporto e consegne dal tuo sito. Senza commissioni sugli ordini.',
         items: [
@@ -71,8 +69,7 @@ const MODULES: Plan[] = [
     {
         id: 'fedelta',
         name: 'Fedeltà',
-        price: '15 €',
-        unit: '/mese',
+        monthly: 15,
         note: 'Base compresa',
         pitch: 'Clienti che tornano, senza tessere di cartone.',
         items: [
@@ -87,9 +84,8 @@ const MODULES: Plan[] = [
 const COMPLETE: Plan = {
     id: 'completo',
     name: 'Completo',
-    price: '70 €',
-    unit: '/mese',
-    note: 'Invece di 73 € con i tre moduli separati',
+    monthly: 70,
+    note: 'Base, Sala, Online e Fedeltà compresi',
     pitch: `Tutto ${BRAND_NAME}: Base, Sala, Online e Fedeltà, più ${AI_NAME}.`,
     featured: true,
     items: [
@@ -100,7 +96,27 @@ const COMPLETE: Plan = {
     ],
 };
 
-const PlanCard: React.FC<{ plan: Plan; className?: string }> = ({ plan, className }) => (
+type Billing = 'mensile' | 'annuale';
+
+const euro = (n: number) => `${n.toLocaleString('it-IT')} €`;
+/** Annuale: 12 mesi al prezzo di 10. */
+const yearly = (monthly: number) => monthly * 10;
+
+const PriceLine: React.FC<{ monthly: number; billing: Billing }> = ({ monthly, billing }) => (
+    <>
+        <p className="mt-5 flex items-baseline gap-1">
+            <span className="price-num tnum">{euro(billing === 'annuale' ? yearly(monthly) : monthly)}</span>
+            <span className="price-unit">{billing === 'annuale' ? '/anno' : '/mese'}</span>
+        </p>
+        <p className="price-sub tnum">
+            {billing === 'annuale'
+                ? `Invece di ${euro(monthly * 12)}: 2 mesi gratis`
+                : `Oppure ${euro(yearly(monthly))} all’anno, 2 mesi gratis`}
+        </p>
+    </>
+);
+
+const PlanCard: React.FC<{ plan: Plan; billing: Billing; className?: string }> = ({ plan, billing, className }) => (
     <article
         aria-labelledby={`plan-${plan.id}`}
         className={`price-card ${plan.featured ? 'is-featured' : ''} ${className ?? ''}`}
@@ -110,11 +126,8 @@ const PlanCard: React.FC<{ plan: Plan; className?: string }> = ({ plan, classNam
             {plan.featured && <span className="price-badge">Conviene</span>}
         </div>
         <p className="price-pitch price-pitch-fix mt-2">{plan.pitch}</p>
-        <p className="mt-5 flex items-baseline gap-1">
-            <span className="price-num tnum">{plan.price}</span>
-            {plan.unit && <span className="price-unit">{plan.unit}</span>}
-        </p>
-        <p className="price-note mt-1">{plan.note}</p>
+        <PriceLine monthly={plan.monthly} billing={billing} />
+        <p className="price-note mt-2">{plan.note}</p>
         <ul className="mt-5 grid gap-2.5">
             {plan.items.map(it => (
                 <li key={it} className="flex gap-2.5 text-[14.5px] leading-snug">
@@ -126,8 +139,37 @@ const PlanCard: React.FC<{ plan: Plan; className?: string }> = ({ plan, classNam
     </article>
 );
 
-const Pricing: React.FC = () => (
+const BillingSwitch: React.FC<{ value: Billing; onChange: (b: Billing) => void }> = ({ value, onChange }) => (
+    <div className="price-switch" role="radiogroup" aria-label="Fatturazione">
+        {(['mensile', 'annuale'] as Billing[]).map(b => (
+            <button
+                key={b}
+                type="button"
+                role="radio"
+                aria-checked={value === b}
+                className={value === b ? 'is-on' : ''}
+                onClick={() => onChange(b)}
+            >
+                {b === 'mensile' ? 'Mensile' : 'Annuale'}
+                {b === 'annuale' && <span className="price-switch-save">2 mesi gratis</span>}
+            </button>
+        ))}
+    </div>
+);
+
+const Pricing: React.FC = () => {
+    const [billing, setBilling] = useState<Billing>('mensile');
+    return (
     <div className="grid gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+            <BillingSwitch value={billing} onChange={setBilling} />
+            <p className="text-[13.5px] text-[var(--muted)]">
+                {billing === 'annuale'
+                    ? 'Annuale: paghi 10 mesi e ne usi 12, in un’unica fattura.'
+                    : 'Mensile: disdici quando vuoi.'}
+            </p>
+        </div>
+
         {/* Base: larga, con i 6 mesi gratis in evidenza */}
         <article aria-labelledby="plan-base" className="price-card price-base grid gap-6 lg:grid-cols-12 lg:gap-10">
             <div className="lg:col-span-5">
@@ -136,9 +178,16 @@ const Pricing: React.FC = () => (
                 <p className="price-pitch mt-2">{BASE.pitch}</p>
                 <p className="mt-5 flex flex-wrap items-baseline gap-x-2 gap-y-1">
                     <span className="price-num tnum">0 €</span>
-                    <span className="price-unit">per 6 mesi, poi {BASE.price}{BASE.unit}</span>
+                    <span className="price-unit">
+                        per 6 mesi, poi {billing === 'annuale' ? `${euro(yearly(BASE.monthly))}/anno` : `${euro(BASE.monthly)}/mese`}
+                    </span>
                 </p>
-                <p className="price-note mt-1">Nessuna carta richiesta per iniziare</p>
+                <p className="price-sub tnum">
+                    {billing === 'annuale'
+                        ? `Invece di ${euro(BASE.monthly * 12)}: 2 mesi gratis`
+                        : `Oppure ${euro(yearly(BASE.monthly))} all’anno, 2 mesi gratis`}
+                </p>
+                <p className="price-note mt-2">Nessuna carta richiesta per iniziare</p>
             </div>
             <ul className="grid gap-2.5 sm:grid-cols-2 lg:col-span-7 lg:self-center">
                 {BASE.items.map(it => (
@@ -151,8 +200,8 @@ const Pricing: React.FC = () => (
         </article>
 
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-            {MODULES.map(p => <PlanCard key={p.id} plan={p} />)}
-            <PlanCard plan={COMPLETE} />
+            {MODULES.map(p => <PlanCard key={p.id} plan={p} billing={billing} />)}
+            <PlanCard plan={COMPLETE} billing={billing} />
         </div>
 
         {/* Su misura */}
@@ -170,10 +219,11 @@ const Pricing: React.FC = () => (
         </article>
 
         <p className="text-[13.5px] text-[var(--muted)]">
-            Prezzi mensili, IVA esclusa. I pagamenti online passano dal tuo account Stripe o SumUp con le commissioni
+            Prezzi IVA esclusa. L’annuale vale 10 mensilità, pagate in anticipo. I pagamenti online passano dal tuo account Stripe o SumUp con le commissioni
             del tuo contratto: DineUp non trattiene nulla sugli ordini. Stampanti e hardware non inclusi.
         </p>
     </div>
-);
+    );
+};
 
 export default Pricing;

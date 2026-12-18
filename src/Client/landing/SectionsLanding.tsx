@@ -12,7 +12,7 @@ import { MenuMastheadTitle, MenuPrice, MenuRule } from '../../Components/Client/
 import ClientCategoriesList from '../../Components/Client/ClientCategoriesList';
 import type { MenuTokens } from '../menuTheme';
 import type { ProductDto } from '../../types';
-import { BookingForm, Btn, FbIcon, FeatureIcon, IgIcon, isDarkColor, LandingProps, SectionTitle, TkIcon } from './LandingPrimitives';
+import { BookingForm, Btn, FbIcon, FeatureIcon, IgIcon, isDarkColor, LandingProps, legalLine, SectionTitle, TkIcon } from './LandingPrimitives';
 import { Lightbox, useLightbox, Zoomable } from './Lightbox';
 import { alle, fmtMin, Interval, liveStatus, parseRange, RomeNow, useRomeNow, weekIntervals } from './liveHours';
 import {
@@ -1316,6 +1316,9 @@ const SectionsLanding: React.FC<Props> = (p) => {
                     <p className="menu-h" style={{ fontSize: '1.6rem', textAlign: look.align === 'center' ? 'center' : 'left' }}>{p.name}</p>
                     {(p.address || p.phone) && (
                         <p className="mt-2" style={{ color: 'var(--menu-muted)', fontSize: '0.88rem' }}>{[p.address, p.phone].filter(Boolean).join('  ·  ')}</p>
+                    )}
+                    {legalLine(p.legalName, p.vatNumber) && (
+                        <p className="mt-2" style={{ color: 'var(--menu-muted)', fontSize: '0.8rem' }}>{legalLine(p.legalName, p.vatNumber)}</p>
                     )}
                     <p className="mt-6" style={{ color: 'var(--menu-muted)', fontSize: '0.75rem' }}>
                         © {new Date().getFullYear()} {p.name} · Powered by AxiomGroup

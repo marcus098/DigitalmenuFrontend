@@ -23,6 +23,9 @@ export interface LandingProps {
     hours: string;
     whatsapp: string;
     tiktokUrl: string;
+    /** Ragione sociale e partita IVA per il piede (vuote = riga non mostrata) */
+    legalName: string;
+    vatNumber: string;
     categories: CategoryDto[];
     features: FeatureCard[];
     sectionMenuTitle: string;
@@ -49,6 +52,10 @@ export interface LandingProps {
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
+
+/** Riga legale del piede: «Ragione sociale · P.IVA 0123…», o solo una delle due; '' se mancano entrambe. */
+export const legalLine = (legalName: string, vatNumber: string): string =>
+    [legalName.trim(), vatNumber.trim() ? `P.IVA ${vatNumber.trim()}` : ''].filter(Boolean).join(' · ');
 
 export const isDarkColor = (hex: string): boolean => {
     const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex || '');

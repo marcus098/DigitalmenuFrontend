@@ -939,6 +939,9 @@ export const DataProvider: React.FC<{ children: React.ReactNode, dashboard: bool
         formData.append("openingHours", updateStyle.openingHours || "")
         formData.append("whatsapp", updateStyle.whatsapp || "")
         formData.append("tiktokUrl", updateStyle.tiktokUrl || "")
+        // Omessi se undefined (il backend li lascia invariati), stringa vuota = non mostrati
+        if (updateStyle.legalName !== undefined) formData.append("legalName", updateStyle.legalName)
+        if (updateStyle.vatNumber !== undefined) formData.append("vatNumber", updateStyle.vatNumber)
         formData.append("features", updateStyle.features || "[]")
         formData.append("sectionMenuTitle", updateStyle.sectionMenuTitle || "")
         formData.append("sectionBookingTitle", updateStyle.sectionBookingTitle || "")

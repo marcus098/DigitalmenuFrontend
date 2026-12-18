@@ -11,7 +11,7 @@ import { useMenuLook } from '../../Components/Client/MenuThemeProvider';
 import { MenuMastheadTitle, MenuRule } from '../../Components/Client/MenuPrimitives';
 import ClientCategoriesList from '../../Components/Client/ClientCategoriesList';
 import { getTemplateDef } from '../menuTemplates';
-import { BookingForm, Btn, FbIcon, FeatureIcon, IgIcon, isDarkColor, LandingProps, SectionTitle, TkIcon } from '../landing/LandingPrimitives';
+import { BookingForm, Btn, FbIcon, FeatureIcon, IgIcon, isDarkColor, LandingProps, legalLine, SectionTitle, TkIcon } from '../landing/LandingPrimitives';
 import { parseLandingConfig } from '../landing/landingConfig';
 import SectionsLanding from '../landing/SectionsLanding';
 import useDeliverySettings from '../../Hooks/useDeliverySettings';
@@ -322,6 +322,9 @@ const TemplateLanding: React.FC<LandingProps> = (p) => {
                             {[p.address, p.phone].filter(Boolean).join('  ·  ')}
                         </p>
                     )}
+                    {legalLine(p.legalName, p.vatNumber) && (
+                        <p className="mt-2" style={{ color: 'var(--menu-muted)', fontSize: '0.8rem' }}>{legalLine(p.legalName, p.vatNumber)}</p>
+                    )}
                     <p className="mt-6" style={{ color: 'var(--menu-muted)', fontSize: '0.75rem' }}>
                         © {new Date().getFullYear()} {p.name} · Powered by AxiomGroup
                     </p>
@@ -396,6 +399,8 @@ const VenueLandingPage: React.FC = () => {
         hours: (eff.openingHours as string) || '',
         whatsapp: (eff.whatsapp as string) || '',
         tiktokUrl: (eff.tiktokUrl as string) || '',
+        legalName: eff.legalName || '',
+        vatNumber: eff.vatNumber || '',
         categories,
         features,
         sectionMenuTitle: eff.sectionMenuTitle || '',

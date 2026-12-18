@@ -102,6 +102,9 @@ export interface UpdateStyle {
     openingHours: string
     whatsapp: string
     tiktokUrl: string
+    /** Ragione sociale e partita IVA mostrate nel piede del sito vetrina (vuote = non mostrate) */
+    legalName?: string
+    vatNumber?: string
     features?: string
     sectionMenuTitle?: string
     sectionBookingTitle?: string
@@ -343,6 +346,8 @@ export interface StyleDto{
     openingHours?: string,
     whatsapp?: string,
     tiktokUrl?: string,
+    legalName?: string,
+    vatNumber?: string,
     sessionUpdating?: string,
     changeType?: string,
     features?: FeatureCard[],

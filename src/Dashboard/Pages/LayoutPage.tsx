@@ -270,6 +270,16 @@ const ControlPanel: React.FC<{
                         <input type="text" value={(draftTheme as any).tiktokUrl || ''} onChange={e => updateThemeValue('tiktokUrl', e.target.value)} className="input-style mt-1" />
                     </div>
                     <hr />
+                    <div>
+                        <label className="label-style">Ragione sociale</label>
+                        <input type="text" maxLength={150} value={draftTheme.legalName || ''} onChange={e => updateThemeValue('legalName', e.target.value)} className="input-style mt-1" placeholder="es. Sottosopra S.r.l." />
+                    </div>
+                    <div>
+                        <label className="label-style">Partita IVA</label>
+                        <input type="text" maxLength={32} value={draftTheme.vatNumber || ''} onChange={e => updateThemeValue('vatNumber', e.target.value)} className="input-style mt-1" placeholder="es. 01234567890" />
+                        <p className="text-xs text-gray-400 mt-1">Compaiono nel piede del sito vetrina. Lasciali vuoti per non mostrarli.</p>
+                    </div>
+                    <hr />
                     {/* Feature cards editor */}
                     <div>
                         <label className="label-style">Sezione "Perché Noi" — 4 card</label>
@@ -605,6 +615,8 @@ const LayoutPage: React.FC = () => {
             openingHours: d.openingHours || "",
             whatsapp: d.whatsapp || "",
             tiktokUrl: d.tiktokUrl || "",
+            legalName: d.legalName || "",
+            vatNumber: d.vatNumber || "",
             features: JSON.stringify(features),
             sectionMenuTitle: d.sectionMenuTitle || "",
             sectionBookingTitle: d.sectionBookingTitle || "",

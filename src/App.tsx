@@ -28,6 +28,7 @@ import SiteAccessGate from "./Client/SiteAccessGate";
 // Sito vetrina ("/") e pagina invito riservata — lazy loaded
 const LandingPage       = lazy(() => import("./Landing/LandingPage"));
 const FounderInvitePage = lazy(() => import("./Landing/FounderInvitePage"));
+const SeoPage           = lazy(() => import("./Landing/SeoPage"));
 
 // Legal — lazy loaded
 const PrivacyPolicyPage = lazy(() => import("./GeneralPages/PrivacyPolicyPage"));
@@ -250,6 +251,9 @@ function App() {
               <Route path={"/cookie-policy"} element={<Suspense fallback={<PageLoader />}><CookiePolicyPage /></Suspense>} />
               <Route path={"/elimina-account"} element={<Suspense fallback={<PageLoader />}><DeleteAccountPage /></Suspense>} />
               <Route path={"/invito/:code"} element={<Suspense fallback={<PageLoader />}><FounderInvitePage /></Suspense>} />
+              <Route path={"/menu-digitale"} element={<Suspense fallback={<PageLoader />}><SeoPage /></Suspense>} />
+              <Route path={"/ordini-al-tavolo"} element={<Suspense fallback={<PageLoader />}><SeoPage /></Suspense>} />
+              <Route path={"/gestionale-ristorante"} element={<Suspense fallback={<PageLoader />}><SeoPage /></Suspense>} />
               <Route path={"/superadmin/*"} element={<SuperadminRoutes />} />
               <Route path={"/:localname/Dashboard/*"} element={<DashboardRoutes />} />
               <Route path={"/Waiters/:localname/*"} element={<WaiterRoutes />} />

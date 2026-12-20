@@ -2,67 +2,26 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { motion, useInView, useReducedMotion } from 'framer-motion';
 import {
-    ArrowRight, Check, CreditCard, FileText, Landmark, Lightbulb, Menu, Pause, PenLine, Play, Wallet, X,
+    ArrowRight, Check, CreditCard, FileText, Landmark, Lightbulb, Pause, PenLine, Play, Wallet, X,
 } from 'lucide-react';
 import './landing.css';
-import { AI_NAME, BRAND_NAME, COMPANY_LEGAL, COMPANY_NAME, CONTACT_EMAIL } from './brand';
-import { Wordmark } from './BrandMark';
+import { AI_NAME, BRAND_NAME, COMPANY_NAME, CONTACT_EMAIL } from './brand';
+import { SiteFooter, SiteHeader } from './SiteChrome';
+import { SEO_PAGES, faqJsonLd, productJsonLd, useSeoHead } from './seo';
 import { AiCard, OrderCard } from './AppCards';
 import EveningStory from './EveningStory';
 import Features from './Features';
 import Pricing from './Pricing';
 import ContactForm from './ContactForm';
-import ManageCookiesLink from '../Components/CookieConsent/ManageCookiesLink';
 
 // ─── Head (title + meta description) ────────────────────────────────────────────
-const PAGE_TITLE = `${BRAND_NAME} — Tutto il tuo locale, in un'unica app`;
+// Parola chiave principale: "menu digitale per ristoranti" (title, description, H1, testo visibile).
+const PAGE_TITLE = `Menu digitale per ristoranti con QR e ordini al tavolo | ${BRAND_NAME}`;
 const PAGE_DESCRIPTION =
-    `${BRAND_NAME} è la piattaforma per ristoranti, pizzerie, bar e pub: QR al tavolo, menu digitale e ordini, ` +
-    `app per la sala, comande stampate in cucina, cassa e pagamenti sul conto del locale, prenotazioni, asporto, ` +
-    `tessere fedeltà, sito del locale e ${AI_NAME}, l'intelligenza artificiale integrata.`;
-
-function useHead() {
-    useEffect(() => {
-        const prevTitle = document.title;
-        const metas: [string, string, string][] = [
-            ['name', 'description', PAGE_DESCRIPTION],
-            ['property', 'og:title', PAGE_TITLE],
-            ['property', 'og:description', PAGE_DESCRIPTION],
-        ];
-        const restore: (() => void)[] = [];
-        metas.forEach(([attr, key, value]) => {
-            let el = document.head.querySelector<HTMLMetaElement>(`meta[${attr}="${key}"]`);
-            if (el) {
-                const prev = el.getAttribute('content');
-                const node = el;
-                restore.push(() => { if (prev !== null) node.setAttribute('content', prev); });
-            } else {
-                el = document.createElement('meta');
-                el.setAttribute(attr, key);
-                document.head.appendChild(el);
-                const node = el;
-                restore.push(() => node.remove());
-            }
-            el.setAttribute('content', value);
-        });
-        document.title = PAGE_TITLE;
-        return () => {
-            document.title = prevTitle;
-            restore.forEach(fn => fn());
-        };
-    }, []);
-}
+    'Menu digitale con QR per ristoranti, pizzerie, bar e pub: ordini dal tavolo, comande in cucina, ' +
+    'cassa, prenotazioni e asporto. 6 mesi gratis, poi da 5 € al mese.';
 
 // ─── Contenuti ──────────────────────────────────────────────────────────────────
-const NAV = [
-    { href: '#serata', label: 'Come funziona' },
-    { href: '#funzioni', label: 'Funzioni' },
-    { href: '#axiomai', label: AI_NAME },
-    { href: '#pagamenti', label: 'Pagamenti' },
-    { href: '#prezzi', label: 'Prezzi' },
-    { href: '#faq', label: 'Domande' },
-];
-
 const FAQ: { q: string; a: string }[] = [
     {
         q: 'I clienti devono scaricare un’app?',
@@ -117,76 +76,6 @@ const Reveal: React.FC<{ children: React.ReactNode; className?: string; delay?: 
         >
             {children}
         </Comp>
-    );
-};
-
-// ─── Header ─────────────────────────────────────────────────────────────────────
-const SiteHeader: React.FC = () => {
-    const [open, setOpen] = useState(false);
-    const [solid, setSolid] = useState(false);
-
-    useEffect(() => {
-        const onScroll = () => setSolid(window.scrollY > 40);
-        onScroll();
-        window.addEventListener('scroll', onScroll, { passive: true });
-        return () => window.removeEventListener('scroll', onScroll);
-    }, []);
-
-    useEffect(() => {
-        if (!open) return;
-        const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
-        window.addEventListener('keydown', onKey);
-        return () => window.removeEventListener('keydown', onKey);
-    }, [open]);
-
-    const isSolid = solid || open;
-
-    return (
-        <header className={`site-header ${isSolid ? 'is-solid' : ''}`}>
-            <div className="wrap flex h-[68px] items-center justify-between gap-6">
-                <a href="#top" aria-label={`${BRAND_NAME}, torna all'inizio`} className="shrink-0">
-                    <Wordmark size={25} animated tone={isSolid ? 'dark' : 'light'} />
-                </a>
-                <nav aria-label="Sezioni" className="hidden lg:block">
-                    <ul className="flex items-center gap-7">
-                        {NAV.map(n => <li key={n.href}><a href={n.href} className="nav-a">{n.label}</a></li>)}
-                    </ul>
-                </nav>
-                <div className="hidden lg:flex items-center gap-2">
-                    <Link to="/login" className="btn btn-sm btn-line">Accedi</Link>
-                    <a href="#contatti" className="btn btn-sm btn-orange">Richiedi una demo</a>
-                </div>
-                <button
-                    type="button"
-                    className="lg:hidden -mr-2 grid h-11 w-11 place-items-center rounded-full"
-                    aria-expanded={open}
-                    aria-controls="lp-mobile-nav"
-                    aria-label={open ? 'Chiudi il menu' : 'Apri il menu'}
-                    onClick={() => setOpen(o => !o)}
-                >
-                    {open ? <X size={24} aria-hidden="true" /> : <Menu size={24} aria-hidden="true" />}
-                </button>
-            </div>
-            {open && (
-                <nav id="lp-mobile-nav" aria-label="Sezioni" className="lg:hidden border-t border-[var(--rule)] bg-[var(--cream)] max-h-[calc(100svh-68px)] overflow-y-auto">
-                    <ul className="wrap py-3">
-                        {[...NAV, { href: '#contatti', label: 'Contatti' }].map(n => (
-                            <li key={n.href}>
-                                <a href={n.href} onClick={() => setOpen(false)}
-                                   className="flex items-center justify-between py-3.5 border-b border-[var(--rule)] text-[20px] font-extrabold"
-                                   style={{ fontFamily: 'var(--f-display)' }}>
-                                    {n.label}<ArrowRight size={18} className="text-[var(--orange-text)]" aria-hidden="true" />
-                                </a>
-                            </li>
-                        ))}
-                        <li className="flex gap-2 py-5">
-                            <Link to="/login" className="btn btn-line flex-1">Accedi</Link>
-                            <a href="#contatti" onClick={() => setOpen(false)} className="btn btn-orange flex-1">Richiedi una demo</a>
-                        </li>
-                    </ul>
-                </nav>
-            )}
-        </header>
     );
 };
 
@@ -270,15 +159,16 @@ const Hero: React.FC<{ onPlay: () => void }> = ({ onPlay }) => {
             <div className="hero-shade" aria-hidden="true" />
 
             <div className="wrap relative pt-28 pb-8 sm:pb-10">
-                <motion.p className="eyebrow on-dark" {...fade(0.1)}>Per ristoranti, pizzerie, bar e pub</motion.p>
-                <motion.h1
-                    id="hero-title"
+                <motion.h1 id="hero-title" className="eyebrow on-dark" {...fade(0.1)}>
+                    Menu digitale e gestionale per ristoranti, pizzerie, bar e pub
+                </motion.h1>
+                <motion.p
                     className="display mt-5 [text-wrap:wrap] text-[clamp(42px,12vw,58px)] sm:text-[76px] lg:text-[88px] xl:text-[104px]"
                     {...fade(0.2)}
                 >
                     Tutto il tuo locale,<br />
                     <span className="text-[var(--orange)]">in un’unica app</span>
-                </motion.h1>
+                </motion.p>
                 <div className="grid items-end gap-10 lg:grid-cols-12">
                     <div className="lg:col-span-8">
                         <motion.p className="mt-6 max-w-[580px] text-[17px] sm:text-[19px] leading-[1.55] text-[rgba(251,247,243,.86)]" {...fade(0.32)}>
@@ -486,16 +376,20 @@ const PaymentsSection: React.FC = () => (
 
 // ─── Pagina ─────────────────────────────────────────────────────────────────────
 const LandingPage: React.FC = () => {
-    useHead();
+    useSeoHead({
+        title: PAGE_TITLE,
+        description: PAGE_DESCRIPTION,
+        path: '/',
+        jsonLd: [productJsonLd(PAGE_DESCRIPTION), faqJsonLd(FAQ)],
+    });
     const [videoOpen, setVideoOpen] = useState(false);
-    const year = new Date().getFullYear();
 
     return (
         <div className="lp min-h-screen" id="top">
             <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-[var(--ink)] focus:px-5 focus:py-2.5 focus:text-white">
                 Vai al contenuto
             </a>
-            <SiteHeader />
+            <SiteHeader onHome />
 
             <main id="main">
                 <Hero onPlay={() => setVideoOpen(true)} />
@@ -529,6 +423,47 @@ const LandingPage: React.FC = () => {
                             </p>
                         </Reveal>
                         <Reveal><Features /></Reveal>
+                    </div>
+                </section>
+
+                {/* ── Menu digitale (testo per i motori di ricerca, visibile) ── */}
+                <section id="menu-digitale" aria-labelledby="intro-title" className="bg-[var(--cream-2)]">
+                    <div className="wrap py-20 sm:py-24">
+                        <Reveal className="grid gap-10 lg:grid-cols-12 lg:gap-10">
+                            <div className="lg:col-span-4">
+                                <p className="eyebrow">Menu digitale per ristoranti</p>
+                                <h2 id="intro-title" className="h2 mt-5">Il menu digitale che fa anche il resto</h2>
+                            </div>
+                            <div className="lg:col-span-8 grid gap-5 text-[17px] leading-[1.65] text-[var(--ink-2)] max-w-[760px]">
+                                <p>
+                                    {BRAND_NAME} nasce come <strong className="text-[var(--ink)]">menu digitale per ristoranti</strong>,
+                                    pizzerie, bar e pub: stampi il QR, lo metti sul tavolo e il cliente apre il menu nel browser
+                                    del telefono, senza scaricare nessuna app. Ogni piatto ha foto, descrizione, varianti, aggiunte
+                                    e allergeni, e il menu si traduce in automatico in altre lingue. Se un piatto finisce o cambi
+                                    un prezzo, lo fai dalla dashboard o dal telefono e cambia subito su tutti i QR, senza ristampare niente.
+                                </p>
+                                <p>
+                                    Dal menu si passa agli <strong className="text-[var(--ink)]">ordini al tavolo</strong>: il cliente
+                                    ordina dal suo telefono, anche in gruppo sullo stesso conto, e la comanda arriva in cucina divisa
+                                    per reparto, stampata da sola. I camerieri seguono tavoli e piatti pronti con l’app {BRAND_NAME} Sala,
+                                    la cassa chiude il conto per tavolo e i pagamenti online arrivano sul tuo Stripe o SumUp,
+                                    senza percentuali per noi.
+                                </p>
+                                <p>
+                                    Quando ti serve aggiungi prenotazioni, asporto e consegne dal sito del locale, la tessera fedeltà
+                                    digitale e {AI_NAME}, che ogni mattina ti riassume la serata. Si parte dal menu digitale:
+                                    i primi sei mesi sono gratis, poi 5 € al mese,
+                                    e il menu lo prepariamo insieme a te.
+                                </p>
+                                <ul className="flex flex-wrap gap-x-6 gap-y-2 pt-1 text-[16px] font-semibold">
+                                    {SEO_PAGES.map(pg => (
+                                        <li key={pg.path}>
+                                            <Link to={pg.path} className="link-u text-[var(--ink)]">{pg.label}</Link>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                        </Reveal>
                     </div>
                 </section>
 
@@ -617,47 +552,7 @@ const LandingPage: React.FC = () => {
                 </section>
             </main>
 
-            {/* ── Footer ────────────────────────────────────────────────── */}
-            <footer className="on-night">
-                <div className="wrap pt-14 pb-8">
-                    <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-12 lg:gap-6">
-                        <div className="lg:col-span-4">
-                            <Wordmark size={34} tone="light" />
-                            <p className="mt-5 max-w-[340px] text-[15px] text-[var(--on-night-2)]">
-                                Tutto il tuo locale, in un’unica app. Con {AI_NAME} integrata.
-                                Un prodotto {COMPANY_NAME}.
-                            </p>
-                        </div>
-                        <nav aria-label="Prodotto" className="lg:col-span-2 lg:col-start-6">
-                            <p className="label mb-3 !text-[var(--on-night-2)]">Prodotto</p>
-                            <ul className="space-y-2 text-[15px]">
-                                <li><a href="#serata" className="link-u">Come funziona</a></li>
-                                <li><a href="#funzioni" className="link-u">Funzioni</a></li>
-                                <li><a href="#axiomai" className="link-u">{AI_NAME}</a></li>
-                                <li><a href="#prezzi" className="link-u">Prezzi</a></li>
-                                <li><Link to="/signup" className="link-u">Registra il locale</Link></li>
-                                <li><Link to="/login" className="link-u">Accedi</Link></li>
-                            </ul>
-                        </nav>
-                        <nav aria-label="Note legali" className="lg:col-span-2">
-                            <p className="label mb-3 !text-[var(--on-night-2)]">Legale</p>
-                            <ul className="space-y-2 text-[15px]">
-                                <li><Link to="/privacy" className="link-u">Privacy policy</Link></li>
-                                <li><Link to="/cookie-policy" className="link-u">Cookie policy</Link></li>
-                                <li><ManageCookiesLink className="link-u text-left" /></li>
-                            </ul>
-                        </nav>
-                        <div className="lg:col-span-3">
-                            <p className="label mb-3 !text-[var(--on-night-2)]">Contatti</p>
-                            <p className="text-[15px]"><a href={`mailto:${CONTACT_EMAIL}`} className="link-u break-all">{CONTACT_EMAIL}</a></p>
-                        </div>
-                    </div>
-                    <div className="mt-12 border-t border-[var(--on-night-rule)] pt-6 flex flex-col gap-1 sm:flex-row sm:justify-between text-[13px] text-[var(--on-night-2)]">
-                        <span>© {year} {COMPANY_LEGAL.tradeName}, un brand di {COMPANY_LEGAL.holder}</span>
-                        <span>{COMPANY_LEGAL.address} · P.IVA {COMPANY_LEGAL.vat}</span>
-                    </div>
-                </div>
-            </footer>
+            <SiteFooter onHome />
 
             <VideoDialog open={videoOpen} onClose={() => setVideoOpen(false)} />
         </div>

@@ -37,6 +37,10 @@ ENV REACT_APP_URL=$REACT_APP_URL \
     CI=true \
     GENERATE_SOURCEMAP=true
 
+# Chrome per le pagine statiche destinate ai crawler (scripts/prerender.mjs)
+RUN apk add --no-cache chromium
+ENV PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium-browser
+
 COPY . .
 RUN npm run build
 

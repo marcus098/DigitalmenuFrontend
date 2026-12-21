@@ -18,6 +18,5 @@ tests
 playwright.config.ts
 Dockerfile
 docker-compose.yml
-nginx.conf
 strafame*
 continue.md

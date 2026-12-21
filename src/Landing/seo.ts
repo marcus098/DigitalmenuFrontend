@@ -60,6 +60,8 @@ export function useSeoHead({ title, description, path, jsonLd = [] }: Head) {
         }
         canonical.setAttribute('href', url);
 
+        // Quelli già presenti nella versione statica (scripts/prerender.mjs) sarebbero doppi
+        document.head.querySelectorAll('script[data-prerendered]').forEach(n => n.remove());
         (JSON.parse(ld) as object[]).forEach(obj => {
             const s = document.createElement('script');
             s.type = 'application/ld+json';

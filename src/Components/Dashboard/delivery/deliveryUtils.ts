@@ -5,6 +5,9 @@
 import {Comand} from '../../../ComandType';
 import {ComandDelivery, DeliveryPaymentChoice, DeliveryStage} from '../../../deliveryTypes';
 import {lineUnitPrice} from '../variantUtils';
+import {getUiLang, tr} from '../../../uiLang';
+
+const uiLocale = () => (getUiLang() === 'en' ? 'en-GB' : 'it-IT')
 
 /** Campi extra che il server aggiunge alla comanda di una consegna. */
 export type DeliveryComand = Comand & {
@@ -23,10 +26,10 @@ export const isDeliveryComand = (c: Comand | null | undefined): boolean =>
     !!c && ((c as DeliveryComand).orderType === 'DELIVERY' || !!getDelivery(c))
 
 export const formatEurCents = (cents: number) =>
-    new Intl.NumberFormat('it-IT', {style: 'currency', currency: 'EUR'}).format((cents || 0) / 100)
+    new Intl.NumberFormat(uiLocale(), {style: 'currency', currency: 'EUR'}).format((cents || 0) / 100)
 
 export const formatKm = (km?: number | null) =>
-    km == null || !Number.isFinite(km) ? '' : `${km.toLocaleString('it-IT', {maximumFractionDigits: 1, minimumFractionDigits: km < 10 ? 1 : 0})} km`
+    km == null || !Number.isFinite(km) ? '' : `${km.toLocaleString(uiLocale(), {maximumFractionDigits: 1, minimumFractionDigits: km < 10 ? 1 : 0})} km`
 
 /** Tariffa di consegna in centesimi (snapshot, poi campo della comanda). */
 export const deliveryFeeCents = (c: Comand): number =>
@@ -45,25 +48,26 @@ export const deliveryTotalCents = (c: Comand): number =>
     typeof c.totalCents === 'number' && c.totalCents > 0 ? c.totalCents : productsSubtotalCents(c) + deliveryFeeCents(c)
 
 export const STAGE_META: Record<DeliveryStage, { label: string, short: string, chip: string, dot: string }> = {
-    PREPARING:        {label: 'In preparazione', short: 'Da preparare', chip: 'bg-amber-100 text-amber-800',   dot: 'bg-amber-500'},
-    OUT_FOR_DELIVERY: {label: 'In consegna',     short: 'In consegna',  chip: 'bg-sky-100 text-sky-800',       dot: 'bg-sky-500'},
-    DELIVERED:        {label: 'Consegnato',      short: 'Consegnate',   chip: 'bg-emerald-100 text-emerald-800', dot: 'bg-emerald-500'},
+    // getter: il testo segue la lingua dell'interfaccia al momento della lettura
+    PREPARING:        {get label() { return tr('In preparazione', 'Preparing') }, get short() { return tr('Da preparare', 'To prepare') }, chip: 'bg-amber-100 text-amber-800',   dot: 'bg-amber-500'},
+    OUT_FOR_DELIVERY: {get label() { return tr('In consegna', 'Out for delivery') }, get short() { return tr('In consegna', 'Out for delivery') },  chip: 'bg-sky-100 text-sky-800',       dot: 'bg-sky-500'},
+    DELIVERED:        {get label() { return tr('Consegnato', 'Delivered') }, get short() { return tr('Consegnate', 'Delivered') },   chip: 'bg-emerald-100 text-emerald-800', dot: 'bg-emerald-500'},
 }
 
 export const PAYMENT_METHOD_LABEL: Record<Exclude<DeliveryPaymentChoice, 'ONLINE'>, string> = {
-    CASH: 'contanti',
+    get CASH() { return tr('contanti', 'cash') },
     CARD: 'POS',
 }
 
 /** "Pagato online" oppure "Da incassare € 23,50 contanti". */
 export const paymentLabelFor = (d: ComandDelivery | undefined, paid: boolean | undefined, totalCents: number): { text: string, toCollect: boolean, collected: boolean } => {
     if (!d || d.paymentChoice === 'ONLINE' || paid) {
-        return {text: 'Pagato online', toCollect: false, collected: false}
+        return {text: tr('Pagato online', 'Paid online'), toCollect: false, collected: false}
     }
     const amount = formatEurCents(totalCents)
     const method = PAYMENT_METHOD_LABEL[d.paymentChoice] ?? ''
-    if (d.cashCollected) return {text: `Incassato ${amount} ${method}`.trim(), toCollect: false, collected: true}
-    return {text: `Da incassare ${amount} ${method}`.trim(), toCollect: true, collected: false}
+    if (d.cashCollected) return {text: tr(`Incassato ${amount} ${method}`, `Collected ${amount} ${method}`).trim(), toCollect: false, collected: true}
+    return {text: tr(`Da incassare ${amount} ${method}`, `To collect ${amount} ${method}`).trim(), toCollect: true, collected: false}
 }
 
 export const paymentLabel = (c: Comand) => paymentLabelFor(getDelivery(c), c.paid, deliveryTotalCents(c))
@@ -86,7 +90,7 @@ export const slotTimeLabel = (time?: string): string => {
     const d = new Date(+m[1], +m[2] - 1, +m[3])
     const today = new Date()
     if (d.toDateString() === today.toDateString()) return `${m[4]}:${m[5]}`
-    const wd = d.toLocaleDateString('it-IT', { weekday: 'short' })
+    const wd = d.toLocaleDateString(uiLocale(), { weekday: 'short' })
     return `${wd} ${m[3]}/${m[2]} ${m[4]}:${m[5]}`
 }
 

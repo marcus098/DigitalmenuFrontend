@@ -10,6 +10,7 @@ import {CartLine, formatPrice} from "../../Utilities/variants";
 import ProductCustomizationDrawer from "../ProductCustomizationDrawer";
 import SelectedVariantChips from "./SelectedVariantChips";
 import {tableLabel} from "../../Dashboard/tableLabel";
+import {useT} from "../../uiLang";
 import {
     catalogUnitPrice, comandToEditLines, currentUserId, EditLine, editLineIdentity, editLinesToOrders,
     lineLabels, MAX_LINE_QTY, newLineKey, STATUS_LABEL,
@@ -34,6 +35,7 @@ interface OrderEditModalProps {
 const OrderEditModal: React.FC<OrderEditModalProps> = ({order, onClose}) => {
     const {productsMap, categoriesMap, ingredientsMap, replaceComand} = useData();
     const {addNotification} = useNotification();
+    const t = useT();
     const [base, setBase] = useState<Comand | undefined>(order.raw);
     const [lines, setLines] = useState<EditLine[]>(() => order.raw ? comandToEditLines(order.raw) : []);
     const initialPayload = useRef(JSON.stringify(editLinesToOrders(lines)));
@@ -110,7 +112,7 @@ const OrderEditModal: React.FC<OrderEditModalProps> = ({order, onClose}) => {
         const res = await getAll(true);
         const fresh = res.data?.comands?.find(c => c.id === order.id);
         if (!fresh) {
-            addNotification({message: "L'ordine non è più aperto", type: "error"});
+            addNotification({message: t("L'ordine non è più aperto", "The order is no longer open"), type: "error"});
             onClose();
             return;
         }
@@ -129,12 +131,12 @@ const OrderEditModal: React.FC<OrderEditModalProps> = ({order, onClose}) => {
         setSaving(false);
         if (res.success && res.data) {
             if (res.data.comand) replaceComand(res.data.comand);
-            addNotification({message: res.data.changed ? "Ordine modificato" : "Nessuna modifica", type: "success"});
+            addNotification({message: res.data.changed ? t("Ordine modificato", "Order updated") : t("Nessuna modifica", "No changes"), type: "success"});
             onClose();
             return;
         }
         setError({
-            message: res.message && !res.message.startsWith('Request failed') ? res.message : "Errore nel salvataggio dell'ordine",
+            message: res.message && !res.message.startsWith('Request failed') ? res.message : t("Errore nel salvataggio dell'ordine", "Error saving the order"),
             conflict: res.code === 'VERSION_CONFLICT',
         });
     };
@@ -143,23 +145,23 @@ const OrderEditModal: React.FC<OrderEditModalProps> = ({order, onClose}) => {
 
     return (
         <div className="fixed inset-0 z-[70] bg-gray-800 bg-opacity-50 flex items-center justify-center p-4" style={DRAWER_THEME}
-             role="dialog" aria-modal="true" aria-label="Modifica ordine">
+             role="dialog" aria-modal="true" aria-label={t("Modifica ordine", "Edit order")}>
             <div className="bg-white rounded-lg shadow-lg w-full max-w-lg max-h-[calc(100vh-2rem)] flex flex-col">
                 <div className="p-4 border-b border-gray-200 flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                        <h3 className="font-bold text-lg">Modifica ordine</h3>
+                        <h3 className="font-bold text-lg">{t("Modifica ordine", "Edit order")}</h3>
                         <p className="text-sm text-gray-500 truncate">
                             {[order.tableName && tableLabel(order.tableName), order.name, STATUS_LABEL[order.status]].filter(Boolean).join(' · ')}
                         </p>
-                        {colleague && <p className="mt-1 text-sm text-amber-700">Ordine preso da {colleague}</p>}
+                        {colleague && <p className="mt-1 text-sm text-amber-700">{t("Ordine preso da", "Order taken by")} {colleague}</p>}
                     </div>
-                    <button onClick={onClose} aria-label="Chiudi" className="p-1.5 rounded-full hover:bg-gray-100 text-gray-500"><X className="w-5 h-5"/></button>
+                    <button onClick={onClose} aria-label={t("Chiudi", "Close")} className="p-1.5 rounded-full hover:bg-gray-100 text-gray-500"><X className="w-5 h-5"/></button>
                 </div>
 
                 <div className="p-4 overflow-y-auto flex-1 space-y-3">
-                    {!base && <p className="text-sm text-gray-500">Righe dell'ordine non disponibili: ricarica la pagina.</p>}
+                    {!base && <p className="text-sm text-gray-500">{t("Righe dell'ordine non disponibili: ricarica la pagina.", "Order lines not available: reload the page.")}</p>}
                     {base && lines.length === 0 && (
-                        <p className="text-sm text-red-600">L'ordine non può restare vuoto: per annullarlo usa "Cancella".</p>
+                        <p className="text-sm text-red-600">{t(`L'ordine non può restare vuoto: per annullarlo usa "Cancella".`, `The order cannot be empty: to cancel it use "Delete".`)}</p>
                     )}
                     {lines.map(l => {
                         const product = productsMap.get(l.idProduct);
@@ -181,25 +183,25 @@ const OrderEditModal: React.FC<OrderEditModalProps> = ({order, onClose}) => {
                                 <input
                                     value={l.note}
                                     onChange={e => updateLine(l.key, {note: e.target.value})}
-                                    placeholder="Nota (es. ben cotta)"
-                                    aria-label={`Nota ${l.productName}`}
+                                    placeholder={t("Nota (es. ben cotta)", "Note (e.g. well done)")}
+                                    aria-label={t(`Nota ${l.productName}`, `Note ${l.productName}`)}
                                     className="mt-2 w-full px-2 py-1.5 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                                 />
                                 <div className="mt-2 flex items-center justify-between gap-2">
                                     <div className="flex items-center gap-2">
-                                        <button className={qtyBtn} aria-label="Togli uno" disabled={l.quantity <= 1}
+                                        <button className={qtyBtn} aria-label={t("Togli uno", "Remove one")} disabled={l.quantity <= 1}
                                                 onClick={() => updateLine(l.key, {quantity: l.quantity - 1})}><Minus size={16}/></button>
                                         <span className="w-6 text-center font-bold" data-testid="edit-line-qty">{l.quantity}</span>
-                                        <button className={qtyBtn} aria-label="Aggiungi uno" disabled={l.quantity >= MAX_LINE_QTY}
+                                        <button className={qtyBtn} aria-label={t("Aggiungi uno", "Add one")} disabled={l.quantity >= MAX_LINE_QTY}
                                                 onClick={() => updateLine(l.key, {quantity: l.quantity + 1})}><Plus size={16}/></button>
                                     </div>
                                     <div className="flex items-center gap-3">
                                         {product && (
                                             <button className="text-blue-600 text-sm underline" onClick={() => setCustom({product, key: l.key})}>
-                                                Personalizza
+                                                {t('Personalizza', 'Customise')}
                                             </button>
                                         )}
-                                        <button className="text-red-600 p-1.5 rounded hover:bg-red-50" aria-label={`Rimuovi ${l.productName}`}
+                                        <button className="text-red-600 p-1.5 rounded hover:bg-red-50" aria-label={t(`Rimuovi ${l.productName}`, `Remove ${l.productName}`)}
                                                 onClick={() => removeLine(l.key)}><Trash2 size={18}/></button>
                                     </div>
                                 </div>
@@ -210,16 +212,16 @@ const OrderEditModal: React.FC<OrderEditModalProps> = ({order, onClose}) => {
                     {base && (picking ? (
                         <div className="border border-gray-200 rounded-lg p-3">
                             <div className="flex items-center justify-between mb-2">
-                                <h4 className="font-semibold text-sm">Aggiungi prodotto</h4>
-                                <button className="text-sm text-gray-500 underline" onClick={() => setPicking(false)}>Chiudi</button>
+                                <h4 className="font-semibold text-sm">{t("Aggiungi prodotto", "Add product")}</h4>
+                                <button className="text-sm text-gray-500 underline" onClick={() => setPicking(false)}>{t("Chiudi", "Close")}</button>
                             </div>
                             <div className="relative mb-2">
                                 <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"/>
-                                <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Cerca prodotto..." autoFocus
+                                <input value={search} onChange={e => setSearch(e.target.value)} placeholder={t("Cerca prodotto...", "Search product...")} autoFocus
                                        className="w-full pl-8 pr-2 py-1.5 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"/>
                             </div>
                             <div className="flex gap-1.5 overflow-x-auto pb-2">
-                                {[{id: null as number | null, name: 'Tutti'}, ...categories].map(c => (
+                                {[{id: null as number | null, name: t('Tutti', 'All')}, ...categories].map(c => (
                                     <button key={c.id ?? 'all'} onClick={() => setCategory(c.id)}
                                             className={`shrink-0 px-3 py-1 rounded-full text-xs font-semibold border ${category === c.id
                                                 ? 'bg-gray-700 text-white border-gray-700' : 'bg-white text-gray-700 border-gray-300'}`}>
@@ -233,17 +235,17 @@ const OrderEditModal: React.FC<OrderEditModalProps> = ({order, onClose}) => {
                                         <button disabled={!p.available} onClick={() => setCustom({product: p, key: null})}
                                                 className="w-full flex justify-between items-center py-2 px-1 text-left text-sm hover:bg-gray-50 disabled:opacity-50">
                                             <span>{p.name}</span>
-                                            <span className="text-gray-500">{p.available ? formatPrice((p.options.find(o => o.isDefault) ?? p.options[0])?.price ?? 0) : 'Esaurito'}</span>
+                                            <span className="text-gray-500">{p.available ? formatPrice((p.options.find(o => o.isDefault) ?? p.options[0])?.price ?? 0) : t('Esaurito', 'Sold out')}</span>
                                         </button>
                                     </li>
                                 ))}
-                                {pickable.length === 0 && <li className="py-3 text-center text-sm text-gray-500">Nessun prodotto trovato.</li>}
+                                {pickable.length === 0 && <li className="py-3 text-center text-sm text-gray-500">{t("Nessun prodotto trovato.", "No products found.")}</li>}
                             </ul>
                         </div>
                     ) : (
                         <button onClick={() => setPicking(true)}
                                 className="w-full border-2 border-dashed border-gray-300 rounded-lg py-2 text-sm font-semibold text-gray-600 hover:bg-gray-50">
-                            + Aggiungi prodotto
+                            + {t('Aggiungi prodotto', 'Add product')}
                         </button>
                     ))}
                 </div>
@@ -251,30 +253,30 @@ const OrderEditModal: React.FC<OrderEditModalProps> = ({order, onClose}) => {
                 <div className="p-4 border-t border-gray-200 space-y-2">
                     {!error && stale && (
                         <div className="rounded bg-amber-50 border border-amber-200 p-2 text-sm text-amber-800" role="status">
-                            Un collega ha appena modificato questo ordine.
-                            <button onClick={reload} className="ml-2 font-semibold underline">Ricarica</button>
+                            {t('Un collega ha appena modificato questo ordine.', 'A colleague has just changed this order.')}
+                            <button onClick={reload} className="ml-2 font-semibold underline">{t("Ricarica", "Reload")}</button>
                         </div>
                     )}
                     {error && (
                         <div className="rounded bg-red-50 border border-red-200 p-2 text-sm text-red-700" role="alert">
                             {error.message}
                             {error.conflict && (
-                                <button onClick={reload} className="ml-2 font-semibold underline">Ricarica</button>
+                                <button onClick={reload} className="ml-2 font-semibold underline">{t("Ricarica", "Reload")}</button>
                             )}
                         </div>
                     )}
                     <div className="flex justify-between text-sm">
-                        <span className="text-gray-600">Totale{deliveryFee > 0 ? ' (con consegna)' : ''}</span>
+                        <span className="text-gray-600">{t('Totale', 'Total')}{deliveryFee > 0 ? t(' (con consegna)', ' (with delivery)') : ''}</span>
                         <span className="font-bold" data-testid="edit-total">
                             {dirty && <span className="font-normal text-gray-400 line-through mr-2">{formatPrice(oldTotal + deliveryFee)}</span>}
                             {formatPrice(productsTotal + deliveryFee)}
                         </span>
                     </div>
                     <div className="flex gap-2">
-                        <button onClick={onClose} className="flex-1 bg-gray-200 hover:bg-gray-300 px-4 py-2 rounded-lg text-sm font-semibold">Annulla</button>
+                        <button onClick={onClose} className="flex-1 bg-gray-200 hover:bg-gray-300 px-4 py-2 rounded-lg text-sm font-semibold">{t("Annulla", "Cancel")}</button>
                         <button onClick={save} disabled={!base || !dirty || lines.length === 0 || saving}
                                 className="flex-1 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-semibold disabled:opacity-50">
-                            {saving ? 'Salvataggio...' : 'Salva modifiche'}
+                            {saving ? t('Salvataggio...', 'Saving...') : t('Salva modifiche', 'Save changes')}
                         </button>
                     </div>
                 </div>
@@ -287,7 +289,7 @@ const OrderEditModal: React.FC<OrderEditModalProps> = ({order, onClose}) => {
                 waiter={true}
                 initial={custom?.key ? lines.find(l => l.key === custom.key) : undefined}
                 onConfirm={onCustomized}
-                confirmLabel={custom?.key ? 'Conferma' : 'Aggiungi'}
+                confirmLabel={custom?.key ? t('Conferma', 'Confirm') : t('Aggiungi', 'Add')}
             />
         </div>
     );

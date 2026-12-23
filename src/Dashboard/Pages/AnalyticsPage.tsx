@@ -10,9 +10,10 @@ import { IS_ADMIN } from '../../types';
 import {
     ArrowTrendingUpIcon, ShoppingCartIcon, ReceiptPercentIcon, CurrencyEuroIcon,
 } from '@heroicons/react/24/outline';
+import { useT, useUiLocale } from '../../uiLang';
 
-const formatEur = (cents: number) =>
-    new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' }).format(cents / 100);
+const formatEurIn = (locale: string, cents: number) =>
+    new Intl.NumberFormat(locale, { style: 'currency', currency: 'EUR' }).format(cents / 100);
 
 // Data locale (non UTC): un incasso delle 00:30 appartiene a oggi, non a ieri
 const isoDate = (d: Date) =>
@@ -22,13 +23,13 @@ const isoDate = (d: Date) =>
 const netPaymentCents = (p: PaymentDto) =>
     p.status === 'COMPLETED' || p.status === 'PARTIALLY_REFUNDED' ? p.amountCents - (p.refundedCents ?? 0) : 0;
 
-const last7Days = (): { label: string; iso: string }[] => {
+const last7Days = (): { date: Date; iso: string }[] => {
     const days = [];
     for (let i = 6; i >= 0; i--) {
         const d = new Date();
         d.setDate(d.getDate() - i);
         days.push({
-            label: d.toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric' }),
+            date: d,
             iso: isoDate(d),
         });
     }
@@ -45,6 +46,10 @@ const AnalyticsPage: React.FC = () => {
     const isAdmin = checkVariable(IS_ADMIN);
     // Riepilogo settimanale e consigli sul menu (AxiomAI): solo per il titolare
     const ai = useAiInsights(isAdmin, ['weekly', 'menuTips']);
+    const t = useT();
+    const locale = useUiLocale();
+    const formatEur = (cents: number) => formatEurIn(locale, cents);
+    const dayLabel = (d: Date) => d.toLocaleDateString(locale, { weekday: 'short', day: 'numeric' });
 
     const days = useMemo(() => last7Days(), []);
 
@@ -128,16 +133,16 @@ const AnalyticsPage: React.FC = () => {
             {/* Header */}
             <div className="mb-6">
                 <h1 className="text-3xl font-black text-gray-900">Analytics</h1>
-                <p className="text-gray-400 text-sm mt-0.5">Panoramica degli ultimi 7 giorni</p>
+                <p className="text-gray-400 text-sm mt-0.5">{t('Panoramica degli ultimi 7 giorni', 'Overview of the last 7 days')}</p>
             </div>
 
             {/* Summary KPIs */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
                 {[
-                    { label: 'Incassato (7 giorni)', value: formatEur(weekRevenue), icon: CurrencyEuroIcon, color: 'bg-emerald-500' },
-                    { label: 'Sconti concessi (7 giorni)', value: formatEur(weekDiscounts), icon: ReceiptPercentIcon, color: 'bg-rose-500' },
-                    { label: 'Ordini Attivi', value: totalOrders, icon: ShoppingCartIcon, color: 'bg-amber-500' },
-                    { label: 'Prodotti a Menu', value: totalProducts, icon: ArrowTrendingUpIcon, color: 'bg-blue-500' },
+                    { label: t('Incassato (7 giorni)', 'Takings (7 days)'), value: formatEur(weekRevenue), icon: CurrencyEuroIcon, color: 'bg-emerald-500' },
+                    { label: t('Sconti concessi (7 giorni)', 'Discounts given (7 days)'), value: formatEur(weekDiscounts), icon: ReceiptPercentIcon, color: 'bg-rose-500' },
+                    { label: t('Ordini Attivi', 'Active orders'), value: totalOrders, icon: ShoppingCartIcon, color: 'bg-amber-500' },
+                    { label: t('Prodotti a Menu', 'Products on menu'), value: totalProducts, icon: ArrowTrendingUpIcon, color: 'bg-blue-500' },
                 ].map(({ label, value, icon: Icon, color }) => (
                     <div key={label} className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex items-center gap-3">
                         <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${color}`}>
@@ -156,19 +161,19 @@ const AnalyticsPage: React.FC = () => {
 
                 {/* Revenue chart */}
                 <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
-                    <h2 className="text-sm font-bold uppercase tracking-wider text-gray-400 mb-1">Incassato (€) — ultimi 7 giorni</h2>
-                    <p className="text-xs text-gray-400 mb-4">Pagamenti online + conti chiusi in cassa, al netto di sconti e rimborsi.</p>
+                    <h2 className="text-sm font-bold uppercase tracking-wider text-gray-400 mb-1">{t('Incassato (€) — ultimi 7 giorni', 'Takings (€) — last 7 days')}</h2>
+                    <p className="text-xs text-gray-400 mb-4">{t('Pagamenti online + conti chiusi in cassa, al netto di sconti e rimborsi.', 'Online payments + bills closed at the till, net of discounts and refunds.')}</p>
                     <div className="flex items-end gap-2 h-40">
                         {revenueByDay.map(d => {
                             const pct = maxRevenue > 0 ? (d.cents / maxRevenue) * 100 : 0;
                             return (
                                 <div key={d.iso} className="flex-1 h-full flex flex-col justify-end items-center gap-1 group min-w-0">
                                     <span className="text-xs text-gray-400 opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap"
-                                          title={`Online ${formatEur(d.online)} · Cassa ${formatEur(d.cassa)}${d.discount ? ` · Sconti ${formatEur(d.discount)}` : ''}`}>
+                                          title={`Online ${formatEur(d.online)} · ${t('Cassa', 'Till')} ${formatEur(d.cassa)}${d.discount ? ` · ${t('Sconti', 'Discounts')} ${formatEur(d.discount)}` : ''}`}>
                                         {formatEur(d.cents)}
                                     </span>
                                     <div className="w-full flex-1 min-h-0 flex items-end"><div className="w-full rounded-t-lg bg-emerald-500 transition-all" style={{ height: `${Math.max(pct, 4)}%` }} /></div>
-                                    <span className="text-[10px] text-gray-400 text-center leading-tight">{d.label}</span>
+                                    <span className="text-[10px] text-gray-400 text-center leading-tight">{dayLabel(d.date)}</span>
                                 </div>
                             );
                         })}
@@ -177,7 +182,7 @@ const AnalyticsPage: React.FC = () => {
 
                 {/* Orders chart */}
                 <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
-                    <h2 className="text-sm font-bold uppercase tracking-wider text-gray-400 mb-5">Ordini — ultimi 7 giorni</h2>
+                    <h2 className="text-sm font-bold uppercase tracking-wider text-gray-400 mb-5">{t('Ordini — ultimi 7 giorni', 'Orders — last 7 days')}</h2>
                     <div className="flex items-end gap-2 h-40">
                         {ordersByDay.map(d => {
                             const pct = maxOrders > 0 ? (d.count / maxOrders) * 100 : 0;
@@ -187,7 +192,7 @@ const AnalyticsPage: React.FC = () => {
                                         {d.count}
                                     </span>
                                     <div className="w-full flex-1 min-h-0 flex items-end"><div className="w-full rounded-t-lg bg-amber-400 transition-all" style={{ height: `${Math.max(pct, 4)}%` }} /></div>
-                                    <span className="text-[10px] text-gray-400 text-center leading-tight">{d.label}</span>
+                                    <span className="text-[10px] text-gray-400 text-center leading-tight">{dayLabel(d.date)}</span>
                                 </div>
                             );
                         })}
@@ -198,7 +203,7 @@ const AnalyticsPage: React.FC = () => {
             {isAdmin && ai.available && (
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
                     <AiInsightCard
-                        title="La settimana"
+                        title={t('La settimana', 'The week')}
                         insight={ai.data?.weekly ?? null}
                         loading={ai.loading}
                         error={ai.errors.weekly ?? ai.loadError}
@@ -208,7 +213,7 @@ const AnalyticsPage: React.FC = () => {
                         onReload={ai.reload}
                     />
                     <AiInsightCard
-                        title="Consigli sul menu"
+                        title={t('Consigli sul menu', 'Menu tips')}
                         insight={ai.data?.menuTips ?? null}
                         loading={ai.loading}
                         error={ai.errors.menuTips ?? ai.loadError}
@@ -223,16 +228,16 @@ const AnalyticsPage: React.FC = () => {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Più venduti (comande servite, calcolati dal backend) */}
             <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
-                <h2 className="text-sm font-bold uppercase tracking-wider text-gray-400 mb-5">Più venduti — ultimi 7 giorni</h2>
+                <h2 className="text-sm font-bold uppercase tracking-wider text-gray-400 mb-5">{t('Più venduti — ultimi 7 giorni', 'Best sellers — last 7 days')}</h2>
                 {topProducts.length === 0 ? (
-                    <p className="text-sm text-gray-400 text-center py-8">Nessun ordine servito in questi giorni</p>
+                    <p className="text-sm text-gray-400 text-center py-8">{t('Nessun ordine servito in questi giorni', 'No orders served in these days')}</p>
                 ) : (
                     <div className="space-y-3">
                         {topProducts.map((p, i) => (
                             <div key={p.idProduct}>
                                 <div className="flex justify-between gap-3 text-sm mb-1">
                                     <span className="font-semibold text-gray-700 truncate">
-                                        {i + 1}. {productsMap.get(p.idProduct)?.name ?? p.name ?? `Prodotto ${p.idProduct}`}
+                                        {i + 1}. {productsMap.get(p.idProduct)?.name ?? p.name ?? t(`Prodotto ${p.idProduct}`, `Product ${p.idProduct}`)}
                                     </span>
                                     <span className="text-gray-400 whitespace-nowrap">{p.quantity}× · {formatEur(p.revenueCents)}</span>
                                 </div>
@@ -248,9 +253,9 @@ const AnalyticsPage: React.FC = () => {
 
             {/* Top categories */}
             <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
-                <h2 className="text-sm font-bold uppercase tracking-wider text-gray-400 mb-5">Prodotti per Categoria</h2>
+                <h2 className="text-sm font-bold uppercase tracking-wider text-gray-400 mb-5">{t('Prodotti per Categoria', 'Products by category')}</h2>
                 {topCategories.length === 0 ? (
-                    <p className="text-sm text-gray-400 text-center py-8">Nessuna categoria trovata</p>
+                    <p className="text-sm text-gray-400 text-center py-8">{t('Nessuna categoria trovata', 'No categories found')}</p>
                 ) : (
                     <div className="space-y-3">
                         {topCategories.map(cat => {
@@ -259,7 +264,7 @@ const AnalyticsPage: React.FC = () => {
                                 <div key={cat.name}>
                                     <div className="flex justify-between text-sm mb-1">
                                         <span className="font-semibold text-gray-700">{cat.name}</span>
-                                        <span className="text-gray-400">{cat.count} prodotti</span>
+                                        <span className="text-gray-400">{t(`${cat.count} prodotti`, `${cat.count} products`)}</span>
                                     </div>
                                     <div className="w-full bg-gray-100 rounded-full h-2">
                                         <div

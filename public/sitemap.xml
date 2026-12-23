@@ -1,10 +1,158 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://dineup.axiomgroup.it/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
-  <url><loc>https://dineup.axiomgroup.it/menu-digitale</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://dineup.axiomgroup.it/ordini-al-tavolo</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://dineup.axiomgroup.it/gestionale-ristorante</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://dineup.axiomgroup.it/</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://dineup.axiomgroup.it/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://dineup.axiomgroup.it/en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dineup.axiomgroup.it/"/>
+    <changefreq>weekly</changefreq><priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://dineup.axiomgroup.it/en</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://dineup.axiomgroup.it/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://dineup.axiomgroup.it/en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dineup.axiomgroup.it/"/>
+    <changefreq>weekly</changefreq><priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://dineup.axiomgroup.it/menu-digitale</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://dineup.axiomgroup.it/menu-digitale"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://dineup.axiomgroup.it/en/digital-menu"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dineup.axiomgroup.it/menu-digitale"/>
+    <changefreq>monthly</changefreq><priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://dineup.axiomgroup.it/en/digital-menu</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://dineup.axiomgroup.it/menu-digitale"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://dineup.axiomgroup.it/en/digital-menu"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dineup.axiomgroup.it/menu-digitale"/>
+    <changefreq>monthly</changefreq><priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://dineup.axiomgroup.it/ordini-al-tavolo</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://dineup.axiomgroup.it/ordini-al-tavolo"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://dineup.axiomgroup.it/en/qr-table-ordering"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dineup.axiomgroup.it/ordini-al-tavolo"/>
+    <changefreq>monthly</changefreq><priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://dineup.axiomgroup.it/en/qr-table-ordering</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://dineup.axiomgroup.it/ordini-al-tavolo"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://dineup.axiomgroup.it/en/qr-table-ordering"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dineup.axiomgroup.it/ordini-al-tavolo"/>
+    <changefreq>monthly</changefreq><priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://dineup.axiomgroup.it/gestionale-ristorante</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://dineup.axiomgroup.it/gestionale-ristorante"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://dineup.axiomgroup.it/en/restaurant-management-software"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dineup.axiomgroup.it/gestionale-ristorante"/>
+    <changefreq>monthly</changefreq><priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://dineup.axiomgroup.it/en/restaurant-management-software</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://dineup.axiomgroup.it/gestionale-ristorante"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://dineup.axiomgroup.it/en/restaurant-management-software"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dineup.axiomgroup.it/gestionale-ristorante"/>
+    <changefreq>monthly</changefreq><priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://dineup.axiomgroup.it/menu-digitale-pizzeria</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://dineup.axiomgroup.it/menu-digitale-pizzeria"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://dineup.axiomgroup.it/en/pizzeria-digital-menu"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dineup.axiomgroup.it/menu-digitale-pizzeria"/>
+    <changefreq>monthly</changefreq><priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://dineup.axiomgroup.it/en/pizzeria-digital-menu</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://dineup.axiomgroup.it/menu-digitale-pizzeria"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://dineup.axiomgroup.it/en/pizzeria-digital-menu"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dineup.axiomgroup.it/menu-digitale-pizzeria"/>
+    <changefreq>monthly</changefreq><priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://dineup.axiomgroup.it/menu-digitale-bar</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://dineup.axiomgroup.it/menu-digitale-bar"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://dineup.axiomgroup.it/en/bar-digital-menu"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dineup.axiomgroup.it/menu-digitale-bar"/>
+    <changefreq>monthly</changefreq><priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://dineup.axiomgroup.it/en/bar-digital-menu</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://dineup.axiomgroup.it/menu-digitale-bar"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://dineup.axiomgroup.it/en/bar-digital-menu"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dineup.axiomgroup.it/menu-digitale-bar"/>
+    <changefreq>monthly</changefreq><priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://dineup.axiomgroup.it/guide</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://dineup.axiomgroup.it/guide"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://dineup.axiomgroup.it/en/guides"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dineup.axiomgroup.it/guide"/>
+    <changefreq>monthly</changefreq><priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://dineup.axiomgroup.it/en/guides</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://dineup.axiomgroup.it/guide"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://dineup.axiomgroup.it/en/guides"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dineup.axiomgroup.it/guide"/>
+    <changefreq>monthly</changefreq><priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://dineup.axiomgroup.it/guide/allergeni-menu-ristorante</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://dineup.axiomgroup.it/guide/allergeni-menu-ristorante"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://dineup.axiomgroup.it/en/guides/restaurant-menu-allergens"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dineup.axiomgroup.it/guide/allergeni-menu-ristorante"/>
+    <changefreq>monthly</changefreq><priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://dineup.axiomgroup.it/en/guides/restaurant-menu-allergens</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://dineup.axiomgroup.it/guide/allergeni-menu-ristorante"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://dineup.axiomgroup.it/en/guides/restaurant-menu-allergens"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dineup.axiomgroup.it/guide/allergeni-menu-ristorante"/>
+    <changefreq>monthly</changefreq><priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://dineup.axiomgroup.it/guide/come-creare-menu-qr</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://dineup.axiomgroup.it/guide/come-creare-menu-qr"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://dineup.axiomgroup.it/en/guides/how-to-create-a-qr-code-menu"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dineup.axiomgroup.it/guide/come-creare-menu-qr"/>
+    <changefreq>monthly</changefreq><priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://dineup.axiomgroup.it/en/guides/how-to-create-a-qr-code-menu</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://dineup.axiomgroup.it/guide/come-creare-menu-qr"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://dineup.axiomgroup.it/en/guides/how-to-create-a-qr-code-menu"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dineup.axiomgroup.it/guide/come-creare-menu-qr"/>
+    <changefreq>monthly</changefreq><priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://dineup.axiomgroup.it/privacy</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://dineup.axiomgroup.it/privacy"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://dineup.axiomgroup.it/en/privacy"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dineup.axiomgroup.it/privacy"/>
+    <changefreq>yearly</changefreq><priority>0.2</priority>
+  </url>
+  <url>
+    <loc>https://dineup.axiomgroup.it/en/privacy</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://dineup.axiomgroup.it/privacy"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://dineup.axiomgroup.it/en/privacy"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dineup.axiomgroup.it/privacy"/>
+    <changefreq>yearly</changefreq><priority>0.2</priority>
+  </url>
+  <url>
+    <loc>https://dineup.axiomgroup.it/cookie-policy</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://dineup.axiomgroup.it/cookie-policy"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://dineup.axiomgroup.it/en/cookie-policy"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dineup.axiomgroup.it/cookie-policy"/>
+    <changefreq>yearly</changefreq><priority>0.2</priority>
+  </url>
+  <url>
+    <loc>https://dineup.axiomgroup.it/en/cookie-policy</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://dineup.axiomgroup.it/cookie-policy"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://dineup.axiomgroup.it/en/cookie-policy"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dineup.axiomgroup.it/cookie-policy"/>
+    <changefreq>yearly</changefreq><priority>0.2</priority>
+  </url>
   <url><loc>https://dineup.axiomgroup.it/signup</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://dineup.axiomgroup.it/privacy</loc><changefreq>yearly</changefreq><priority>0.2</priority></url>
-  <url><loc>https://dineup.axiomgroup.it/cookie-policy</loc><changefreq>yearly</changefreq><priority>0.2</priority></url>
 </urlset>

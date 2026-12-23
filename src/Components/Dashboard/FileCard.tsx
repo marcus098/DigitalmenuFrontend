@@ -2,6 +2,7 @@ import React, {useEffect, useRef, useState} from 'react';
 import {FileDto} from "../../types";
 import DeletePopup from "../DeletePopup";
 import { FileText, Image, MoreVertical, Trash2, Pencil, Download } from "lucide-react";
+import { useT, useUiLocale } from "../../uiLang";
 
 // Funzione helper per le icone
 const getFileIcon = (type: string) => {
@@ -28,6 +29,8 @@ export const FileCard: React.FC<FileCardProps> = ({ file, onDelete, onRename, on
     const [isRenaming, setIsRenaming] = useState(false);
     const [newName, setNewName] = useState(file.fileName);
     const [confirmPopup, setConfirmPopup] = useState<boolean>(false)
+    const t = useT();
+    const locale = useUiLocale();
 
     const menuRef = useRef<HTMLDivElement>(null);
     const inputRef = useRef<HTMLInputElement>(null);
@@ -104,7 +107,7 @@ export const FileCard: React.FC<FileCardProps> = ({ file, onDelete, onRename, on
                 ) : (
                     <p className="font-semibold text-gray-800 truncate" title={file.fileName}>{file.fileName}</p>
                 )}
-                <p className="text-xs text-gray-500">{file.fileSize} - Caricato: {new Date(file.createdAt).toLocaleDateString()}</p>
+                <p className="text-xs text-gray-500">{file.fileSize} - {t("Caricato", "Uploaded")}: {new Date(file.createdAt).toLocaleDateString(locale)}</p>
             </div>
 
             <div className="relative" ref={menuRef}>
@@ -119,19 +122,19 @@ export const FileCard: React.FC<FileCardProps> = ({ file, onDelete, onRename, on
                             <li>
                                 <button onClick={handleRenameClick}
                                         className="w-full text-left flex items-center gap-3 px-4 py-2 hover:bg-gray-100 text-gray-700">
-                                    <Pencil className="w-4 h-4"/> Rinomina
+                                    <Pencil className="w-4 h-4"/> {t("Rinomina", "Rename")}
                                 </button>
                             </li>
                             <li>
                                 <button onClick={() => onDownload(file.id)}
                                         className="w-full text-left flex items-center gap-3 px-4 py-2 hover:bg-gray-100 text-gray-700">
-                                    <Download className="w-4 h-4"/> Scarica
+                                    <Download className="w-4 h-4"/> {t("Scarica", "Download")}
                                 </button>
                             </li>
                             <li>
                                 <button onClick={() => setConfirmPopup(true)}
                                         className="w-full text-left flex items-center gap-3 px-4 py-2 hover:bg-gray-100 text-red-600">
-                                    <Trash2 className="w-4 h-4"/> Elimina
+                                    <Trash2 className="w-4 h-4"/> {t("Elimina", "Delete")}
                                 </button>
                             </li>
                         </ul>

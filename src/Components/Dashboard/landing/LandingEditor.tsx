@@ -17,6 +17,7 @@ import {
 import {
     AiAssist, ColorInput, EditorEnvContext, ImageListEditor, ImageSlot, Segmented, SelectField, TextField, ToggleInput,
 } from './EditorFields';
+import { useT } from '../../../uiLang';
 
 /**
  * Editor del sito vetrina a sezioni (Dashboard → Personalizza Aspetto → Sezioni).
@@ -39,15 +40,36 @@ type Upd<S> = (patch: Patch<S>) => void;
 
 const urlError = (v: string, check: (v: string) => string | null, msg: string) => (v.trim() && !check(v) ? msg : null);
 
+/** Nomi inglesi delle sezioni e dei giorni (solo per l'editor; i testi del sito restano quelli di landingConfig). */
+const SECTION_META_EN: Record<LandingSection['type'], { label: string; description: string }> = {
+    hero:         { label: 'Header (hero)', description: 'Photo, title and buttons at the top of the page' },
+    announcement: { label: 'Announcement bar', description: 'Highlighted message above the page' },
+    offer:        { label: 'Fixed-price deal', description: 'Aperitivo buffet, brunch or lunch menu: price, times and timeline' },
+    about:        { label: 'About us', description: 'Your story with a photo' },
+    gallery:      { label: 'Photo gallery', description: 'Up to 12 photos in a grid, mosaic or carousel' },
+    features:     { label: 'Highlights', description: 'Boxes with icon, title and subtitle' },
+    highlights:   { label: 'Featured dishes', description: 'Pick dishes from your menu' },
+    categories:   { label: 'Menu (categories)', description: 'Menu categories with links' },
+    ticker:       { label: 'Category ticker', description: 'Bar with the category names' },
+    testimonials: { label: 'Reviews', description: 'Customer quotes with stars' },
+    hours:        { label: 'Opening hours', description: 'Hours for each day of the week' },
+    location:     { label: 'Find us', description: 'Address and Google Maps link' },
+    reservations: { label: 'Reservations', description: 'Form or button to book' },
+    contact:      { label: 'Contact & social', description: 'Phone, email, WhatsApp, social' },
+    text:         { label: 'Free text', description: 'A title and a paragraph' },
+    video:        { label: 'Video', description: 'YouTube or Vimeo video' },
+};
+const WEEKDAYS_EN = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
 // ─── Palette rapide ───────────────────────────────────────────────────────────
 
-const COLOR_PRESETS: { label: string; bg: string; card: string; primary: string; onPrimary: string; secondary: string; onSecondary: string; title: string; body: string; hero: string }[] = [
-    { label: 'Crema e terracotta', bg: '#f7f1e6', card: '#fffaf1', primary: '#b4532a', onPrimary: '#ffffff', secondary: '#2f2a24', onSecondary: '#f7f1e6', title: '#2a2119', body: '#6b5d4f', hero: '#2a2119' },
-    { label: 'Notte e oro', bg: '#111111', card: '#1b1b1b', primary: '#d4a64a', onPrimary: '#111111', secondary: '#f2ead8', onSecondary: '#111111', title: '#f5efe2', body: '#b9b09c', hero: '#000000' },
-    { label: 'Bianco e verde', bg: '#ffffff', card: '#f5f7f4', primary: '#2f6b3f', onPrimary: '#ffffff', secondary: '#1d2a20', onSecondary: '#ffffff', title: '#16211a', body: '#5b6a60', hero: '#16211a' },
-    { label: 'Mare', bg: '#f3f7fa', card: '#ffffff', primary: '#1f5f8b', onPrimary: '#ffffff', secondary: '#0f2a3d', onSecondary: '#ffffff', title: '#0f2a3d', body: '#577083', hero: '#0f2a3d' },
-    { label: 'Rosso pizzeria', bg: '#fff8f0', card: '#ffffff', primary: '#c62828', onPrimary: '#ffffff', secondary: '#1f6f3a', onSecondary: '#ffffff', title: '#231a14', body: '#6d5d50', hero: '#231a14' },
-    { label: 'Rosa brunch', bg: '#fff5f3', card: '#ffffff', primary: '#d9577a', onPrimary: '#ffffff', secondary: '#3b2a33', onSecondary: '#ffffff', title: '#3b2a33', body: '#7a6570', hero: '#3b2a33' },
+const COLOR_PRESETS: { label: string; en: string; bg: string; card: string; primary: string; onPrimary: string; secondary: string; onSecondary: string; title: string; body: string; hero: string }[] = [
+    { label: 'Crema e terracotta', en: 'Cream & terracotta', bg: '#f7f1e6', card: '#fffaf1', primary: '#b4532a', onPrimary: '#ffffff', secondary: '#2f2a24', onSecondary: '#f7f1e6', title: '#2a2119', body: '#6b5d4f', hero: '#2a2119' },
+    { label: 'Notte e oro', en: 'Night & gold', bg: '#111111', card: '#1b1b1b', primary: '#d4a64a', onPrimary: '#111111', secondary: '#f2ead8', onSecondary: '#111111', title: '#f5efe2', body: '#b9b09c', hero: '#000000' },
+    { label: 'Bianco e verde', en: 'White & green', bg: '#ffffff', card: '#f5f7f4', primary: '#2f6b3f', onPrimary: '#ffffff', secondary: '#1d2a20', onSecondary: '#ffffff', title: '#16211a', body: '#5b6a60', hero: '#16211a' },
+    { label: 'Mare', en: 'Seaside', bg: '#f3f7fa', card: '#ffffff', primary: '#1f5f8b', onPrimary: '#ffffff', secondary: '#0f2a3d', onSecondary: '#ffffff', title: '#0f2a3d', body: '#577083', hero: '#0f2a3d' },
+    { label: 'Rosso pizzeria', en: 'Pizzeria red', bg: '#fff8f0', card: '#ffffff', primary: '#c62828', onPrimary: '#ffffff', secondary: '#1f6f3a', onSecondary: '#ffffff', title: '#231a14', body: '#6d5d50', hero: '#231a14' },
+    { label: 'Rosa brunch', en: 'Brunch pink', bg: '#fff5f3', card: '#ffffff', primary: '#d9577a', onPrimary: '#ffffff', secondary: '#3b2a33', onSecondary: '#ffffff', title: '#3b2a33', body: '#7a6570', hero: '#3b2a33' },
 ];
 
 // ─── Pannelli comuni ──────────────────────────────────────────────────────────
@@ -66,86 +88,91 @@ const Panel: React.FC<{ title: string; defaultOpen?: boolean; children: React.Re
 };
 
 const StyleEditor: React.FC<{ st: SectionStyle; onChange: (st: SectionStyle) => void; noBg?: boolean }> = ({ st, onChange, noBg }) => {
+    const t = useT();
     const set = <K extends keyof SectionStyle>(k: K, v: SectionStyle[K]) => onChange({ ...st, [k]: v });
     return (
         <details className="group rounded-lg border bg-slate-50">
             <summary className="cursor-pointer select-none px-3 py-2 text-xs font-bold uppercase tracking-wider text-gray-500 list-none flex items-center justify-between">
-                Stile della sezione
+                {t('Stile della sezione', 'Section style')}
                 <ChevronDown className="w-4 h-4 transition-transform group-open:rotate-180" />
             </summary>
             <div className="px-3 pb-3 space-y-3">
                 {!noBg && (
                     <>
-                        <Segmented label="Sfondo" value={st.bg} onChange={v => set('bg', v)} options={[
-                            ['theme', 'Tema'], ['primary', 'Primario'], ['secondary', 'Secondario'], ['custom', 'Colore'], ['image', 'Foto'],
+                        <Segmented label={t('Sfondo', 'Background')} value={st.bg} onChange={v => set('bg', v)} options={[
+                            ['theme', t('Tema', 'Theme')], ['primary', t('Primario', 'Primary')], ['secondary', t('Secondario', 'Secondary')], ['custom', t('Colore', 'Colour')], ['image', t('Foto', 'Photo')],
                         ]} />
-                        {st.bg === 'custom' && <ColorInput label="Colore di sfondo" value={st.bgColor} onChange={v => set('bgColor', v)} />}
+                        {st.bg === 'custom' && <ColorInput label={t('Colore di sfondo', 'Background colour')} value={st.bgColor} onChange={v => set('bgColor', v)} />}
                         {st.bg === 'image' && (
                             <>
-                                <ImageSlot label="Foto di sfondo" image={st.bgImage} onChange={img => set('bgImage', img)} aspect="21 / 9" />
+                                <ImageSlot label={t('Foto di sfondo', 'Background photo')} image={st.bgImage} onChange={img => set('bgImage', img)} aspect="21 / 9" />
                                 <div>
-                                    <label className="label-style text-sm">Velo scuro sulla foto: {Math.round(st.bgOverlay * 100)}%</label>
+                                    <label className="label-style text-sm">{t('Velo scuro sulla foto', 'Dark overlay on photo')}: {Math.round(st.bgOverlay * 100)}%</label>
                                     <input type="range" min={0} max={90} value={Math.round(st.bgOverlay * 100)} onChange={e => set('bgOverlay', parseInt(e.target.value, 10) / 100)} className="w-full" />
                                 </div>
                             </>
                         )}
-                        {st.bg !== 'theme' && <p className="text-[11px] text-gray-400">Il colore del testo si adatta da solo allo sfondo.</p>}
+                        {st.bg !== 'theme' && <p className="text-[11px] text-gray-400">{t('Il colore del testo si adatta da solo allo sfondo.', 'Text colour adapts to the background automatically.')}</p>}
                     </>
                 )}
-                <Segmented label="Spaziatura" value={st.spacing} onChange={v => set('spacing', v)} options={[['compact', 'Compatta'], ['normal', 'Normale'], ['airy', 'Ariosa']]} />
-                <SelectField label="Animazione allo scorrimento" value={st.animation} onChange={v => set('animation', v)} options={[
-                    ['none', 'Nessuna'], ['fade', 'Dissolvenza'], ['slide-up', 'Sale dal basso'], ['slide-side', 'Entra di lato'], ['zoom', 'Zoom'], ['stagger', 'Elementi uno dopo l\'altro'],
+                <Segmented label={t('Spaziatura', 'Spacing')} value={st.spacing} onChange={v => set('spacing', v)} options={[['compact', t('Compatta', 'Compact')], ['normal', t('Normale', 'Normal')], ['airy', t('Ariosa', 'Airy')]]} />
+                <SelectField label={t('Animazione allo scorrimento', 'Scroll animation')} value={st.animation} onChange={v => set('animation', v)} options={[
+                    ['none', t('Nessuna', 'None')], ['fade', t('Dissolvenza', 'Fade')], ['slide-up', t('Sale dal basso', 'Rise from below')], ['slide-side', t('Entra di lato', 'Slide in from the side')], ['zoom', 'Zoom'], ['stagger', t('Elementi uno dopo l\'altro', 'Items one after another')],
                 ]} />
-                <Segmented label="Allineamento titolo" value={st.titleAlign} onChange={v => set('titleAlign', v)} options={[['template', 'Come da template'], ['left', 'A sinistra'], ['center', 'Centrato']]} />
+                <Segmented label={t('Allineamento titolo', 'Title alignment')} value={st.titleAlign} onChange={v => set('titleAlign', v)} options={[['template', t('Come da template', 'As in template')], ['left', t('A sinistra', 'Left')], ['center', t('Centrato', 'Centred')]]} />
             </div>
         </details>
     );
 };
 
-const TitleFields: React.FC<{ s: { title: string; eyebrow: string }; up: (p: { title?: string; eyebrow?: string }) => void; titlePlaceholder?: string; action?: React.ReactNode }> = ({ s, up, titlePlaceholder, action }) => (
+const TitleFields: React.FC<{ s: { title: string; eyebrow: string }; up: (p: { title?: string; eyebrow?: string }) => void; titlePlaceholder?: string; action?: React.ReactNode }> = ({ s, up, titlePlaceholder, action }) => {
+    const t = useT();
+    return (
     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div className="sm:col-span-2">
-            <TextField label="Titolo" value={s.title} max={LIMITS.title} placeholder={titlePlaceholder} onChange={v => up({ title: v })} action={action} />
+            <TextField label={t('Titolo', 'Title')} value={s.title} max={LIMITS.title} placeholder={titlePlaceholder} onChange={v => up({ title: v })} action={action} />
         </div>
-        <TextField label="Sopratitolo" value={s.eyebrow} max={LIMITS.short} placeholder="facoltativo" onChange={v => up({ eyebrow: v })} />
+        <TextField label={t('Sopratitolo', 'Eyebrow')} value={s.eyebrow} max={LIMITS.short} placeholder={t('facoltativo', 'optional')} onChange={v => up({ eyebrow: v })} />
     </div>
-);
+    );
+};
 
 // ─── Editor per tipo di sezione ───────────────────────────────────────────────
 
-const ACTION_LABEL: [ButtonAction, string][] = [
-    ['menu', 'Apri il menù'], ['reserve', 'Prenota (va al modulo)'], ['call', 'Chiama il locale'], ['whatsapp', 'WhatsApp'], ['takeaway', 'Asporto'], ['link', 'Link esterno'],
+const actionLabels = (t: (it: string, en: string) => string): [ButtonAction, string][] => [
+    ['menu', t('Apri il menù', 'Open the menu')], ['reserve', t('Prenota (va al modulo)', 'Book (goes to the form)')], ['call', t('Chiama il locale', 'Call the venue')], ['whatsapp', 'WhatsApp'], ['takeaway', t('Asporto', 'Takeaway')], ['link', t('Link esterno', 'External link')],
 ];
 
 /** Pulsanti (intestazione, formula): testo, azione e link. */
 const ButtonsEditor: React.FC<{ buttons: LandingButton[]; draft: StyleDto; update: (fn: (list: LandingButton[]) => LandingButton[]) => void }> = ({ buttons, draft, update }) => {
+    const t = useT();
     const d: any = draft;
     return (
         <div className="space-y-2">
-            <p className="label-style text-sm">Pulsanti (max {LIMITS.heroButtons})</p>
+            <p className="label-style text-sm">{t('Pulsanti', 'Buttons')} (max {LIMITS.heroButtons})</p>
             {buttons.map((b, i) => {
                 const setB = (patch: Partial<typeof b>) => update(list => list.map((x, k) => (k === i ? { ...x, ...patch } : x)));
                 return (
                     <div key={i} className="p-3 bg-slate-50 border rounded-lg space-y-2">
                         <div className="flex gap-2">
-                            <input type="text" value={b.label} maxLength={LIMITS.label} onChange={e => setB({ label: e.target.value })} className="input-style flex-1 min-w-0" placeholder="Testo del pulsante" aria-label={`Testo pulsante ${i + 1}`} />
-                            <button type="button" onClick={() => update(list => list.filter((_, k) => k !== i))} className="p-2 text-gray-400 hover:text-red-600" aria-label="Rimuovi pulsante"><Trash2 className="w-4 h-4" /></button>
+                            <input type="text" value={b.label} maxLength={LIMITS.label} onChange={e => setB({ label: e.target.value })} className="input-style flex-1 min-w-0" placeholder={t('Testo del pulsante', 'Button text')} aria-label={t(`Testo pulsante ${i + 1}`, `Button ${i + 1} text`)} />
+                            <button type="button" onClick={() => update(list => list.filter((_, k) => k !== i))} className="p-2 text-gray-400 hover:text-red-600" aria-label={t('Rimuovi pulsante', 'Remove button')}><Trash2 className="w-4 h-4" /></button>
                         </div>
-                        <select value={b.action} onChange={e => setB({ action: e.target.value as ButtonAction })} className="input-style" aria-label={`Azione pulsante ${i + 1}`}>
-                            {ACTION_LABEL.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                        <select value={b.action} onChange={e => setB({ action: e.target.value as ButtonAction })} className="input-style" aria-label={t(`Azione pulsante ${i + 1}`, `Button ${i + 1} action`)}>
+                            {actionLabels(t).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                         </select>
                         {b.action === 'link' && (
-                            <TextField label="Indirizzo del link" value={b.href} max={LIMITS.url} placeholder="https://…" onChange={v => setB({ href: v })}
-                                error={urlError(b.href, safeLinkHref, 'Usa un link che inizia con https://')} />
+                            <TextField label={t('Indirizzo del link', 'Link address')} value={b.href} max={LIMITS.url} placeholder="https://…" onChange={v => setB({ href: v })}
+                                error={urlError(b.href, safeLinkHref, t('Usa un link che inizia con https://', 'Use a link starting with https://'))} />
                         )}
-                        {b.action === 'call' && !d.phone && <p className="text-[11px] text-amber-600">Aggiungi il telefono nel tab Contenuti, altrimenti il pulsante non compare.</p>}
-                        {b.action === 'whatsapp' && !d.whatsapp && <p className="text-[11px] text-amber-600">Aggiungi il numero WhatsApp nel tab Contenuti.</p>}
+                        {b.action === 'call' && !d.phone && <p className="text-[11px] text-amber-600">{t('Aggiungi il telefono nel tab Contenuti, altrimenti il pulsante non compare.', "Add the phone number in the Content tab, otherwise the button won't appear.")}</p>}
+                        {b.action === 'whatsapp' && !d.whatsapp && <p className="text-[11px] text-amber-600">{t('Aggiungi il numero WhatsApp nel tab Contenuti.', 'Add the WhatsApp number in the Content tab.')}</p>}
                     </div>
                 );
             })}
             {buttons.length < LIMITS.heroButtons && (
                 <button type="button" onClick={() => update(list => [...list, { label: '', action: 'menu', href: '' }])} className="btn-secondary text-sm w-full justify-center flex items-center gap-2">
-                    <Plus className="w-4 h-4" /> Aggiungi pulsante
+                    <Plus className="w-4 h-4" /> {t('Aggiungi pulsante', 'Add button')}
                 </button>
             )}
         </div>
@@ -153,129 +180,139 @@ const ButtonsEditor: React.FC<{ buttons: LandingButton[]; draft: StyleDto; updat
 };
 
 const HeroEditor: React.FC<{ s: HeroSection; up: Upd<HeroSection>; draft: StyleDto }> = ({ s, up, draft }) => {
+    const t = useT();
     const d: any = draft;
     return (
         <>
-            <SelectField label="Tipo di intestazione" value={s.variant} onChange={v => up({ variant: v })} options={[
-                ['template', 'Come da template'], ['image', 'Foto a tutta pagina con velo'], ['split', 'Foto e testo affiancati'], ['slideshow', 'Presentazione (fino a 5 foto)'], ['minimal', 'Solo testo'],
-                ['editorial', 'Editoriale: foto panoramica sopra e titolo sotto'], ['split-full', '50/50 a tutta altezza (senza margini sulla foto)'], ['arch', 'Arco architettonico con foto al centro'],
-                ['poster', 'Manifesto: nome enorme e foto sfalsata'], ['card', "Cartoncino del menu con l'indice delle sezioni"], ['board', 'Lavagna o bacheca con le voci del menù'],
+            <SelectField label={t('Tipo di intestazione', 'Header type')} value={s.variant} onChange={v => up({ variant: v })} options={[
+                ['template', t('Come da template', 'As in template')], ['image', t('Foto a tutta pagina con velo', 'Full-page photo with overlay')], ['split', t('Foto e testo affiancati', 'Photo and text side by side')], ['slideshow', t('Presentazione (fino a 5 foto)', 'Slideshow (up to 5 photos)')], ['minimal', t('Solo testo', 'Text only')],
+                ['editorial', t('Editoriale: foto panoramica sopra e titolo sotto', 'Editorial: wide photo above, title below')], ['split-full', t('50/50 a tutta altezza (senza margini sulla foto)', '50/50 full height (no margins on the photo)')], ['arch', t('Arco architettonico con foto al centro', 'Architectural arch with photo in the centre')],
+                ['poster', t('Manifesto: nome enorme e foto sfalsata', 'Poster: huge name and offset photo')], ['card', t("Cartoncino del menu con l'indice delle sezioni", 'Menu card with the section index')], ['board', t('Lavagna o bacheca con le voci del menù', 'Chalkboard or noticeboard with menu items')],
             ]} />
             <TextField
-                label="Titolo" value={s.title} max={LIMITS.title} placeholder={draft.restaurantName || 'Nome del locale'}
-                hint="Vuoto = nome del locale"
+                label={t('Titolo', 'Title')} value={s.title} max={LIMITS.title} placeholder={draft.restaurantName || t('Nome del locale', 'Venue name')}
+                hint={t('Vuoto = nome del locale', 'Empty = venue name')}
                 onChange={v => up({ title: v })}
                 action={<AiAssist kind="hero" hasText={!!(s.title.trim() || s.subtitle.trim())} onResult={r => up({ title: r.title, subtitle: r.text })} />}
             />
-            <TextField label="Sottotitolo" value={s.subtitle} max={LIMITS.subtitle} multiline rows={2} placeholder={d.description || 'Una frase che vi descrive'} hint="Vuoto = descrizione breve del tab Contenuti" onChange={v => up({ subtitle: v })} />
+            <TextField label={t('Sottotitolo', 'Subtitle')} value={s.subtitle} max={LIMITS.subtitle} multiline rows={2} placeholder={d.description || t('Una frase che vi descrive', 'A sentence that describes you')} hint={t('Vuoto = descrizione breve del tab Contenuti', 'Empty = short description from the Content tab')} onChange={v => up({ subtitle: v })} />
             {s.variant === 'slideshow' ? (
                 <>
-                    <ImageListEditor label="Foto della presentazione" items={s.images} max={LIMITS.heroImages} update={fn => up(cur => ({ images: fn(cur.images) }))} />
+                    <ImageListEditor label={t('Foto della presentazione', 'Slideshow photos')} items={s.images} max={LIMITS.heroImages} update={fn => up(cur => ({ images: fn(cur.images) }))} />
                     <div>
-                        <label className="label-style text-sm">Cambio foto ogni {s.interval} secondi</label>
+                        <label className="label-style text-sm">{t(`Cambio foto ogni ${s.interval} secondi`, `Change photo every ${s.interval} seconds`)}</label>
                         <input type="range" min={3} max={15} value={s.interval} onChange={e => up({ interval: parseInt(e.target.value, 10) })} className="w-full" />
                     </div>
                 </>
             ) : s.variant !== 'minimal' && (
-                <ImageSlot label="Foto" image={s.images[0] || null} onChange={img => up(cur => ({ images: img ? [img, ...cur.images.slice(1)] : cur.images.slice(1) }))} />
+                <ImageSlot label={t('Foto', 'Photo')} image={s.images[0] || null} onChange={img => up(cur => ({ images: img ? [img, ...cur.images.slice(1)] : cur.images.slice(1) }))} />
             )}
             <ButtonsEditor buttons={s.buttons} draft={draft} update={fn => up(cur => ({ buttons: fn(cur.buttons) }))} />
-            <ToggleInput label='Pulsante "Asporto"' checked={s.showTakeaway} onChange={v => up({ showTakeaway: v })} />
-            <ToggleInput label="Indirizzo e orari sopra il titolo" checked={s.showFacts} onChange={v => up({ showFacts: v })} />
+            <ToggleInput label={t('Pulsante "Asporto"', '"Takeaway" button')} checked={s.showTakeaway} onChange={v => up({ showTakeaway: v })} />
+            <ToggleInput label={t('Indirizzo e orari sopra il titolo', 'Address and hours above the title')} checked={s.showFacts} onChange={v => up({ showFacts: v })} />
             <ToggleInput
-                label='Avviso "Aperto ora · chiude alle…"'
+                label={t('Avviso "Aperto ora · chiude alle…"', '"Open now · closes at…" notice')}
                 checked={s.liveStatus}
                 onChange={v => up({ liveStatus: v })}
-                description="Calcolato sull'ora italiana dagli orari della sezione Orari (anche dopo mezzanotte). Se gli orari non si leggono, non compare."
+                description={t("Calcolato sull'ora italiana dagli orari della sezione Orari (anche dopo mezzanotte). Se gli orari non si leggono, non compare.", "Based on Italian time and the hours in the Opening hours section (also after midnight). Hidden if the hours can't be read.")}
             />
-            <ImageSlot label="Logo sopra il titolo (facoltativo)" image={s.logo} onChange={img => up({ logo: img })} aspect="3 / 1" />
-            {s.logo && <Segmented label="Grandezza del logo" value={s.logoSize} onChange={v => up({ logoSize: v })} options={[['small', 'Piccolo'], ['medium', 'Medio'], ['large', 'Grande']]} />}
-            {s.logo && <p className="text-[11px] text-gray-400 -mt-2">Meglio un PNG con fondo trasparente. Se la descrizione è vuota si usa il nome del locale.</p>}
+            <ImageSlot label={t('Logo sopra il titolo (facoltativo)', 'Logo above the title (optional)')} image={s.logo} onChange={img => up({ logo: img })} aspect="3 / 1" />
+            {s.logo && <Segmented label={t('Grandezza del logo', 'Logo size')} value={s.logoSize} onChange={v => up({ logoSize: v })} options={[['small', t('Piccolo', 'Small')], ['medium', t('Medio', 'Medium')], ['large', t('Grande', 'Large')]]} />}
+            {s.logo && <p className="text-[11px] text-gray-400 -mt-2">{t('Meglio un PNG con fondo trasparente. Se la descrizione è vuota si usa il nome del locale.', 'A PNG with a transparent background works best. If the description is empty, the venue name is used.')}</p>}
             {(s.variant === 'image' || s.variant === 'slideshow' || s.variant === 'template') && (
                 <>
-                    <ColorInput label="Colore del velo sulla foto" value={s.overlayColor} emptyLabel="Come il colore hero" onChange={v => up({ overlayColor: v })} />
-                    <Segmented label="Velo" value={s.scrim} onChange={v => up({ scrim: v })} options={[['flat', 'Uniforme'], ['fade', 'Sfumato verso il testo']]} />
+                    <ColorInput label={t('Colore del velo sulla foto', 'Photo overlay colour')} value={s.overlayColor} emptyLabel={t('Come il colore hero', 'Same as hero colour')} onChange={v => up({ overlayColor: v })} />
+                    <Segmented label={t('Velo', 'Overlay')} value={s.scrim} onChange={v => up({ scrim: v })} options={[['flat', t('Uniforme', 'Even')], ['fade', t('Sfumato verso il testo', 'Fading towards the text')]]} />
                     <div>
                         <div className="flex items-center justify-between">
-                            <label className="label-style text-sm">Opacità del velo: {Math.round((s.overlayOpacity ?? d.heroOverlayOpacity ?? 0.6) * 100)}%</label>
-                            {s.overlayOpacity !== null && <button type="button" onClick={() => up({ overlayOpacity: null })} className="text-xs font-semibold text-gray-500 hover:text-gray-800">Reimposta</button>}
+                            <label className="label-style text-sm">{t('Opacità del velo', 'Overlay opacity')}: {Math.round((s.overlayOpacity ?? d.heroOverlayOpacity ?? 0.6) * 100)}%</label>
+                            {s.overlayOpacity !== null && <button type="button" onClick={() => up({ overlayOpacity: null })} className="text-xs font-semibold text-gray-500 hover:text-gray-800">{t('Reimposta', 'Reset')}</button>}
                         </div>
                         <input type="range" min={0} max={100} value={Math.round((s.overlayOpacity ?? d.heroOverlayOpacity ?? 0.6) * 100)} onChange={e => up({ overlayOpacity: parseInt(e.target.value, 10) / 100 })} className="w-full" />
                     </div>
                 </>
             )}
-            <Segmented label="Allineamento testo" value={s.align} onChange={v => up({ align: v })} options={[['template', 'Come da template'], ['left', 'A sinistra'], ['center', 'Centrato']]} />
-            <Segmented label="Altezza" value={s.height} onChange={v => up({ height: v })} options={[['medium', 'Media'], ['large', 'Grande'], ['full', 'Tutto schermo']]} />
+            <Segmented label={t('Allineamento testo', 'Text alignment')} value={s.align} onChange={v => up({ align: v })} options={[['template', t('Come da template', 'As in template')], ['left', t('A sinistra', 'Left')], ['center', t('Centrato', 'Centred')]]} />
+            <Segmented label={t('Altezza', 'Height')} value={s.height} onChange={v => up({ height: v })} options={[['medium', t('Media', 'Medium')], ['large', t('Grande', 'Large')], ['full', t('Tutto schermo', 'Full screen')]]} />
         </>
     );
 };
 
-const AboutEditor: React.FC<{ s: AboutSection; up: Upd<AboutSection> }> = ({ s, up }) => (
+const AboutEditor: React.FC<{ s: AboutSection; up: Upd<AboutSection> }> = ({ s, up }) => {
+    const t = useT();
+    return (
     <>
         <TitleFields s={s} up={up} action={<AiAssist kind="about" hasText={!!s.text.trim()} onResult={r => up({ title: r.title || s.title, text: r.text })} />} />
-        <TextField label="Testo" value={s.text} max={LIMITS.text} multiline rows={6} placeholder="Chi siete, da dove venite, cosa vi rende speciali…" hint="Lascia una riga vuota per andare a capo con un nuovo paragrafo" onChange={v => up({ text: v })} />
-        <ImageSlot label="Foto" image={s.image} onChange={img => up({ image: img })} aspect="4 / 3" />
-        <SelectField label="Impaginazione" value={s.variant} onChange={v => up({ variant: v })} options={[['side', 'Foto a lato del testo'], ['editorial', 'Editoriale: foto larga e capolettera'], ['note', 'Biglietto scritto a mano con foto appuntata']]} />
-        {s.variant === 'side' && <Segmented label="Posizione della foto" value={s.imagePosition} onChange={v => up({ imagePosition: v })} options={[['left', 'A sinistra'], ['right', 'A destra']]} />}
+        <TextField label={t('Testo', 'Text')} value={s.text} max={LIMITS.text} multiline rows={6} placeholder={t('Chi siete, da dove venite, cosa vi rende speciali…', 'Who you are, where you come from, what makes you special…')} hint={t('Lascia una riga vuota per andare a capo con un nuovo paragrafo', 'Leave a blank line to start a new paragraph')} onChange={v => up({ text: v })} />
+        <ImageSlot label={t('Foto', 'Photo')} image={s.image} onChange={img => up({ image: img })} aspect="4 / 3" />
+        <SelectField label={t('Impaginazione', 'Layout')} value={s.variant} onChange={v => up({ variant: v })} options={[['side', t('Foto a lato del testo', 'Photo beside the text')], ['editorial', t('Editoriale: foto larga e capolettera', 'Editorial: wide photo and drop cap')], ['note', t('Biglietto scritto a mano con foto appuntata', 'Handwritten note with pinned photo')]]} />
+        {s.variant === 'side' && <Segmented label={t('Posizione della foto', 'Photo position')} value={s.imagePosition} onChange={v => up({ imagePosition: v })} options={[['left', t('A sinistra', 'Left')], ['right', t('A destra', 'Right')]]} />}
     </>
-);
+    );
+};
 
-const GalleryEditor: React.FC<{ s: GallerySection; up: Upd<GallerySection> }> = ({ s, up }) => (
+const GalleryEditor: React.FC<{ s: GallerySection; up: Upd<GallerySection> }> = ({ s, up }) => {
+    const t = useT();
+    return (
     <>
         <TitleFields s={s} up={up} />
-        <SelectField label="Disposizione" value={s.layout} onChange={v => up({ layout: v })} options={[['grid', 'Griglia'], ['masonry', 'Mosaico'], ['carousel', 'Carosello'], ['lookbook', 'Diario fotografico (lookbook)'], ['filmstrip', 'Provino a contatto (pellicola)'], ['collage', 'Collage con didascalie numerate']]} />
-        <ImageListEditor label="Foto" items={s.items} max={LIMITS.gallery} withCaption update={fn => up(cur => ({ items: fn(cur.items) }))} />
-        <ToggleInput label="Foto a schermo intero" checked={s.lightbox} onChange={v => up({ lightbox: v })} description="Un tocco sulla foto la ingrandisce, con frecce e scorrimento col dito" />
+        <SelectField label={t('Disposizione', 'Arrangement')} value={s.layout} onChange={v => up({ layout: v })} options={[['grid', t('Griglia', 'Grid')], ['masonry', t('Mosaico', 'Mosaic')], ['carousel', t('Carosello', 'Carousel')], ['lookbook', t('Diario fotografico (lookbook)', 'Photo journal (lookbook)')], ['filmstrip', t('Provino a contatto (pellicola)', 'Contact sheet (film strip)')], ['collage', t('Collage con didascalie numerate', 'Collage with numbered captions')]]} />
+        <ImageListEditor label={t('Foto', 'Photo')} items={s.items} max={LIMITS.gallery} withCaption update={fn => up(cur => ({ items: fn(cur.items) }))} />
+        <ToggleInput label={t('Foto a schermo intero', 'Full-screen photos')} checked={s.lightbox} onChange={v => up({ lightbox: v })} description={t('Un tocco sulla foto la ingrandisce, con frecce e scorrimento col dito', 'Tapping a photo enlarges it, with arrows and swipe')} />
     </>
-);
+    );
+};
 
 const OfferEditor: React.FC<{ s: OfferSection; up: Upd<OfferSection>; draft: StyleDto }> = ({ s, up, draft }) => {
+    const t = useT();
     const setSlot = (i: number, patch: Partial<OfferSection['slots'][number]>) =>
         up(cur => ({ slots: cur.slots.map((x, k) => (k === i ? { ...x, ...patch } : x)) }));
     return (
         <>
-            <TitleFields s={s} up={up} titlePlaceholder="es. Apericena, Brunch della domenica, Menù pranzo" />
-            <TextField label="Cosa comprende" value={s.text} max={LIMITS.text} multiline rows={3} placeholder="es. Stuzzichini caldi e freddi, affettati, formaggi e fritti preparati al momento." onChange={v => up({ text: v })} />
+            <TitleFields s={s} up={up} titlePlaceholder={t('es. Apericena, Brunch della domenica, Menù pranzo', 'e.g. Aperitivo buffet, Sunday brunch, Lunch menu')} />
+            <TextField label={t('Cosa comprende', "What's included")} value={s.text} max={LIMITS.text} multiline rows={3} placeholder={t('es. Stuzzichini caldi e freddi, affettati, formaggi e fritti preparati al momento.', 'e.g. Hot and cold nibbles, cured meats, cheeses and freshly fried bites.')} onChange={v => up({ text: v })} />
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <TextField label="Prezzo" value={s.price} max={LIMITS.label} placeholder="14 €" onChange={v => up({ price: v })} />
+                <TextField label={t('Prezzo', 'Price')} value={s.price} max={LIMITS.label} placeholder="14 €" onChange={v => up({ price: v })} />
                 <div className="sm:col-span-2">
-                    <TextField label="Condizioni" value={s.priceNote} max={LIMITS.short} placeholder="a persona · bevande escluse · min. 2" onChange={v => up({ priceNote: v })} />
+                    <TextField label={t('Condizioni', 'Conditions')} value={s.priceNote} max={LIMITS.short} placeholder={t('a persona · bevande escluse · min. 2', 'per person · drinks excluded · min. 2')} onChange={v => up({ priceNote: v })} />
                 </div>
             </div>
             <TextField
-                label="Orario della formula" value={s.time} max={LIMITS.dayText} placeholder="18:00–22:00"
-                hint={'Mentre è in corso, l\'intestazione con l\'avviso orari aggiunge "fino alle…"'}
+                label={t('Orario della formula', 'Deal hours')} value={s.time} max={LIMITS.dayText} placeholder="18:00–22:00"
+                hint={t('Mentre è in corso, l\'intestazione con l\'avviso orari aggiunge "fino alle…"', 'While it is running, the header with the hours notice adds "until…"')}
                 onChange={v => up({ time: v })}
             />
             <div className="space-y-2">
-                <p className="label-style text-sm">Linea del tempo della serata (max {LIMITS.offerSlots})</p>
+                <p className="label-style text-sm">{t('Linea del tempo della serata', 'Evening timeline')} (max {LIMITS.offerSlots})</p>
                 {s.slots.map((x, i) => (
                     <div key={i} className="flex flex-wrap items-center gap-2 p-2 bg-slate-50 border rounded-lg">
-                        <input type="text" value={x.label} maxLength={LIMITS.label} onChange={e => setSlot(i, { label: e.target.value })} className="input-style flex-1 min-w-[8rem]" placeholder="Aperitivo" aria-label={`Nome fascia ${i + 1}`} />
-                        <input type="time" value={x.start} onChange={e => setSlot(i, { start: e.target.value })} className="input-style w-[7.5rem]" aria-label={`Inizio fascia ${i + 1}`} />
+                        <input type="text" value={x.label} maxLength={LIMITS.label} onChange={e => setSlot(i, { label: e.target.value })} className="input-style flex-1 min-w-[8rem]" placeholder="Aperitivo" aria-label={t(`Nome fascia ${i + 1}`, `Slot ${i + 1} name`)} />
+                        <input type="time" value={x.start} onChange={e => setSlot(i, { start: e.target.value })} className="input-style w-[7.5rem]" aria-label={t(`Inizio fascia ${i + 1}`, `Slot ${i + 1} start`)} />
                         <span className="text-gray-400" aria-hidden="true">–</span>
-                        <input type="time" value={x.end} onChange={e => setSlot(i, { end: e.target.value })} className="input-style w-[7.5rem]" aria-label={`Fine fascia ${i + 1}`} />
-                        <button type="button" onClick={() => up(cur => ({ slots: cur.slots.filter((_, k) => k !== i) }))} className="p-2 text-gray-400 hover:text-red-600" aria-label={`Rimuovi fascia ${i + 1}`}><Trash2 className="w-4 h-4" /></button>
+                        <input type="time" value={x.end} onChange={e => setSlot(i, { end: e.target.value })} className="input-style w-[7.5rem]" aria-label={t(`Fine fascia ${i + 1}`, `Slot ${i + 1} end`)} />
+                        <button type="button" onClick={() => up(cur => ({ slots: cur.slots.filter((_, k) => k !== i) }))} className="p-2 text-gray-400 hover:text-red-600" aria-label={t(`Rimuovi fascia ${i + 1}`, `Remove slot ${i + 1}`)}><Trash2 className="w-4 h-4" /></button>
                     </div>
                 ))}
                 {s.slots.length < LIMITS.offerSlots && (
                     <button type="button" onClick={() => up(cur => ({ slots: [...cur.slots, { label: '', start: '18:00', end: '20:00' }] }))} className="btn-secondary text-sm w-full justify-center flex items-center gap-2">
-                        <Plus className="w-4 h-4" /> Aggiungi fascia
+                        <Plus className="w-4 h-4" /> {t('Aggiungi fascia', 'Add slot')}
                     </button>
                 )}
-                <ToggleInput label={'Aggiungi l\'orario del locale'} checked={s.venueHours} onChange={v => up({ venueHours: v })} description="Riga «Il locale» con l'orario di oggi, presa dalla sezione Orari" />
-                <p className="text-[11px] text-gray-400">Se la fine è prima dell'inizio (es. 18:00–01:00) vale fino al giorno dopo. Il segno «adesso» segue l'ora italiana.</p>
+                <ToggleInput label={t('Aggiungi l\'orario del locale', "Add the venue's hours")} checked={s.venueHours} onChange={v => up({ venueHours: v })} description={t("Riga «Il locale» con l'orario di oggi, presa dalla sezione Orari", "“The venue” row with today's hours, taken from the Opening hours section")} />
+                <p className="text-[11px] text-gray-400">{t("Se la fine è prima dell'inizio (es. 18:00–01:00) vale fino al giorno dopo. Il segno «adesso» segue l'ora italiana.", 'If the end is before the start (e.g. 18:00–01:00) it runs into the next day. The “now” marker follows Italian time.')}</p>
             </div>
-            <ImageSlot label="Foto" image={s.image} onChange={img => up({ image: img })} aspect="4 / 3" />
-            <Segmented label="Impaginazione" value={s.layout} onChange={v => up({ layout: v })} options={[['stage', 'Foto a tutta larghezza'], ['side', 'Foto a lato']]} />
+            <ImageSlot label={t('Foto', 'Photo')} image={s.image} onChange={img => up({ image: img })} aspect="4 / 3" />
+            <Segmented label={t('Impaginazione', 'Layout')} value={s.layout} onChange={v => up({ layout: v })} options={[['stage', t('Foto a tutta larghezza', 'Full-width photo')], ['side', t('Foto a lato', 'Photo on the side')]]} />
             <ButtonsEditor buttons={s.buttons} draft={draft} update={fn => up(cur => ({ buttons: fn(cur.buttons) }))} />
         </>
     );
 };
 
-const FeaturesEditor: React.FC<{ s: FeaturesSection; up: Upd<FeaturesSection>; primary: string }> = ({ s, up, primary }) => (
+const FeaturesEditor: React.FC<{ s: FeaturesSection; up: Upd<FeaturesSection>; primary: string }> = ({ s, up, primary }) => {
+    const t = useT();
+    return (
     <>
-        <TitleFields s={s} up={up} titlePlaceholder="Vuoto = nessun titolo" />
+        <TitleFields s={s} up={up} titlePlaceholder={t('Vuoto = nessun titolo', 'Empty = no title')} />
         <div className="space-y-3">
             {s.items.map((f, i) => {
                 const setF = (patch: Partial<typeof f>) => up(cur => ({ items: cur.items.map((x, k) => (k === i ? { ...x, ...patch } : x)) }));
@@ -283,9 +320,9 @@ const FeaturesEditor: React.FC<{ s: FeaturesSection; up: Upd<FeaturesSection>; p
                     <div key={i} className="p-3 bg-slate-50 rounded-xl border space-y-2">
                         <div className="flex items-center justify-between">
                             <p className="text-xs font-bold text-gray-500 uppercase tracking-wider">Box {i + 1}</p>
-                            <button type="button" onClick={() => up(cur => ({ items: cur.items.filter((_, k) => k !== i) }))} className="p-1 text-gray-400 hover:text-red-600" aria-label="Rimuovi box"><Trash2 className="w-4 h-4" /></button>
+                            <button type="button" onClick={() => up(cur => ({ items: cur.items.filter((_, k) => k !== i) }))} className="p-1 text-gray-400 hover:text-red-600" aria-label={t('Rimuovi box', 'Remove box')}><Trash2 className="w-4 h-4" /></button>
                         </div>
-                        <div className="grid grid-cols-8 gap-1 p-2 bg-white border rounded-lg max-h-32 overflow-y-auto" role="radiogroup" aria-label="Icona">
+                        <div className="grid grid-cols-8 gap-1 p-2 bg-white border rounded-lg max-h-32 overflow-y-auto" role="radiogroup" aria-label={t('Icona', 'Icon')}>
                             {FEATURE_ICONS.map(({ key, label, Cmp }) => (
                                 <button key={key} type="button" role="radio" aria-checked={f.icon === key} title={label} onClick={() => setF({ icon: key })}
                                     className={`aspect-square flex items-center justify-center rounded-md ${f.icon === key ? 'text-white' : 'text-gray-500 hover:bg-gray-100'}`}
@@ -294,17 +331,18 @@ const FeaturesEditor: React.FC<{ s: FeaturesSection; up: Upd<FeaturesSection>; p
                                 </button>
                             ))}
                         </div>
-                        <input type="text" value={f.title} maxLength={LIMITS.title} onChange={e => setF({ title: e.target.value })} className="input-style" placeholder="Titolo" aria-label="Titolo del box" />
-                        <input type="text" value={f.sub} maxLength={LIMITS.short} onChange={e => setF({ sub: e.target.value })} className="input-style" placeholder="Sottotitolo" aria-label="Sottotitolo del box" />
+                        <input type="text" value={f.title} maxLength={LIMITS.title} onChange={e => setF({ title: e.target.value })} className="input-style" placeholder={t('Titolo', 'Title')} aria-label={t('Titolo del box', 'Box title')} />
+                        <input type="text" value={f.sub} maxLength={LIMITS.short} onChange={e => setF({ sub: e.target.value })} className="input-style" placeholder={t('Sottotitolo', 'Subtitle')} aria-label={t('Sottotitolo del box', 'Box subtitle')} />
                     </div>
                 );
             })}
         </div>
         {s.items.length < LIMITS.features && (
-            <button type="button" onClick={() => up(cur => ({ items: [...cur.items, { icon: 'star', title: '', sub: '' }] }))} className="btn-secondary text-sm w-full justify-center flex items-center gap-2"><Plus className="w-4 h-4" /> Aggiungi box</button>
+            <button type="button" onClick={() => up(cur => ({ items: [...cur.items, { icon: 'star', title: '', sub: '' }] }))} className="btn-secondary text-sm w-full justify-center flex items-center gap-2"><Plus className="w-4 h-4" /> {t('Aggiungi box', 'Add box')}</button>
         )}
     </>
-);
+    );
+};
 
 /** Scambia due piatti per id: `productIds` può contenere piatti eliminati che nell'elenco non compaiono. */
 const swapIds = (ids: number[], x: number, y: number): number[] => {
@@ -316,6 +354,7 @@ const swapIds = (ids: number[], x: number, y: number): number[] => {
 };
 
 const HighlightsEditor: React.FC<{ s: HighlightsSection; up: Upd<HighlightsSection> }> = ({ s, up }) => {
+    const t = useT();
     const { productsMap, categoriesMap } = useData();
     const [q, setQ] = useState('');
     const all = useMemo(() => Array.from(productsMap.values()).filter(p => p.id > 0), [productsMap]);
@@ -325,18 +364,18 @@ const HighlightsEditor: React.FC<{ s: HighlightsSection; up: Upd<HighlightsSecti
     return (
         <>
             <TitleFields s={s} up={up} />
-            <SelectField label="Disposizione" value={s.layout} onChange={v => up({ layout: v })} options={[['cards', 'Schede con foto'], ['list', 'Elenco'], ['menu', 'Menù stampato su due colonne'], ['polaroid', 'Polaroid sul bancone'], ['index', 'Indice numerato (stile svizzero)']]} />
-            <ToggleInput label="Mostra i prezzi" checked={s.showPrices} onChange={v => up({ showPrices: v })} />
+            <SelectField label={t('Disposizione', 'Arrangement')} value={s.layout} onChange={v => up({ layout: v })} options={[['cards', t('Schede con foto', 'Cards with photos')], ['list', t('Elenco', 'List')], ['menu', t('Menù stampato su due colonne', 'Printed two-column menu')], ['polaroid', t('Polaroid sul bancone', 'Polaroids on the counter')], ['index', t('Indice numerato (stile svizzero)', 'Numbered index (Swiss style)')]]} />
+            <ToggleInput label={t('Mostra i prezzi', 'Show prices')} checked={s.showPrices} onChange={v => up({ showPrices: v })} />
             <div>
-                <p className="label-style text-sm">Piatti scelti ({s.productIds.length}/{LIMITS.highlights})</p>
-                {selected.length === 0 && <p className="text-xs text-gray-400 mt-1">Nessun piatto scelto: la sezione non compare sul sito.</p>}
+                <p className="label-style text-sm">{t('Piatti scelti', 'Selected dishes')} ({s.productIds.length}/{LIMITS.highlights})</p>
+                {selected.length === 0 && <p className="text-xs text-gray-400 mt-1">{t('Nessun piatto scelto: la sezione non compare sul sito.', "No dishes selected: the section won't appear on the site.")}</p>}
                 <ul className="mt-1 space-y-1">
                     {selected.map((p, i) => (
                         <li key={p.id} className="flex items-center gap-2 p-2 bg-slate-50 border rounded-lg text-sm">
-                            <span className="flex-1 min-w-0 truncate">{p.name}{!p.available && <span className="text-[11px] text-amber-600 ml-2">(non disponibile, nascosto)</span>}</span>
-                            <button type="button" disabled={i === 0} onClick={() => up(cur => ({ productIds: swapIds(cur.productIds, p.id, selected[i - 1].id) }))} className="p-1 text-gray-500 disabled:opacity-30" aria-label="Sposta su"><ArrowUp className="w-4 h-4" /></button>
-                            <button type="button" disabled={i === selected.length - 1} onClick={() => up(cur => ({ productIds: swapIds(cur.productIds, p.id, selected[i + 1].id) }))} className="p-1 text-gray-500 disabled:opacity-30" aria-label="Sposta giù"><ArrowDown className="w-4 h-4" /></button>
-                            <button type="button" onClick={() => up(cur => ({ productIds: cur.productIds.filter(x => x !== p.id) }))} className="p-1 text-gray-400 hover:text-red-600" aria-label={`Togli ${p.name}`}><X className="w-4 h-4" /></button>
+                            <span className="flex-1 min-w-0 truncate">{p.name}{!p.available && <span className="text-[11px] text-amber-600 ml-2">{t('(non disponibile, nascosto)', '(unavailable, hidden)')}</span>}</span>
+                            <button type="button" disabled={i === 0} onClick={() => up(cur => ({ productIds: swapIds(cur.productIds, p.id, selected[i - 1].id) }))} className="p-1 text-gray-500 disabled:opacity-30" aria-label={t('Sposta su', 'Move up')}><ArrowUp className="w-4 h-4" /></button>
+                            <button type="button" disabled={i === selected.length - 1} onClick={() => up(cur => ({ productIds: swapIds(cur.productIds, p.id, selected[i + 1].id) }))} className="p-1 text-gray-500 disabled:opacity-30" aria-label={t('Sposta giù', 'Move down')}><ArrowDown className="w-4 h-4" /></button>
+                            <button type="button" onClick={() => up(cur => ({ productIds: cur.productIds.filter(x => x !== p.id) }))} className="p-1 text-gray-400 hover:text-red-600" aria-label={t(`Togli ${p.name}`, `Remove ${p.name}`)}><X className="w-4 h-4" /></button>
                         </li>
                     ))}
                 </ul>
@@ -345,10 +384,10 @@ const HighlightsEditor: React.FC<{ s: HighlightsSection; up: Upd<HighlightsSecti
                 <div>
                     <div className="relative">
                         <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                        <input type="search" value={q} onChange={e => setQ(e.target.value)} className="input-style pl-9" placeholder="Cerca un piatto del menu…" aria-label="Cerca un piatto" />
+                        <input type="search" value={q} onChange={e => setQ(e.target.value)} className="input-style pl-9" placeholder={t('Cerca un piatto del menu…', 'Search a menu dish…')} aria-label={t('Cerca un piatto', 'Search a dish')} />
                     </div>
                     <ul className="mt-1 max-h-52 overflow-y-auto border rounded-lg divide-y bg-white">
-                        {found.length === 0 && <li className="p-3 text-xs text-gray-400">Nessun piatto trovato.</li>}
+                        {found.length === 0 && <li className="p-3 text-xs text-gray-400">{t('Nessun piatto trovato.', 'No dishes found.')}</li>}
                         {found.map(p => (
                             <li key={p.id}>
                                 <button type="button" onClick={() => up(cur => ({ productIds: cur.productIds.includes(p.id) || cur.productIds.length >= LIMITS.highlights ? cur.productIds : [...cur.productIds, p.id] }))} className="w-full text-left px-3 py-2 text-sm hover:bg-slate-50 flex items-center gap-2">
@@ -365,22 +404,24 @@ const HighlightsEditor: React.FC<{ s: HighlightsSection; up: Upd<HighlightsSecti
     );
 };
 
-const TestimonialsEditor: React.FC<{ s: TestimonialsSection; up: Upd<TestimonialsSection> }> = ({ s, up }) => (
+const TestimonialsEditor: React.FC<{ s: TestimonialsSection; up: Upd<TestimonialsSection> }> = ({ s, up }) => {
+    const tl = useT();
+    return (
     <>
         <TitleFields s={s} up={up} />
-        <p className="text-[11px] text-gray-400 flex gap-1.5"><Info className="w-3.5 h-3.5 shrink-0 mt-px" /> Pubblica solo recensioni reali dei tuoi clienti.</p>
+        <p className="text-[11px] text-gray-400 flex gap-1.5"><Info className="w-3.5 h-3.5 shrink-0 mt-px" /> {tl('Pubblica solo recensioni reali dei tuoi clienti.', 'Only publish genuine reviews from your customers.')}</p>
         {s.items.map((t, i) => {
             const setT = (patch: Partial<typeof t>) => up(cur => ({ items: cur.items.map((x, k) => (k === i ? { ...x, ...patch } : x)) }));
             return (
                 <div key={i} className="p-3 bg-slate-50 border rounded-xl space-y-2">
                     <div className="flex items-center justify-between">
-                        <p className="text-xs font-bold text-gray-500 uppercase tracking-wider">Recensione {i + 1}</p>
-                        <button type="button" onClick={() => up(cur => ({ items: cur.items.filter((_, k) => k !== i) }))} className="p-1 text-gray-400 hover:text-red-600" aria-label="Rimuovi recensione"><Trash2 className="w-4 h-4" /></button>
+                        <p className="text-xs font-bold text-gray-500 uppercase tracking-wider">{tl('Recensione', 'Review')} {i + 1}</p>
+                        <button type="button" onClick={() => up(cur => ({ items: cur.items.filter((_, k) => k !== i) }))} className="p-1 text-gray-400 hover:text-red-600" aria-label={tl('Rimuovi recensione', 'Remove review')}><Trash2 className="w-4 h-4" /></button>
                     </div>
-                    <textarea value={t.text} maxLength={LIMITS.quote} rows={3} onChange={e => setT({ text: e.target.value })} className="input-style" placeholder="Testo della recensione" aria-label="Testo della recensione" />
+                    <textarea value={t.text} maxLength={LIMITS.quote} rows={3} onChange={e => setT({ text: e.target.value })} className="input-style" placeholder={tl('Testo della recensione', 'Review text')} aria-label={tl('Testo della recensione', 'Review text')} />
                     <div className="flex gap-2">
-                        <input type="text" value={t.author} maxLength={LIMITS.author} onChange={e => setT({ author: e.target.value })} className="input-style flex-1 min-w-0" placeholder="Nome (es. Giulia, Google)" aria-label="Autore" />
-                        <select value={t.stars} onChange={e => setT({ stars: parseInt(e.target.value, 10) })} className="input-style w-28" aria-label="Stelle">
+                        <input type="text" value={t.author} maxLength={LIMITS.author} onChange={e => setT({ author: e.target.value })} className="input-style flex-1 min-w-0" placeholder={tl('Nome (es. Giulia, Google)', 'Name (e.g. Giulia, Google)')} aria-label={tl('Autore', 'Author')} />
+                        <select value={t.stars} onChange={e => setT({ stars: parseInt(e.target.value, 10) })} className="input-style w-28" aria-label={tl('Stelle', 'Stars')}>
                             {[5, 4, 3, 2, 1].map(n => <option key={n} value={n}>{'★'.repeat(n)}</option>)}
                         </select>
                     </div>
@@ -388,60 +429,71 @@ const TestimonialsEditor: React.FC<{ s: TestimonialsSection; up: Upd<Testimonial
             );
         })}
         {s.items.length < LIMITS.testimonials && (
-            <button type="button" onClick={() => up(cur => ({ items: [...cur.items, { text: '', author: '', stars: 5 }] }))} className="btn-secondary text-sm w-full justify-center flex items-center gap-2"><Plus className="w-4 h-4" /> Aggiungi recensione</button>
+            <button type="button" onClick={() => up(cur => ({ items: [...cur.items, { text: '', author: '', stars: 5 }] }))} className="btn-secondary text-sm w-full justify-center flex items-center gap-2"><Plus className="w-4 h-4" /> {tl('Aggiungi recensione', 'Add review')}</button>
         )}
     </>
-);
+    );
+};
 
-const HoursEditor: React.FC<{ s: HoursSection; up: Upd<HoursSection> }> = ({ s, up }) => (
+const HoursEditor: React.FC<{ s: HoursSection; up: Upd<HoursSection> }> = ({ s, up }) => {
+    const t = useT();
+    return (
     <>
         <TitleFields s={s} up={up} />
         <div className="space-y-2">
             {s.days.map((d, i) => (
                 <div key={i} className="flex items-center gap-2">
-                    <span className="w-20 text-sm font-semibold text-gray-700 shrink-0">{WEEKDAYS[i]}</span>
+                    <span className="w-20 text-sm font-semibold text-gray-700 shrink-0">{t(WEEKDAYS[i], WEEKDAYS_EN[i])}</span>
                     <label className="flex items-center gap-1 text-xs text-gray-600 shrink-0">
                         <input type="checkbox" checked={d.closed} onChange={e => up(cur => ({ days: cur.days.map((x, k) => (k === i ? { ...x, closed: e.target.checked } : x)) }))} className="w-4 h-4" />
-                        Chiuso
+                        {t('Chiuso', 'Closed')}
                     </label>
-                    <input type="text" value={d.text} maxLength={LIMITS.dayText} disabled={d.closed} onChange={e => up(cur => ({ days: cur.days.map((x, k) => (k === i ? { ...x, text: e.target.value } : x)) }))} className="input-style flex-1 min-w-0 disabled:opacity-50" placeholder="12:00–15:00 · 19:00–23:00" aria-label={`Orari ${WEEKDAYS[i]}`} />
+                    <input type="text" value={d.text} maxLength={LIMITS.dayText} disabled={d.closed} onChange={e => up(cur => ({ days: cur.days.map((x, k) => (k === i ? { ...x, text: e.target.value } : x)) }))} className="input-style flex-1 min-w-0 disabled:opacity-50" placeholder="12:00–15:00 · 19:00–23:00" aria-label={t(`Orari ${WEEKDAYS[i]}`, `Hours ${WEEKDAYS_EN[i]}`)} />
                 </div>
             ))}
         </div>
         <button type="button" onClick={() => up(cur => ({ days: cur.days.map(() => ({ ...cur.days[0] })) }))} className="text-xs font-semibold text-gray-600 hover:text-gray-900 underline underline-offset-2">
-            Copia gli orari del lunedì su tutti i giorni
+            {t('Copia gli orari del lunedì su tutti i giorni', "Copy Monday's hours to every day")}
         </button>
-        <TextField label="Nota" value={s.note} max={LIMITS.short} placeholder="es. Cucina aperta fino alle 22:30" onChange={v => up({ note: v })} />
+        <TextField label={t('Nota', 'Note')} value={s.note} max={LIMITS.short} placeholder={t('es. Cucina aperta fino alle 22:30', 'e.g. Kitchen open until 22:30')} onChange={v => up({ note: v })} />
     </>
-);
+    );
+};
 
-const LocationEditor: React.FC<{ s: LocationSection; up: Upd<LocationSection>; draft: StyleDto; setStyle: Props['updateThemeValue'] }> = ({ s, up, draft, setStyle }) => (
+const LocationEditor: React.FC<{ s: LocationSection; up: Upd<LocationSection>; draft: StyleDto; setStyle: Props['updateThemeValue'] }> = ({ s, up, draft, setStyle }) => {
+    const t = useT();
+    return (
     <>
         <TitleFields s={s} up={up} />
-        <TextField label="Indirizzo (lo stesso del tab Contenuti)" value={draft.address || ''} max={200} onChange={v => setStyle('address', v)} placeholder="Via Roma 1, Milano" hint="Il pulsante apre Google Maps con questo indirizzo" />
-        <TextField label="Indicazioni" value={s.text} max={LIMITS.subtitle} multiline rows={2} placeholder="es. Parcheggio gratuito sul retro" onChange={v => up({ text: v })} />
-        <ToggleInput label="Mostra la mappa" checked={s.showMap} onChange={v => up({ showMap: v })} description="Incorpora Google Maps nella pagina (Google può impostare i suoi cookie)" />
+        <TextField label={t('Indirizzo (lo stesso del tab Contenuti)', 'Address (same as in the Content tab)')} value={draft.address || ''} max={200} onChange={v => setStyle('address', v)} placeholder="Via Roma 1, Milano" hint={t('Il pulsante apre Google Maps con questo indirizzo', 'The button opens Google Maps at this address')} />
+        <TextField label={t('Indicazioni', 'Directions')} value={s.text} max={LIMITS.subtitle} multiline rows={2} placeholder={t('es. Parcheggio gratuito sul retro', 'e.g. Free parking at the back')} onChange={v => up({ text: v })} />
+        <ToggleInput label={t('Mostra la mappa', 'Show the map')} checked={s.showMap} onChange={v => up({ showMap: v })} description={t('Incorpora Google Maps nella pagina (Google può impostare i suoi cookie)', 'Embeds Google Maps in the page (Google may set its own cookies)')} />
     </>
-);
+    );
+};
 
-const ReservationsEditor: React.FC<{ s: ReservationsSection; up: Upd<ReservationsSection>; bookingOn: boolean }> = ({ s, up, bookingOn }) => (
+const ReservationsEditor: React.FC<{ s: ReservationsSection; up: Upd<ReservationsSection>; bookingOn: boolean }> = ({ s, up, bookingOn }) => {
+    const t = useT();
+    return (
     <>
-        {!bookingOn && <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2">Le prenotazioni online sono disattivate nelle impostazioni globali: la sezione non compare.</p>}
-        <TitleFields s={s} up={up} titlePlaceholder="Prenota un tavolo" />
-        <TextField label="Testo" value={s.text} max={LIMITS.subtitle} multiline rows={2} onChange={v => up({ text: v })} />
-        <Segmented label="Mostra" value={s.mode} onChange={v => up({ mode: v })} options={[['form', 'Il modulo completo'], ['button', 'Un pulsante che apre il modulo']]} />
+        {!bookingOn && <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2">{t('Le prenotazioni online sono disattivate nelle impostazioni globali: la sezione non compare.', "Online reservations are turned off in the general settings: the section won't appear.")}</p>}
+        <TitleFields s={s} up={up} titlePlaceholder={t('Prenota un tavolo', 'Book a table')} />
+        <TextField label={t('Testo', 'Text')} value={s.text} max={LIMITS.subtitle} multiline rows={2} onChange={v => up({ text: v })} />
+        <Segmented label={t('Mostra', 'Show')} value={s.mode} onChange={v => up({ mode: v })} options={[['form', t('Il modulo completo', 'The full form')], ['button', t('Un pulsante che apre il modulo', 'A button that opens the form')]]} />
     </>
-);
+    );
+};
 
 const ContactEditor: React.FC<{ s: ContactSection; up: Upd<ContactSection>; draft: StyleDto; setStyle: Props['updateThemeValue'] }> = ({ s, up, draft, setStyle }) => {
+    const t = useT();
     const d: any = draft;
-    const socialErr = (v: string) => urlError(v, safeHttpsUrl, 'Link non valido');
+    const socialErr = (v: string) => urlError(v, safeHttpsUrl, t('Link non valido', 'Invalid link'));
     return (
         <>
             <TitleFields s={s} up={up} />
-            <p className="text-[11px] text-gray-400 flex gap-1.5"><Info className="w-3.5 h-3.5 shrink-0 mt-px" /> Telefono, WhatsApp, orari e social sono gli stessi del tab Contenuti.</p>
+            <p className="text-[11px] text-gray-400 flex gap-1.5"><Info className="w-3.5 h-3.5 shrink-0 mt-px" /> {t('Telefono, WhatsApp, orari e social sono gli stessi del tab Contenuti.', 'Phone, WhatsApp, hours and social links are the same as in the Content tab.')}</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <TextField label="Telefono" value={d.phone || ''} max={40} inputMode="tel" onChange={v => setStyle('phone', v)} />
+                <TextField label={t('Telefono', 'Phone')} value={d.phone || ''} max={40} inputMode="tel" onChange={v => setStyle('phone', v)} />
                 <TextField label="WhatsApp" value={d.whatsapp || ''} max={40} inputMode="tel" placeholder="+39 333 123 4567" onChange={v => setStyle('whatsapp', v)} />
                 <TextField label="Email" value={s.email} max={LIMITS.author} placeholder="info@…" onChange={v => up({ email: v })} />
                 <TextField label="Instagram" value={d.instagramUrl || ''} max={LIMITS.url} placeholder="https://instagram.com/…" onChange={v => setStyle('instagramUrl', v)} error={socialErr(d.instagramUrl || '')} />
@@ -449,49 +501,61 @@ const ContactEditor: React.FC<{ s: ContactSection; up: Upd<ContactSection>; draf
                 <TextField label="TikTok" value={d.tiktokUrl || ''} max={LIMITS.url} placeholder="https://tiktok.com/@…" onChange={v => setStyle('tiktokUrl', v)} error={socialErr(d.tiktokUrl || '')} />
                 <TextField label="TripAdvisor" value={s.tripadvisorUrl} max={LIMITS.url} placeholder="https://www.tripadvisor.it/…" onChange={v => up({ tripadvisorUrl: v })} error={socialErr(s.tripadvisorUrl)} />
             </div>
-            <ToggleInput label="Mostra gli orari" checked={s.showHours} onChange={v => up({ showHours: v })} />
-            {s.showHours && <TextField label="Orari (testo breve)" value={d.openingHours || ''} max={200} placeholder="Tutti i giorni 18:00 – 23:00" onChange={v => setStyle('openingHours', v)} />}
+            <ToggleInput label={t('Mostra gli orari', 'Show opening hours')} checked={s.showHours} onChange={v => up({ showHours: v })} />
+            {s.showHours && <TextField label={t('Orari (testo breve)', 'Opening hours (short text)')} value={d.openingHours || ''} max={200} placeholder={t('Tutti i giorni 18:00 – 23:00', 'Every day 18:00 – 23:00')} onChange={v => setStyle('openingHours', v)} />}
         </>
     );
 };
 
-const AnnouncementEditor: React.FC<{ s: AnnouncementSection; up: Upd<AnnouncementSection> }> = ({ s, up }) => (
+const AnnouncementEditor: React.FC<{ s: AnnouncementSection; up: Upd<AnnouncementSection> }> = ({ s, up }) => {
+    const t = useT();
+    return (
     <>
-        <p className="text-[11px] text-gray-400">La barra appare sempre in cima alla pagina, sopra il menu.</p>
-        <TextField label="Avviso" value={s.text} max={LIMITS.short} placeholder="es. Domenica aperti anche a pranzo" onChange={v => up({ text: v })}
+        <p className="text-[11px] text-gray-400">{t('La barra appare sempre in cima alla pagina, sopra il menu.', 'The bar always appears at the top of the page, above the menu.')}</p>
+        <TextField label={t('Avviso', 'Notice')} value={s.text} max={LIMITS.short} placeholder={t('es. Domenica aperti anche a pranzo', 'e.g. Open for lunch on Sundays too')} onChange={v => up({ text: v })}
             action={<AiAssist kind="announcement" hasText={!!s.text.trim()} onResult={r => up({ text: r.text })} />} />
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <TextField label="Testo del link" value={s.linkLabel} max={LIMITS.label} placeholder="Scopri di più" onChange={v => up({ linkLabel: v })} />
-            <TextField label="Link (facoltativo)" value={s.href} max={LIMITS.url} placeholder="https://…" onChange={v => up({ href: v })} error={urlError(s.href, safeHttpsUrl, 'Usa un link che inizia con https://')} />
+            <TextField label={t('Testo del link', 'Link text')} value={s.linkLabel} max={LIMITS.label} placeholder={t('Scopri di più', 'Learn more')} onChange={v => up({ linkLabel: v })} />
+            <TextField label={t('Link (facoltativo)', 'Link (optional)')} value={s.href} max={LIMITS.url} placeholder="https://…" onChange={v => up({ href: v })} error={urlError(s.href, safeHttpsUrl, t('Usa un link che inizia con https://', 'Use a link starting with https://'))} />
         </div>
-        <ColorInput label="Colore di sfondo" value={s.bgColor} emptyLabel="Colore secondario" onChange={v => up({ bgColor: v })} />
-        <ColorInput label="Colore del testo" value={s.textColor} emptyLabel="Automatico" onChange={v => up({ textColor: v })} />
+        <ColorInput label={t('Colore di sfondo', 'Background colour')} value={s.bgColor} emptyLabel={t('Colore secondario', 'Secondary colour')} onChange={v => up({ bgColor: v })} />
+        <ColorInput label={t('Colore del testo', 'Text colour')} value={s.textColor} emptyLabel={t('Automatico', 'Automatic')} onChange={v => up({ textColor: v })} />
     </>
-);
+    );
+};
 
-const TextEditor: React.FC<{ s: TextSection; up: Upd<TextSection> }> = ({ s, up }) => (
+const TextEditor: React.FC<{ s: TextSection; up: Upd<TextSection> }> = ({ s, up }) => {
+    const t = useT();
+    return (
     <>
         <TitleFields s={s} up={up} />
-        <TextField label="Testo" value={s.text} max={LIMITS.text} multiline rows={6} hint="Lascia una riga vuota per un nuovo paragrafo" onChange={v => up({ text: v })} />
+        <TextField label={t('Testo', 'Text')} value={s.text} max={LIMITS.text} multiline rows={6} hint={t('Lascia una riga vuota per un nuovo paragrafo', 'Leave a blank line for a new paragraph')} onChange={v => up({ text: v })} />
     </>
-);
+    );
+};
 
-const VideoEditor: React.FC<{ s: VideoSection; up: Upd<VideoSection> }> = ({ s, up }) => (
+const VideoEditor: React.FC<{ s: VideoSection; up: Upd<VideoSection> }> = ({ s, up }) => {
+    const t = useT();
+    return (
     <>
         <TitleFields s={s} up={up} />
-        <TextField label="Link del video (YouTube o Vimeo)" value={s.videoUrl} max={LIMITS.url} placeholder="https://www.youtube.com/watch?v=…" onChange={v => up({ videoUrl: v })}
-            error={urlError(s.videoUrl, toVideoEmbed, 'Link non riconosciuto: incolla un video di YouTube o Vimeo')}
-            hint={s.videoUrl.trim() ? 'Video riconosciuto: verrà mostrato in modalità privacy (senza cookie di profilazione)' : undefined} />
-        <TextField label="Didascalia" value={s.caption} max={LIMITS.short} onChange={v => up({ caption: v })} />
+        <TextField label={t('Link del video (YouTube o Vimeo)', 'Video link (YouTube or Vimeo)')} value={s.videoUrl} max={LIMITS.url} placeholder="https://www.youtube.com/watch?v=…" onChange={v => up({ videoUrl: v })}
+            error={urlError(s.videoUrl, toVideoEmbed, t('Link non riconosciuto: incolla un video di YouTube o Vimeo', 'Link not recognised: paste a YouTube or Vimeo video'))}
+            hint={s.videoUrl.trim() ? t('Video riconosciuto: verrà mostrato in modalità privacy (senza cookie di profilazione)', 'Video recognised: it will be shown in privacy mode (no tracking cookies)') : undefined} />
+        <TextField label={t('Didascalia', 'Caption')} value={s.caption} max={LIMITS.short} onChange={v => up({ caption: v })} />
     </>
-);
+    );
+};
 
-const CategoriesEditor: React.FC<{ s: CategoriesSection; up: Upd<CategoriesSection> }> = ({ s, up }) => (
+const CategoriesEditor: React.FC<{ s: CategoriesSection; up: Upd<CategoriesSection> }> = ({ s, up }) => {
+    const t = useT();
+    return (
     <>
-        <TitleFields s={s} up={up} titlePlaceholder="Il menù" />
-        <ToggleInput label='Pulsante "Apri il menù completo"' checked={s.showButton} onChange={v => up({ showButton: v })} />
+        <TitleFields s={s} up={up} titlePlaceholder={t('Il menù', 'The menu')} />
+        <ToggleInput label={t('Pulsante "Apri il menù completo"', '"Open the full menu" button')} checked={s.showButton} onChange={v => up({ showButton: v })} />
     </>
-);
+    );
+};
 
 // ─── Editor principale ────────────────────────────────────────────────────────
 
@@ -502,6 +566,7 @@ const sectionSummary = (s: LandingSection): string => {
 };
 
 const LandingEditor: React.FC<Props> = ({ draftTheme, updateThemeValue, updateLanding }) => {
+    const t = useT();
     const { checkVariable } = useLoginContext();
     const aiEnabled = useAiEnabled(checkVariable(IS_ADMIN));
     const d: any = draftTheme;
@@ -532,7 +597,7 @@ const LandingEditor: React.FC<Props> = ({ draftTheme, updateThemeValue, updateLa
     });
 
     const remove = (s: LandingSection) => {
-        if (!window.confirm(`Eliminare la sezione "${SECTION_META[s.type].label}"? Potrai annullare solo non salvando.`)) return;
+        if (!window.confirm(t(`Eliminare la sezione "${SECTION_META[s.type].label}"? Potrai annullare solo non salvando.`, `Delete the "${SECTION_META_EN[s.type].label}" section? You can only undo it by not saving.`))) return;
         updateLanding(cfg => ({ ...cfg, sections: cfg.sections.filter(x => x.id !== s.id) }));
     };
 
@@ -580,7 +645,7 @@ const LandingEditor: React.FC<Props> = ({ draftTheme, updateThemeValue, updateLa
             case 'text': return <TextEditor s={s} up={up} />;
             case 'video': return <VideoEditor s={s} up={up} />;
             case 'categories': return <CategoriesEditor s={s} up={up} />;
-            case 'ticker': return <p className="text-xs text-gray-500">Mostra i nomi delle categorie del menu (animata nei template che lo prevedono). Nessuna impostazione.</p>;
+            case 'ticker': return <p className="text-xs text-gray-500">{t('Mostra i nomi delle categorie del menu (animata nei template che lo prevedono). Nessuna impostazione.', 'Shows the menu category names (animated in templates that support it). No settings.')}</p>;
         }
     };
 
@@ -589,51 +654,51 @@ const LandingEditor: React.FC<Props> = ({ draftTheme, updateThemeValue, updateLa
             <div className="space-y-4">
                 {active ? (
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-lg p-3">
-                        <span>Il sito vetrina usa le sezioni qui sotto.</span>
+                        <span>{t('Il sito vetrina usa le sezioni qui sotto.', 'The showcase website uses the sections below.')}</span>
                         <button type="button" onClick={() => {
-                            if (window.confirm('Tornare al sito classico? Le sezioni verranno eliminate al salvataggio (foto e testi del tab Contenuti restano).')) updateThemeValue('landingConfig', null);
-                        }} className="font-semibold underline underline-offset-2">Torna al sito classico</button>
+                            if (window.confirm(t('Tornare al sito classico? Le sezioni verranno eliminate al salvataggio (foto e testi del tab Contenuti restano).', 'Go back to the classic site? The sections will be deleted when you save (photos and texts in the Content tab stay).'))) updateThemeValue('landingConfig', null);
+                        }} className="font-semibold underline underline-offset-2">{t('Torna al sito classico', 'Back to the classic site')}</button>
                     </div>
                 ) : (
                     <div className="text-xs bg-sky-50 border border-sky-200 text-sky-900 rounded-lg p-3 space-y-2">
-                        <p>Il sito pubblico usa ancora il layout classico. Qui sotto trovi le stesse sezioni pronte da personalizzare: appena ne modifichi una, l'anteprima passa al nuovo sito a sezioni.</p>
-                        <button type="button" onClick={() => updateLanding(cfg => cfg)} className="font-semibold underline underline-offset-2">Attiva il sito a sezioni</button>
+                        <p>{t("Il sito pubblico usa ancora il layout classico. Qui sotto trovi le stesse sezioni pronte da personalizzare: appena ne modifichi una, l'anteprima passa al nuovo sito a sezioni.", 'The public site still uses the classic layout. Below are the same sections ready to customise: as soon as you edit one, the preview switches to the new section-based site.')}</p>
+                        <button type="button" onClick={() => updateLanding(cfg => cfg)} className="font-semibold underline underline-offset-2">{t('Attiva il sito a sezioni', 'Turn on the section-based site')}</button>
                     </div>
                 )}
 
                 {/* ── Impostazioni globali ── */}
-                <Panel title="Impostazioni generali" defaultOpen={false}>
-                    <ToggleInput label="Prenotazioni online attive" checked={bookingOn} onChange={v => updateThemeValue('showBooking', v)} description='Mostra la sezione Prenotazioni e i pulsanti "Prenota"' />
+                <Panel title={t('Impostazioni generali', 'General settings')} defaultOpen={false}>
+                    <ToggleInput label={t('Prenotazioni online attive', 'Online reservations on')} checked={bookingOn} onChange={v => updateThemeValue('showBooking', v)} description={t('Mostra la sezione Prenotazioni e i pulsanti "Prenota"', 'Shows the Reservations section and the "Book" buttons')} />
                     <div>
-                        <p className="label-style text-sm">Palette rapide</p>
+                        <p className="label-style text-sm">{t('Palette rapide', 'Quick palettes')}</p>
                         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-1">
                             {COLOR_PRESETS.map(c => (
-                                <button key={c.label} type="button" onClick={() => applyColors(c)} className="flex items-center gap-2 p-2 rounded-lg border bg-white hover:border-gray-400 text-left" title={`Applica "${c.label}"`}>
+                                <button key={c.label} type="button" onClick={() => applyColors(c)} className="flex items-center gap-2 p-2 rounded-lg border bg-white hover:border-gray-400 text-left" title={t(`Applica "${c.label}"`, `Apply "${c.en}"`)}>
                                     <span className="flex -space-x-1 shrink-0" aria-hidden="true">
                                         {[c.bg, c.primary, c.secondary].map((x, i) => <span key={i} className="w-5 h-5 rounded-full border border-black/10" style={{ background: x }} />)}
                                     </span>
-                                    <span className="text-[11px] font-semibold text-gray-700 leading-tight">{c.label}</span>
+                                    <span className="text-[11px] font-semibold text-gray-700 leading-tight">{t(c.label, c.en)}</span>
                                 </button>
                             ))}
                         </div>
-                        <p className="text-[11px] text-gray-400 mt-1">I colori su misura si scelgono nel tab Colori.</p>
+                        <p className="text-[11px] text-gray-400 mt-1">{t('I colori su misura si scelgono nel tab Colori.', 'Custom colours are chosen in the Colours tab.')}</p>
                     </div>
-                    <SelectField label="Abbinamento font" value={g.fontPairing} onChange={v => setGlobal('fontPairing', v)} options={[
-                        ['template', 'Come da template (o font del tab Colori)'], ...FONT_PAIRINGS.map(f => [f.key, f.label] as [string, string]),
+                    <SelectField label={t('Abbinamento font', 'Font pairing')} value={g.fontPairing} onChange={v => setGlobal('fontPairing', v)} options={[
+                        ['template', t('Come da template (o font del tab Colori)', 'As in template (or Colours tab fonts)')], ...FONT_PAIRINGS.map(f => [f.key, f.label] as [string, string]),
                     ]} />
-                    <Segmented label="Animazioni" value={g.animation} onChange={v => setGlobal('animation', v)} options={[['off', 'Spente'], ['subtle', 'Delicate'], ['lively', 'Vivaci']]} />
-                    <Segmented label="Forma dei pulsanti" value={g.buttonShape} onChange={v => setGlobal('buttonShape', v)} options={[['template', 'Template'], ['square', 'Squadrati'], ['rounded', 'Arrotondati'], ['pill', 'Pillola']]} />
-                    <Segmented label="Stile delle schede" value={g.cardStyle} onChange={v => setGlobal('cardStyle', v)} options={[['template', 'Template'], ['flat', 'Piatte'], ['bordered', 'Con bordo'], ['shadow', 'Con ombra']]} />
-                    <Segmented label="Separatori tra le sezioni" value={g.dividers} onChange={v => setGlobal('dividers', v)} options={[['template', 'Template'], ['none', 'Nessuno'], ['line', 'Linea'], ['wave', 'Onda']]} />
-                    <ToggleInput label='Pulsante "Torna su"' checked={g.backToTop} onChange={v => setGlobal('backToTop', v)} />
-                    <ToggleInput label="Barra azioni sul telefono" checked={g.actionBar} onChange={v => setGlobal('actionBar', v)} description="Fissa in basso: Chiama · WhatsApp · Indicazioni · Menù (solo le voci che avete compilato)" />
-                    <p className="text-[11px] text-gray-400">Chi ha attivato "riduci movimento" sul telefono vede la pagina senza animazioni.</p>
+                    <Segmented label={t('Animazioni', 'Animations')} value={g.animation} onChange={v => setGlobal('animation', v)} options={[['off', t('Spente', 'Off')], ['subtle', t('Delicate', 'Subtle')], ['lively', t('Vivaci', 'Lively')]]} />
+                    <Segmented label={t('Forma dei pulsanti', 'Button shape')} value={g.buttonShape} onChange={v => setGlobal('buttonShape', v)} options={[['template', t('Template', 'Template')], ['square', t('Squadrati', 'Square')], ['rounded', t('Arrotondati', 'Rounded')], ['pill', t('Pillola', 'Pill')]]} />
+                    <Segmented label={t('Stile delle schede', 'Card style')} value={g.cardStyle} onChange={v => setGlobal('cardStyle', v)} options={[['template', t('Template', 'Template')], ['flat', t('Piatte', 'Flat')], ['bordered', t('Con bordo', 'Bordered')], ['shadow', t('Con ombra', 'With shadow')]]} />
+                    <Segmented label={t('Separatori tra le sezioni', 'Section dividers')} value={g.dividers} onChange={v => setGlobal('dividers', v)} options={[['template', t('Template', 'Template')], ['none', t('Nessuno', 'None')], ['line', t('Linea', 'Line')], ['wave', t('Onda', 'Wave')]]} />
+                    <ToggleInput label={t('Pulsante "Torna su"', '"Back to top" button')} checked={g.backToTop} onChange={v => setGlobal('backToTop', v)} />
+                    <ToggleInput label={t('Barra azioni sul telefono', 'Action bar on phones')} checked={g.actionBar} onChange={v => setGlobal('actionBar', v)} description={t('Fissa in basso: Chiama · WhatsApp · Indicazioni · Menù (solo le voci che avete compilato)', 'Pinned at the bottom: Call · WhatsApp · Directions · Menu (only the items you filled in)')} />
+                    <p className="text-[11px] text-gray-400">{t('Chi ha attivato "riduci movimento" sul telefono vede la pagina senza animazioni.', 'Visitors with "reduce motion" turned on see the page without animations.')}</p>
                 </Panel>
 
                 {/* ── Sezioni ── */}
                 <div>
                     <div className="flex items-center justify-between mb-2">
-                        <p className="text-xs font-bold uppercase tracking-widest text-gray-400">Sezioni ({config.sections.length}/{LIMITS.sections})</p>
+                        <p className="text-xs font-bold uppercase tracking-widest text-gray-400">{t('Sezioni', 'Sections')} ({config.sections.length}/{LIMITS.sections})</p>
                         <span className={`text-[11px] ${size > LANDING_MAX_BYTES * 0.9 ? 'text-red-600 font-semibold' : 'text-gray-400'}`}>
                             {Math.ceil(size / 1024)} / {LANDING_MAX_BYTES / 1024} KB
                         </span>
@@ -655,30 +720,30 @@ const LandingEditor: React.FC<Props> = ({ draftTheme, updateThemeValue, updateLa
                                             onDragStart={e => { setDragIdx(i); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', s.id); }}
                                             onDragEnd={() => setDragIdx(null)}
                                             className="hidden sm:inline-flex p-1.5 text-gray-300 hover:text-gray-500 cursor-grab active:cursor-grabbing"
-                                            title="Trascina per spostare"
+                                            title={t('Trascina per spostare', 'Drag to move')}
                                             aria-hidden="true"
                                         >
                                             <GripVertical className="w-4 h-4" />
                                         </span>
                                         <button type="button" onClick={() => setOpenId(open ? null : s.id)} aria-expanded={open} className="flex-1 min-w-0 text-left px-1 py-1">
-                                            <span className={`block text-sm font-semibold truncate ${s.enabled ? 'text-gray-800' : 'text-gray-400 line-through'}`}>{SECTION_META[s.type].label}</span>
+                                            <span className={`block text-sm font-semibold truncate ${s.enabled ? 'text-gray-800' : 'text-gray-400 line-through'}`}>{t(SECTION_META[s.type].label, SECTION_META_EN[s.type].label)}</span>
                                             {summary && <span className="block text-[11px] text-gray-400 truncate">{summary}</span>}
                                         </button>
-                                        <button type="button" onClick={() => patchSection(s.id, { enabled: !s.enabled })} className="p-1.5 text-gray-400 hover:text-gray-700" aria-label={s.enabled ? 'Nascondi sezione' : 'Mostra sezione'} title={s.enabled ? 'Nascondi' : 'Mostra'}>
+                                        <button type="button" onClick={() => patchSection(s.id, { enabled: !s.enabled })} className="p-1.5 text-gray-400 hover:text-gray-700" aria-label={s.enabled ? t('Nascondi sezione', 'Hide section') : t('Mostra sezione', 'Show section')} title={s.enabled ? t('Nascondi', 'Hide') : t('Mostra', 'Show')}>
                                             {s.enabled ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
                                         </button>
-                                        <button type="button" onClick={() => move(i, i - 1)} disabled={i === 0} className="p-1.5 text-gray-400 hover:text-gray-700 disabled:opacity-30" aria-label="Sposta su"><ArrowUp className="w-4 h-4" /></button>
-                                        <button type="button" onClick={() => move(i, i + 1)} disabled={i === config.sections.length - 1} className="p-1.5 text-gray-400 hover:text-gray-700 disabled:opacity-30" aria-label="Sposta giù"><ArrowDown className="w-4 h-4" /></button>
+                                        <button type="button" onClick={() => move(i, i - 1)} disabled={i === 0} className="p-1.5 text-gray-400 hover:text-gray-700 disabled:opacity-30" aria-label={t('Sposta su', 'Move up')}><ArrowUp className="w-4 h-4" /></button>
+                                        <button type="button" onClick={() => move(i, i + 1)} disabled={i === config.sections.length - 1} className="p-1.5 text-gray-400 hover:text-gray-700 disabled:opacity-30" aria-label={t('Sposta giù', 'Move down')}><ArrowDown className="w-4 h-4" /></button>
                                         <button
                                             type="button"
                                             onClick={() => updateLanding(cfg => cfg.sections.length >= LIMITS.sections ? cfg : ({ ...cfg, sections: [...cfg.sections.slice(0, i + 1), duplicateSection(s), ...cfg.sections.slice(i + 1)] }))}
                                             disabled={config.sections.length >= LIMITS.sections || !!SECTION_META[s.type].single}
                                             className="hidden sm:inline-flex p-1.5 text-gray-400 hover:text-gray-700 disabled:opacity-30"
-                                            aria-label="Duplica sezione" title="Duplica"
+                                            aria-label={t('Duplica sezione', 'Duplicate section')} title={t('Duplica', 'Duplicate')}
                                         >
                                             <Copy className="w-4 h-4" />
                                         </button>
-                                        <button type="button" onClick={() => remove(s)} className="p-1.5 text-gray-400 hover:text-red-600" aria-label="Elimina sezione" title="Elimina"><Trash2 className="w-4 h-4" /></button>
+                                        <button type="button" onClick={() => remove(s)} className="p-1.5 text-gray-400 hover:text-red-600" aria-label={t('Elimina sezione', 'Delete section')} title={t('Elimina', 'Delete')}><Trash2 className="w-4 h-4" /></button>
                                     </div>
                                     {open && (
                                         <div className="px-3 sm:px-4 pb-4 pt-1 space-y-4 border-t">
@@ -692,7 +757,7 @@ const LandingEditor: React.FC<Props> = ({ draftTheme, updateThemeValue, updateLa
                                                 disabled={config.sections.length >= LIMITS.sections || !!SECTION_META[s.type].single}
                                                 className="sm:hidden text-xs font-semibold text-gray-600 underline underline-offset-2 disabled:opacity-40"
                                             >
-                                                Duplica sezione
+                                                {t('Duplica sezione', 'Duplicate section')}
                                             </button>
                                         </div>
                                     )}
@@ -704,16 +769,16 @@ const LandingEditor: React.FC<Props> = ({ draftTheme, updateThemeValue, updateLa
                     {adding ? (
                         <div className="mt-3 border rounded-xl bg-white p-3">
                             <div className="flex items-center justify-between mb-2">
-                                <p className="text-sm font-semibold text-gray-800">Aggiungi una sezione</p>
-                                <button type="button" onClick={() => setAdding(false)} className="p-1 text-gray-400 hover:text-gray-700" aria-label="Chiudi"><X className="w-4 h-4" /></button>
+                                <p className="text-sm font-semibold text-gray-800">{t('Aggiungi una sezione', 'Add a section')}</p>
+                                <button type="button" onClick={() => setAdding(false)} className="p-1 text-gray-400 hover:text-gray-700" aria-label={t('Chiudi', 'Close')}><X className="w-4 h-4" /></button>
                             </div>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                                 {SECTION_ORDER.map(type => {
                                     const disabled = !!SECTION_META[type].single && config.sections.some(s => s.type === type);
                                     return (
                                         <button key={type} type="button" disabled={disabled} onClick={() => add(type)} className="text-left p-2.5 rounded-lg border hover:border-gray-400 disabled:opacity-40 disabled:cursor-not-allowed">
-                                            <span className="block text-sm font-semibold text-gray-800">{SECTION_META[type].label}</span>
-                                            <span className="block text-[11px] text-gray-500 leading-snug">{SECTION_META[type].description}</span>
+                                            <span className="block text-sm font-semibold text-gray-800">{t(SECTION_META[type].label, SECTION_META_EN[type].label)}</span>
+                                            <span className="block text-[11px] text-gray-500 leading-snug">{t(SECTION_META[type].description, SECTION_META_EN[type].description)}</span>
                                         </button>
                                     );
                                 })}
@@ -721,7 +786,7 @@ const LandingEditor: React.FC<Props> = ({ draftTheme, updateThemeValue, updateLa
                         </div>
                     ) : (
                         <button type="button" onClick={() => setAdding(true)} disabled={config.sections.length >= LIMITS.sections} className="btn-secondary text-sm w-full justify-center flex items-center gap-2 mt-3 disabled:opacity-50">
-                            <Plus className="w-4 h-4" /> Aggiungi sezione
+                            <Plus className="w-4 h-4" /> {t('Aggiungi sezione', 'Add section')}
                         </button>
                     )}
                 </div>

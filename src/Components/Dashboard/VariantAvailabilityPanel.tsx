@@ -5,6 +5,7 @@ import { ProductDto } from "../../types";
 import { useSetVariantAvailable } from "../../Context/DataContext";
 import { useNotification } from "../../Context/NotificationContext";
 import { formatDelta } from "./variantUtils";
+import { useT } from "../../uiLang";
 
 /**
  * Indicatore "varianti" sulla card del menu + elenco espandibile per segnare una singola scelta
@@ -16,6 +17,7 @@ const VariantAvailabilityPanel: React.FC<{ product: ProductDto }> = ({ product }
     const [busy, setBusy] = useState<string | null>(null);
     const setVariantAvailable = useSetVariantAvailable();
     const { addNotification } = useNotification();
+    const t = useT();
 
     if (groups.length === 0) return null;
     const soldOut = groups.reduce((n, g) => n + g.choices.filter(c => !c.available).length, 0);
@@ -26,8 +28,8 @@ const VariantAvailabilityPanel: React.FC<{ product: ProductDto }> = ({ product }
         const ok = await setVariantAvailable(product.id, groupId, choiceId, value);
         setBusy(null);
         addNotification(ok
-            ? { message: `${choiceName}: ${value ? "di nuovo disponibile" : "segnata esaurita"}`, type: "success" }
-            : { message: "Impossibile aggiornare la variante", type: "error" });
+            ? { message: `${choiceName}: ${value ? t("di nuovo disponibile", "available again") : t("segnata esaurita", "marked sold out")}`, type: "success" }
+            : { message: t("Impossibile aggiornare la variante", "Couldn't update the variant"), type: "error" });
     };
 
     return (
@@ -40,10 +42,10 @@ const VariantAvailabilityPanel: React.FC<{ product: ProductDto }> = ({ product }
                 title={groups.map(g => g.name).join(", ")}
             >
                 <Layers className="w-3.5 h-3.5 shrink-0" />
-                <span className="shrink-0">Varianti</span>
+                <span className="shrink-0">{t("Varianti", "Variants")}</span>
                 <span className="min-w-0 truncate font-normal text-primary-600">{groups.map(g => g.name).join(", ")}</span>
                 {soldOut > 0 && (
-                    <span className="shrink-0 ml-0.5 px-1.5 rounded-full bg-rose-500 text-white text-[10px] leading-4 whitespace-nowrap">{soldOut} esaurit{soldOut === 1 ? "a" : "e"}</span>
+                    <span className="shrink-0 ml-0.5 px-1.5 rounded-full bg-rose-500 text-white text-[10px] leading-4 whitespace-nowrap">{t(`${soldOut} esaurit${soldOut === 1 ? "a" : "e"}`, `${soldOut} sold out`)}</span>
                 )}
                 <ChevronDown className={`w-3.5 h-3.5 shrink-0 transition-transform ${open ? "rotate-180" : ""}`} />
             </button>
@@ -71,7 +73,7 @@ const VariantAvailabilityPanel: React.FC<{ product: ProductDto }> = ({ product }
                                                         <span className={`text-sm break-words ${c.available ? "text-gray-800" : "text-gray-400 line-through"}`}>{c.name}</span>
                                                         {(delta || c.isDefault) && (
                                                             <span className="block text-[11px] text-gray-400">
-                                                                {delta}{delta && c.isDefault && " · "}{c.isDefault && <span className="font-bold text-primary-600 uppercase">predefinita</span>}
+                                                                {delta}{delta && c.isDefault && " · "}{c.isDefault && <span className="font-bold text-primary-600 uppercase">{t("predefinita", "default")}</span>}
                                                             </span>
                                                         )}
                                                     </span>
@@ -79,7 +81,7 @@ const VariantAvailabilityPanel: React.FC<{ product: ProductDto }> = ({ product }
                                                         type="button"
                                                         disabled={busy === key}
                                                         onClick={() => toggle(g.id, c.id, c.name, !c.available)}
-                                                        aria-label={`${c.name}: ${c.available ? "segna esaurita" : "segna disponibile"}`}
+                                                        aria-label={`${c.name}: ${c.available ? t("segna esaurita", "mark sold out") : t("segna disponibile", "mark available")}`}
                                                         className={`shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[32px] rounded-full text-xs font-semibold transition-colors disabled:opacity-60 ${
                                                             c.available
                                                                 ? "bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
@@ -87,7 +89,7 @@ const VariantAvailabilityPanel: React.FC<{ product: ProductDto }> = ({ product }
                                                         }`}
                                                     >
                                                         {busy === key && <Loader2 className="w-3 h-3 animate-spin" />}
-                                                        {c.available ? "Disponibile" : "Esaurita"}
+                                                        {c.available ? t("Disponibile", "Available") : t("Esaurita", "Sold out")}
                                                     </button>
                                                 </li>
                                             );
@@ -95,7 +97,7 @@ const VariantAvailabilityPanel: React.FC<{ product: ProductDto }> = ({ product }
                                     </ul>
                                 </div>
                             ))}
-                            <p className="text-[11px] text-gray-400">Tocca per segnare una scelta esaurita: il prodotto resta ordinabile con le altre.</p>
+                            <p className="text-[11px] text-gray-400">{t("Tocca per segnare una scelta esaurita: il prodotto resta ordinabile con le altre.", "Tap to mark a choice sold out: the product can still be ordered with the others.")}</p>
                         </div>
                     </motion.div>
                 )}

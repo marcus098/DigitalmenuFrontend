@@ -4,6 +4,7 @@ import { XMarkIcon } from '@heroicons/react/24/solid';
 import {Table} from "../../Dashboard/Pages/TablesPage";
 import {IS_ADMIN} from "../../types";
 import {useLoginContext} from "../../Context/LoginContext";
+import {useT} from "../../uiLang";
 
 interface EditTableModalProps {
     table: Table;
@@ -17,6 +18,7 @@ const EditTableModal: React.FC<EditTableModalProps> = ({ table, onClose, onSave,
     const [name, setName] = useState(table.name);
     const [seats, setSeats] = useState(table.seats || 2);
     const { checkVariable } = useLoginContext()
+    const t = useT();
 
     // Se l'oggetto `table` cambia dall'esterno, aggiorniamo lo stato del form
     useEffect(() => {
@@ -42,8 +44,8 @@ const EditTableModal: React.FC<EditTableModalProps> = ({ table, onClose, onSave,
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
             <div className="bg-white rounded-2xl shadow-2xl p-8 max-w-md w-full">
                 <div className="flex justify-between items-center mb-6">
-                    <h2 className="text-2xl font-bold text-gray-800">Modifica Tavolo</h2>
-                    <button onClick={onClose} aria-label="Chiudi" className="text-gray-400 hover:text-gray-600">
+                    <h2 className="text-2xl font-bold text-gray-800">{t("Modifica Tavolo", "Edit Table")}</h2>
+                    <button onClick={onClose} aria-label={t("Chiudi", "Close")} className="text-gray-400 hover:text-gray-600">
                         <XMarkIcon className="w-7 h-7" />
                     </button>
                 </div>
@@ -52,7 +54,7 @@ const EditTableModal: React.FC<EditTableModalProps> = ({ table, onClose, onSave,
                 <div className="space-y-4">
                     <div>
                         <label htmlFor="tableName" className="block text-sm font-medium text-gray-700 mb-1">
-                            Nome Tavolo
+                            {t("Nome Tavolo", "Table Name")}
                         </label>
                         <input
                             id="tableName"
@@ -60,12 +62,12 @@ const EditTableModal: React.FC<EditTableModalProps> = ({ table, onClose, onSave,
                             value={name}
                             onChange={(e) => setName(e.target.value)}
                             className="w-full input-style" // Usa la classe globale definita in precedenza
-                            placeholder="Es. T1, Prive'"
+                            placeholder={t("Es. T1, Prive'", "E.g. T1, Private")}
                         />
                     </div>
                     <div>
                         <label htmlFor="tableSeats" className="block text-sm font-medium text-gray-700 mb-1">
-                            Numero Posti
+                            {t("Numero Posti", "Number of Seats")}
                         </label>
                         <input
                             id="tableSeats"
@@ -85,13 +87,13 @@ const EditTableModal: React.FC<EditTableModalProps> = ({ table, onClose, onSave,
                         onClick={handleDeleteClick}
                         className="text-red-600 font-semibold hover:bg-red-50 px-4 py-2 rounded-lg transition-colors"
                     >
-                        Elimina Tavolo
+                        {t("Elimina Tavolo", "Delete Table")}
                     </button>}
 
                     {/* Pulsanti Annulla e Salva a destra */}
                     <div className="flex justify-end gap-4">
-                        <button onClick={onClose} className="btn-secondary">Annulla</button>
-                        <button onClick={handleSaveClick} className="btn-primary">Salva Modifiche</button>
+                        <button onClick={onClose} className="btn-secondary">{t("Annulla", "Cancel")}</button>
+                        <button onClick={handleSaveClick} className="btn-primary">{t("Salva Modifiche", "Save Changes")}</button>
                     </div>
                 </div>
             </div>

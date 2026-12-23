@@ -1,4 +1,5 @@
 import {getTabletTicketApi} from "./printApi";
+import {tr} from "../uiLang";
 
 /**
  * Stampa dal tablet Android tramite l'app RawBT (ru.a402d.rawbtprinter): il browser apre un intent con i byte
@@ -72,8 +73,8 @@ export const prefetch = async (comandId: string, reprint = false): Promise<Fetch
         cacheTicket(ticketKey(comandId, reprint), res.data.escposBase64);
         return {kind: 'ok', b64: res.data.escposBase64, tickets: res.data.tickets};
     }
-    if (res.status === 409) return {kind: 'error', message: "Comanda non stampabile (cancellata o in attesa di pagamento)"};
-    return {kind: 'error', message: "Errore preparazione stampa"};
+    if (res.status === 409) return {kind: 'error', message: tr("Comanda non stampabile (cancellata o in attesa di pagamento)", "Ticket cannot be printed (cancelled or awaiting payment)")};
+    return {kind: 'error', message: tr("Errore preparazione stampa", "Error preparing the print")};
 };
 
 export type PrintOutcome = 'printed' | 'deferred' | 'empty' | 'error';

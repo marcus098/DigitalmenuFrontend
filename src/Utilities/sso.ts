@@ -1,6 +1,8 @@
 // Accesso con Account Axiom (SSO): il login parte dal backend, che rimanda ad Account Axiom e poi torna
 // su /sso/callback (dominio principale) con un codice monouso da scambiare con la sessione dell'app.
 
+import { tr } from '../uiLang';
+
 /** Base delle API principali (la stessa di api.ts). */
 const apiBase = (): string =>
     String(process.env.REACT_APP_API_URL || process.env.REACT_APP_BACKEND_URL_BASE || '').replace(/\/+$/, '');
@@ -28,11 +30,11 @@ export function ssoLoginUrl(from?: string | null, silent = false): string {
 
 /** Messaggi per /login?sso_error=<codice>. */
 export const SSO_ERRORS: Record<string, string> = {
-    no_access: 'Il tuo account SSO non è abilitato a questo servizio. Chiedi l’abilitazione a chi gestisce il tuo account.',
-    not_linked: 'Nessun account è collegato a questa email. Chiedi al titolare del locale di invitarti oppure contattaci.',
-    disabled: 'Il tuo account o il locale è bloccato. Contatta il titolare del locale o il supporto.',
-    login_required: 'Accedi con SSO per continuare.',
-    failed: 'Accesso con SSO non riuscito. Riprova.',
+    get no_access() { return tr('Il tuo account SSO non è abilitato a questo servizio. Chiedi l’abilitazione a chi gestisce il tuo account.', 'Your SSO account is not enabled for this service. Ask whoever manages your account to enable it.'); },
+    get not_linked() { return tr('Nessun account è collegato a questa email. Chiedi al titolare del locale di invitarti oppure contattaci.', 'No account is linked to this email. Ask the venue owner to invite you, or contact us.'); },
+    get disabled() { return tr('Il tuo account o il locale è bloccato. Contatta il titolare del locale o il supporto.', 'Your account or the venue is blocked. Contact the venue owner or support.'); },
+    get login_required() { return tr('Accedi con SSO per continuare.', 'Sign in with SSO to continue.'); },
+    get failed() { return tr('Accesso con SSO non riuscito. Riprova.', 'SSO sign-in failed. Please try again.'); },
 };
 
 export const ssoErrorMessage = (code: string | null | undefined): string | null =>

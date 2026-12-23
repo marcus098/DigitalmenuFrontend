@@ -1,8 +1,10 @@
 import React, { useEffect } from 'react';
 import { useNotification } from "../Context/NotificationContext";
+import { useT } from "../uiLang";
 
 const NotificationDisplay: React.FC = () => {
     const { notifications, removeNotification } = useNotification();
+    const t = useT();
 
     useEffect(() => {
         // Set up timers for all notifications
@@ -38,6 +40,7 @@ const NotificationDisplay: React.FC = () => {
                         {/* Optionally you can add a close button */}
                         <button
                             onClick={() => removeNotification(index)}
+                            aria-label={t('Chiudi', 'Close')}
                             className="ml-4 text-white hover:text-gray-200"
                         >
                             &#10005;

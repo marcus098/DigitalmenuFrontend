@@ -6,6 +6,7 @@ import {CategoryDto, IS_ADMIN} from "../types";
 import { useHistory } from "../Context/HistoryContext";
 import PillToggle from "./Dashboard/PillToggle";
 import {useLoginContext} from "../Context/LoginContext";
+import { useT } from "../uiLang";
 
 interface CategoryCardProps {
     category: CategoryDto;
@@ -23,6 +24,7 @@ const CategoryCard: React.FC<CategoryCardProps> = ({
     const defaultImage = "/noImage.jpg"; // Fallback se non c'è immagine
     const categoryImage = category.image ? process.env.REACT_APP_BUCKET_URL + category.image : defaultImage;
     const { checkVariable } = useLoginContext()
+    const t = useT();
 
     return (
         <div className={`rounded-xl shadow-lg flex flex-col transition-all duration-300 ${
@@ -47,7 +49,7 @@ const CategoryCard: React.FC<CategoryCardProps> = ({
             <div className="px-4 pb-4 space-y-4 border-t border-gray-100 pt-4">
                 {/* Pill Toggle per la disponibilità */}
                 <PillToggle
-                    label="Disponibile"
+                    label={t("Disponibile", "Available")}
                     enabled={category.available}
                     onChange={(value) => handleAvailable(category.id, value)}
                 />
@@ -55,7 +57,7 @@ const CategoryCard: React.FC<CategoryCardProps> = ({
                 <div className="flex items-center justify-end space-x-2 pt-2">
                     <button
                         className="p-3 rounded-full text-gray-500 hover:bg-gray-100 hover:text-primary transition"
-                        title="Modifica"
+                        title={t("Modifica", "Edit")}
                         onClick={() => navigateWithHistory(`/${localname}/Dashboard/Category/${category.id}`)}
                     >
                         <Pencil size={18} />
@@ -63,7 +65,7 @@ const CategoryCard: React.FC<CategoryCardProps> = ({
                     {checkVariable(IS_ADMIN) &&
                         <button
                             className="p-3 rounded-full text-gray-500 hover:bg-red-50 hover:text-red-500 transition"
-                            title="Elimina"
+                            title={t("Elimina", "Delete")}
                             onClick={() => deleteCategory(category.id, category.name)}
                         >
                             <Trash2 size={18} />

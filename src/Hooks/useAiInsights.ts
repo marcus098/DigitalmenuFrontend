@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { getAiInsightsApi, getAiStatusApi, refreshAiInsightApi } from '../Utilities/api';
 import { AiInsight, AiInsightRefreshKind, AiInsightsResponse } from '../types';
+import { tr } from '../uiLang';
 
 export type AiInsightKey = 'daily' | 'weekly' | 'menuTips';
 
@@ -73,7 +74,7 @@ export const useAiInsights = (enabled: boolean, keys: AiInsightKey[]) => {
         } else if (r.status === 403 || r.status === 404) {
             setAvailable(false);
         } else {
-            setLoadError(r.message || 'Impossibile caricare il riepilogo');
+            setLoadError(r.message || tr('Impossibile caricare il riepilogo', 'Could not load the summary'));
         }
         setLoading(false);
         setLoadTick(t => t + 1);
@@ -122,7 +123,7 @@ export const useAiInsights = (enabled: boolean, keys: AiInsightKey[]) => {
             setPollTimedOut(false);
             setData(d => ({ ...(d ?? { aiEnabled: false, daily: null, weekly: null, menuTips: null }), [key]: insight }));
         } else {
-            setErrors(e => ({ ...e, [key]: r.message || 'Impossibile aggiornare il riepilogo' }));
+            setErrors(e => ({ ...e, [key]: r.message || tr('Impossibile aggiornare il riepilogo', 'Could not refresh the summary') }));
         }
     }, []);
 

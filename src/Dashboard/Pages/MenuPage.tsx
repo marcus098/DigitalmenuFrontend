@@ -10,6 +10,7 @@ import DeletePopup from "../../Components/DeletePopup";
 import { useHistory } from "../../Context/HistoryContext";
 import CustomLoading from "../../Components/CustomLoading";
 import { GripVerticalIcon, Search, Plus } from "lucide-react";
+import { useT } from "../../uiLang";
 // Stesso breakpoint "md" di Tailwind: sopra la lista categorie è verticale, sotto orizzontale.
 // La direzione del Droppable deve coincidere col layout reale, altrimenti il D&D calcola
 // le posizioni sull'asse sbagliato (elementi che "spariscono" o finiscono in posti casuali).
@@ -48,6 +49,7 @@ const MenuPage: React.FC = () => {
     // Il cameriere può solo segnare i prodotti esauriti: niente aggiunte, modifiche o riordino
     const { checkVariable } = useLoginContext();
     const isAdmin = checkVariable(IS_ADMIN);
+    const t = useT();
 
     const sortedCategories = useMemo(
         () => [...Array.from(categoriesMap.values())].sort((a, b) => a.progressiveNumber - b.progressiveNumber),
@@ -132,7 +134,7 @@ const MenuPage: React.FC = () => {
                       - Desktop: Una sidebar verticale fissa
                     */}
                     <div className="md:w-64 flex-shrink-0 p-3 md:p-4 bg-white md:border-r border-b md:border-b-0 border-gray-200">
-                        <h2 className="text-xl font-bold text-gray-800 mb-4 hidden md:block">Categorie</h2>
+                        <h2 className="text-xl font-bold text-gray-800 mb-4 hidden md:block">{t("Categorie", "Categories")}</h2>
 
                         {/* Contenitore Droppable per le categorie.
                           - direction="horizontal" per permettere lo scroll e D&D su mobile
@@ -155,7 +157,7 @@ const MenuPage: React.FC = () => {
                                                             window.location.hash = cat.id + ""
                                                         }
                                                     }
-                                                    title={isAdmin ? "Trascina per riordinare" : undefined}
+                                                    title={isAdmin ? t("Trascina per riordinare", "Drag to reorder") : undefined}
                                                     className={`flex items-center justify-between p-3 rounded-lg ${isAdmin ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer'} select-none transition-colors flex-shrink-0 md:flex-shrink-1 ${selectedCategory === cat.id ? 'bg-primary text-white shadow' : 'bg-gray-100 hover:bg-gray-200'} ${snapshot.isDragging ? 'shadow-lg ring-2 ring-primary/40' : ''}`}
                                                 >
                                                     <span className="font-semibold text-sm md:text-base whitespace-nowrap md:whitespace-normal">{cat.name}</span>
@@ -172,7 +174,7 @@ const MenuPage: React.FC = () => {
                                         className="flex-shrink-0 md:flex-shrink-1 flex items-center justify-center p-3 rounded-lg border-2 border-dashed border-gray-300 text-gray-500 hover:text-primary hover:border-primary cursor-pointer transition-colors"
                                     >
                                         <Plus className="w-5 h-5 mr-1" />
-                                        <span className="font-semibold text-sm md:text-base">Nuova</span>
+                                        <span className="font-semibold text-sm md:text-base">{t("Nuova", "New")}</span>
                                     </div>}
                                 </div>
                             )}
@@ -189,13 +191,13 @@ const MenuPage: React.FC = () => {
                                     <div className="flex items-center gap-2 md:gap-4 w-full md:w-auto">
                                         <div className="relative flex-1">
                                             <Search className="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2"/>
-                                            <input type="text" placeholder="Cerca..." value={searchTerm} onChange={e => setSearchTerm(e.target.value)}
+                                            <input type="text" placeholder={t("Cerca...", "Search...")} value={searchTerm} onChange={e => setSearchTerm(e.target.value)}
                                                    className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-primary/50"/>
                                         </div>
-                                        {isAdmin && <button aria-label="Aggiungi prodotto" onClick={() => navigateWithHistory((`/${localname}/Dashboard/AddProduct#${selectedCategory}`) + (window.location.hash.replace('#', '').trim() !== "" ? window.location.hash : ""))}
+                                        {isAdmin && <button aria-label={t("Aggiungi prodotto", "Add product")} onClick={() => navigateWithHistory((`/${localname}/Dashboard/AddProduct#${selectedCategory}`) + (window.location.hash.replace('#', '').trim() !== "" ? window.location.hash : ""))}
                                                 className="bg-primary text-white p-2.5 rounded-lg shadow-md hover:bg-primary-dark font-semibold">
                                             <Plus className="w-6 h-6 md:hidden"/>
-                                            <span className="hidden md:block">Aggiungi Prodotto</span>
+                                            <span className="hidden md:block">{t("Aggiungi Prodotto", "Add Product")}</span>
                                         </button>}
                                     </div>
                                 </div>
@@ -224,7 +226,7 @@ const MenuPage: React.FC = () => {
                             </>
                         ) : (
                             <div className="flex items-center justify-center h-full">
-                                <p className="text-gray-500">Seleziona una categoria per iniziare.</p>
+                                <p className="text-gray-500">{t("Seleziona una categoria per iniziare.", "Select a category to get started.")}</p>
                             </div>
                         )}
                     </main>

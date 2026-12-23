@@ -20,6 +20,7 @@ import { defaultVariantsDelta, lineUnitPrice } from '../../Components/Dashboard/
 import DeliveryInfo, { PaymentChip } from '../../Components/Dashboard/delivery/DeliveryInfo';
 import PaymentActionDialog, { isRefundablePayment, isVoidable } from '../../Components/Dashboard/PaymentActionDialog';
 import { deliveryFeeCents, deliveryTimeLabel, getDelivery, isDeliveryComand, slotTimeLabel } from '../../Components/Dashboard/delivery/deliveryUtils';
+import { getUiLang, tr, useT, useUiLang } from '../../uiLang';
 
 // Caricato solo quando si apre lo scanner della tessera
 const QrCameraScanner = React.lazy(() => import('../../Components/QrCameraScanner'));
@@ -29,14 +30,17 @@ const QrCameraScanner = React.lazy(() => import('../../Components/QrCameraScanne
 // Prezzo unitario calcolato dal server (formato + varianti + extra); fallback per le comande vecchie
 const itemUnitPrice = (p: Product) => lineUnitPrice(p);
 
+// Locale della lingua dell'interfaccia, letto al momento della chiamata (render)
+const uiLocale = () => (getUiLang() === 'en' ? 'en-GB' : 'it-IT');
+
 const formatEur = (n: number) =>
-    new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' }).format(n);
+    new Intl.NumberFormat(uiLocale(), { style: 'currency', currency: 'EUR' }).format(n);
 
 const formatEurCents = (c: number) =>
-    new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' }).format(c / 100);
+    new Intl.NumberFormat(uiLocale(), { style: 'currency', currency: 'EUR' }).format(c / 100);
 
 const formatTime = (iso: string) =>
-    new Date(iso).toLocaleString('it-IT', {
+    new Date(iso).toLocaleString(uiLocale(), {
         day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit',
     });
 
@@ -56,8 +60,8 @@ const comandLabel = (c: Comand, tablesMap: Map<number, { name: string }>): strin
         const t = tablesMap.get(c.idTable);
         return tableLabel(t?.name, c.idTable);
     }
-    if (isDeliveryComand(c) || c.comandWaiterType === 'HOME' || c.address) return `Domicilio${c.name ? ` · ${c.name}` : ''}`;
-    return `Asporto${c.name ? ` · ${c.name}` : ''}`;
+    if (isDeliveryComand(c) || c.comandWaiterType === 'HOME' || c.address) return `${tr('Domicilio', 'Delivery')}${c.name ? ` · ${c.name}` : ''}`;
+    return `${tr('Asporto', 'Takeaway')}${c.name ? ` · ${c.name}` : ''}`;
 };
 
 // Consegna a domicilio: la tariffa entra nel totale (riga "Consegna")
@@ -80,6 +84,9 @@ const STATUS_BADGE: Record<string, string> = {
 };
 const STATUS_LABEL: Record<string, string> = {
     AWAIT: 'In attesa', PENDING: 'In attesa', PROGRESS: 'In preparazione', COMPLETED: 'Servito · da incassare',
+};
+const STATUS_LABEL_EN: Record<string, string> = {
+    AWAIT: 'Waiting', PENDING: 'Waiting', PROGRESS: 'Preparing', COMPLETED: 'Served · to collect',
 };
 
 const KIND_ICON: Record<ComandKind, React.FC<{ className?: string }>> = {
@@ -171,6 +178,7 @@ const LoyaltySection: React.FC<{
     loyalty: LoyaltySettings | null;
 }> = ({ state, onChange, earned, cardAmt, loyalty }) => {
     const { addNotification } = useNotification();
+    const t = useT();
     const [open, setOpen] = useState(false);
     const [code, setCode] = useState('');
     const [scanning, setScanning] = useState(false);
@@ -189,7 +197,7 @@ const LoyaltySection: React.FC<{
             onChange({ ...state, card: res.data.data, earn: true, redeemStamps: false, pointsToUse: 0, pointsValue: '' });
             setCode('');
         } else {
-            addNotification({ type: 'warning', message: 'Tessera non trovata' });
+            addNotification({ type: 'warning', message: t('Tessera non trovata', 'Card not found') });
         }
     };
 
@@ -200,7 +208,7 @@ const LoyaltySection: React.FC<{
             <button onClick={() => setOpen(true)}
                     className="w-full flex items-center justify-center gap-2 py-2 rounded-xl border border-dashed border-gray-200 text-sm font-semibold text-gray-500 hover:border-primary hover:text-primary transition-colors">
                 <CreditCardIcon className="w-4 h-4" />
-                Collega tessera fedeltà
+                {t('Collega tessera fedeltà', 'Link loyalty card')}
             </button>
         );
     }
@@ -209,17 +217,17 @@ const LoyaltySection: React.FC<{
         return (
             <div className="border border-gray-200 rounded-xl p-3 space-y-2">
                 {scanning ? (
-                    <React.Suspense fallback={<p className="text-xs text-gray-400 text-center py-6">Avvio fotocamera…</p>}>
+                    <React.Suspense fallback={<p className="text-xs text-gray-400 text-center py-6">{t('Avvio fotocamera…', 'Starting camera…')}</p>}>
                         <QrCameraScanner
                             onCode={text => lookup(text)}
                             onError={() => {
                                 setScanning(false);
-                                addNotification({ type: 'error', message: 'Impossibile avviare la fotocamera' });
+                                addNotification({ type: 'error', message: t('Impossibile avviare la fotocamera', 'Could not start the camera') });
                             }}
                             style={{ width: '100%', borderRadius: '12px' }}
                         />
                         <button onClick={() => setScanning(false)} className="w-full text-xs text-gray-500 font-semibold py-1">
-                            Annulla scansione
+                            {t('Annulla scansione', 'Cancel scan')}
                         </button>
                     </React.Suspense>
                 ) : (
@@ -229,18 +237,18 @@ const LoyaltySection: React.FC<{
                             value={code}
                             onChange={e => setCode(e.target.value)}
                             onKeyDown={e => { if (e.key === 'Enter') lookup(code); }}
-                            placeholder="Codice tessera"
+                            placeholder={t('Codice tessera', 'Card code')}
                             className="flex-1 min-w-0 text-sm uppercase border border-gray-200 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-primary/30"
                         />
                         <button onClick={() => lookup(code)} disabled={loading || !code.trim()}
                                 className="px-3 py-1.5 rounded-lg bg-primary text-white text-xs font-bold disabled:opacity-50">
-                            {loading ? '…' : 'Cerca'}
+                            {loading ? '…' : t('Cerca', 'Search')}
                         </button>
-                        <button onClick={() => setScanning(true)} title="Scansiona QR" aria-label="Scansiona QR"
+                        <button onClick={() => setScanning(true)} title={t('Scansiona QR', 'Scan QR')} aria-label={t('Scansiona QR', 'Scan QR')}
                                 className="p-1.5 rounded-lg bg-gray-100 text-gray-600 hover:bg-gray-200">
                             <QrCodeIcon className="w-5 h-5" />
                         </button>
-                        <button onClick={() => setOpen(false)} title="Chiudi" aria-label="Chiudi"
+                        <button onClick={() => setOpen(false)} title={t('Chiudi', 'Close')} aria-label={t('Chiudi', 'Close')}
                                 className="p-1.5 text-gray-400 hover:text-gray-600">
                             <XMarkIcon className="w-4 h-4" />
                         </button>
@@ -261,11 +269,11 @@ const LoyaltySection: React.FC<{
                     </p>
                     <p className="text-xs text-gray-500">
                         {card.typePoints
-                            ? `${card.actualValue} punti · 1 punto ogni ${formatEur(card.priceForPoint)}`
-                            : `${card.actualValue} / ${card.scope} visite`}
+                            ? t(`${card.actualValue} punti · 1 punto ogni ${formatEur(card.priceForPoint)}`, `${card.actualValue} points · 1 point every ${formatEur(card.priceForPoint)}`)
+                            : t(`${card.actualValue} / ${card.scope} visite`, `${card.actualValue} / ${card.scope} visits`)}
                     </p>
                 </div>
-                <button onClick={unlink} title="Scollega tessera" aria-label="Scollega tessera"
+                <button onClick={unlink} title={t('Scollega tessera', 'Unlink card')} aria-label={t('Scollega tessera', 'Unlink card')}
                         className="p-1.5 text-gray-400 hover:text-gray-600">
                     <XMarkIcon className="w-4 h-4" />
                 </button>
@@ -276,10 +284,10 @@ const LoyaltySection: React.FC<{
                     <input type="checkbox" className="mt-0.5" checked={state.redeemStamps}
                            onChange={e => onChange({ ...state, redeemStamps: e.target.checked, earn: !e.target.checked })} />
                     <span>
-                        <span className="font-semibold text-green-700">Premio disponibile: riscatta</span>
+                        <span className="font-semibold text-green-700">{t('Premio disponibile: riscatta', 'Reward available: redeem')}</span>
                         <span className="block text-xs text-gray-500">
-                            {loyalty?.stampsPrize ? `Premio: ${loyalty.stampsPrize}. ` : ''}
-                            Azzera le {card.scope} visite. Applica il premio con lo sconto o il prezzo finale.
+                            {loyalty?.stampsPrize ? t(`Premio: ${loyalty.stampsPrize}. `, `Reward: ${loyalty.stampsPrize}. `) : ''}
+                            {t(`Azzera le ${card.scope} visite. Applica il premio con lo sconto o il prezzo finale.`, `Resets the ${card.scope} visits. Apply the reward with the discount or the final price.`)}
                         </span>
                     </span>
                 </label>
@@ -287,18 +295,18 @@ const LoyaltySection: React.FC<{
 
             {card.typePoints && card.actualValue > 0 && (
                 <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-xs text-gray-500">Usa</span>
+                    <span className="text-xs text-gray-500">{t('Usa', 'Use')}</span>
                     <input type="number" min={0} max={card.actualValue} value={state.pointsToUse || ''} placeholder="0"
                            onChange={e => onChange({ ...state, pointsToUse: Math.max(0, Math.min(card.actualValue, Math.floor(Number(e.target.value) || 0))) })}
                            className="w-16 text-sm text-center border border-gray-200 rounded-lg py-1 focus:outline-none focus:ring-2 focus:ring-primary/30" />
                     {loyalty?.pointValue != null ? (
                         <span className="text-xs text-gray-500">
-                            punti = <b className="text-gray-800">{formatEur(cardAmt)}</b> di sconto
-                            <span className="block">1 punto = {formatEur(loyalty.pointValue)}</span>
+                            {t('punti =', 'points =')} <b className="text-gray-800">{formatEur(cardAmt)}</b> {t('di sconto', 'discount')}
+                            <span className="block">{t('1 punto =', '1 point =')} {formatEur(loyalty.pointValue)}</span>
                         </span>
                     ) : (
                         <>
-                            <span className="text-xs text-gray-500">punti, valore €</span>
+                            <span className="text-xs text-gray-500">{t('punti, valore €', 'points, value €')}</span>
                             <input type="text" inputMode="decimal" value={state.pointsValue} placeholder="0,00"
                                    disabled={state.pointsToUse <= 0}
                                    onChange={e => onChange({ ...state, pointsValue: e.target.value.replace(/[^0-9.,]/g, '') })}
@@ -306,7 +314,7 @@ const LoyaltySection: React.FC<{
                         </>
                     )}
                     {state.discountMode === 'final' && state.pointsToUse > 0 && (
-                        <p className="w-full text-xs text-gray-500">Con il prezzo finale lo sconto tessera è già compreso nell'importo digitato.</p>
+                        <p className="w-full text-xs text-gray-500">{t("Con il prezzo finale lo sconto tessera è già compreso nell'importo digitato.", 'With the final price the card discount is already included in the amount entered.')}</p>
                     )}
                 </div>
             )}
@@ -315,12 +323,12 @@ const LoyaltySection: React.FC<{
                 <input type="checkbox" checked={state.earn} onChange={e => onChange({ ...state, earn: e.target.checked })} />
                 <span className="text-gray-700">
                     {card.typePoints
-                        ? <>Accredita <b>{earned}</b> {earned === 1 ? 'punto' : 'punti'} alla chiusura</>
+                        ? <>{t('Accredita', 'Credit')} <b>{earned}</b> {earned === 1 ? t('punto', 'point') : t('punti', 'points')} {t('alla chiusura', 'on closing')}</>
                         : prizeReady && !state.redeemStamps
-                            ? 'Conta la visita (tessera già completa: riscatta il premio)'
+                            ? t('Conta la visita (tessera già completa: riscatta il premio)', 'Count the visit (card already full: redeem the reward)')
                             : earned === 0 && loyalty?.minSpendForVisit
-                                ? `Conta la visita (spesa minima ${formatEur(loyalty.minSpendForVisit)}: non raggiunta)`
-                                : 'Conta 1 visita alla chiusura'}
+                                ? t(`Conta la visita (spesa minima ${formatEur(loyalty.minSpendForVisit)}: non raggiunta)`, `Count the visit (minimum spend ${formatEur(loyalty.minSpendForVisit)}: not reached)`)
+                                : t('Conta 1 visita alla chiusura', 'Count 1 visit on closing')}
                 </span>
             </label>
         </div>
@@ -345,6 +353,7 @@ interface PanelProps {
 const CheckoutPanel: React.FC<PanelProps> = ({
     comand, label, state, onChange, onClose, onConfirm, confirming, productsMap, loyalty,
 }) => {
+    const t = useT();
     const [addMode, setAddMode] = useState(false);
     const [search,  setSearch]  = useState('');
 
@@ -430,7 +439,7 @@ const CheckoutPanel: React.FC<PanelProps> = ({
                     <h2 className="text-lg font-black text-gray-900">{label}</h2>
                     <p className="text-xs text-gray-400">{formatTime(comand.createdAt)}</p>
                 </div>
-                <button onClick={onClose} aria-label="Chiudi"
+                <button onClick={onClose} aria-label={t('Chiudi', 'Close')}
                         className="p-2 rounded-xl hover:bg-gray-100 transition-colors text-gray-400 hover:text-gray-700">
                     <XMarkIcon className="w-5 h-5" />
                 </button>
@@ -500,7 +509,7 @@ const CheckoutPanel: React.FC<PanelProps> = ({
                 {state.extras.length > 0 && (
                     <>
                         <p className="text-[10px] font-bold uppercase tracking-widest text-primary pt-2 px-1">
-                            Aggiunte in cassa
+                            {t('Aggiunte in cassa', 'Added at the till')}
                         </p>
                         {state.extras.map(e => (
                             <div key={e.uid}
@@ -533,9 +542,9 @@ const CheckoutPanel: React.FC<PanelProps> = ({
                 {/* Tariffa di consegna (non modificabile in cassa) */}
                 {delivery && (
                     <div className="flex items-center gap-3 p-3 rounded-xl border border-violet-100 bg-violet-50/50">
-                        <p className="flex-1 text-sm font-semibold text-gray-800">Consegna</p>
+                        <p className="flex-1 text-sm font-semibold text-gray-800">{t('Consegna', 'Delivery')}</p>
                         <p className="text-sm font-bold w-16 text-right text-gray-700">
-                            {deliveryFee(comand) > 0 ? formatEur(deliveryFee(comand)) : 'Gratis'}
+                            {deliveryFee(comand) > 0 ? formatEur(deliveryFee(comand)) : t('Gratis', 'Free')}
                         </p>
                     </div>
                 )}
@@ -548,7 +557,7 @@ const CheckoutPanel: React.FC<PanelProps> = ({
                             <input
                                 autoFocus
                                 type="text"
-                                placeholder="Cerca prodotto da aggiungere…"
+                                placeholder={t('Cerca prodotto da aggiungere…', 'Search product to add…')}
                                 value={search}
                                 onChange={e => setSearch(e.target.value)}
                                 className="flex-1 bg-transparent text-sm focus:outline-none placeholder-gray-400"
@@ -557,13 +566,13 @@ const CheckoutPanel: React.FC<PanelProps> = ({
                                 onClick={() => { setAddMode(false); setSearch(''); }}
                                 className="text-xs text-gray-400 hover:text-gray-600 font-medium"
                             >
-                                Chiudi
+                                {t('Chiudi', 'Close')}
                             </button>
                         </div>
                         {search.trim() === '' ? (
-                            <p className="text-center text-xs text-gray-400 py-6">Digita per cercare</p>
+                            <p className="text-center text-xs text-gray-400 py-6">{t('Digita per cercare', 'Type to search')}</p>
                         ) : filteredProducts.length === 0 ? (
-                            <p className="text-center text-xs text-gray-400 py-6">Nessun prodotto trovato</p>
+                            <p className="text-center text-xs text-gray-400 py-6">{t('Nessun prodotto trovato', 'No products found')}</p>
                         ) : (
                             <div className="divide-y divide-gray-50 max-h-52 overflow-y-auto">
                                 {filteredProducts.map(product => (
@@ -592,7 +601,7 @@ const CheckoutPanel: React.FC<PanelProps> = ({
                         className="w-full flex items-center justify-center gap-2 py-2.5 border-2 border-dashed border-gray-200 rounded-xl text-sm font-semibold text-gray-400 hover:border-primary hover:text-primary transition-colors mt-1"
                     >
                         <PlusIcon className="w-4 h-4" />
-                        Aggiungi articolo
+                        {t('Aggiungi articolo', 'Add item')}
                     </button>
                 )}
             </div>
@@ -605,16 +614,16 @@ const CheckoutPanel: React.FC<PanelProps> = ({
 
                 {comand.paid && (
                     <p className="text-xs text-green-700 bg-green-50 rounded-lg px-3 py-2">
-                        Pagato online: l'incasso è già registrato nei pagamenti. Chiudendo il conto non verrà contato due volte.
+                        {t("Pagato online: l'incasso è già registrato nei pagamenti. Chiudendo il conto non verrà contato due volte.", 'Paid online: the payment is already recorded. Closing the bill will not count it twice.')}
                     </p>
                 )}
 
                 {/* Sconto: percentuale oppure prezzo finale */}
                 <div className="space-y-2">
                     <div className="flex items-center gap-2">
-                        <span className="text-sm text-gray-500 mr-1">Sconto</span>
+                        <span className="text-sm text-gray-500 mr-1">{t('Sconto', 'Discount')}</span>
                         <div className="flex gap-1 bg-gray-100 rounded-lg p-0.5">
-                            {([['pct', 'Percentuale'], ['final', 'Prezzo finale']] as [DiscountMode, string][]).map(([m, lbl]) => (
+                            {([['pct', t('Percentuale', 'Percentage')], ['final', t('Prezzo finale', 'Final price')]] as [DiscountMode, string][]).map(([m, lbl]) => (
                                 <button key={m} onClick={() => setMode(m)}
                                         className={`px-2.5 py-1 rounded-md text-xs font-bold transition-colors ${
                                             state.discountMode === m ? 'bg-white text-primary shadow-sm' : 'text-gray-500 hover:text-gray-700'
@@ -660,7 +669,7 @@ const CheckoutPanel: React.FC<PanelProps> = ({
                                     value={state.finalPrice}
                                     onChange={e => onChange({ ...state, finalPrice: e.target.value.replace(/[^0-9.,]/g, '') })}
                                     className={`w-28 text-base font-bold pl-6 pr-2 py-1.5 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30 ${finalInvalid ? 'border-red-300' : 'border-gray-200'}`}
-                                    aria-label="Prezzo finale"
+                                    aria-label={t('Prezzo finale', 'Final price')}
                                 />
                             </div>
                             {roundSuggestions.map(v => (
@@ -677,20 +686,20 @@ const CheckoutPanel: React.FC<PanelProps> = ({
                 {/* Total breakdown */}
                 <div className="bg-gray-50 rounded-xl px-4 py-3 space-y-1.5">
                     <div className="flex justify-between text-sm text-gray-500">
-                        <span>Subtotale</span>
+                        <span>{t('Subtotale', 'Subtotal')}</span>
                         <span>{formatEur(subtotal)}</span>
                     </div>
                     {state.discountMode === 'pct' ? (
                         <>
                             {totals.pctAmt > 0 && (
                                 <div className="flex justify-between text-sm text-red-500">
-                                    <span>Sconto ({state.discountPct}%)</span>
+                                    <span>{t('Sconto', 'Discount')} ({state.discountPct}%)</span>
                                     <span>− {formatEur(totals.pctAmt)}</span>
                                 </div>
                             )}
                             {totals.cardAmt > 0 && (
                                 <div className="flex justify-between text-sm text-red-500">
-                                    <span>Sconto tessera ({state.pointsToUse} punti)</span>
+                                    <span>{t('Sconto tessera', 'Card discount')} ({state.pointsToUse} {t('punti', 'points')})</span>
                                     <span>− {formatEur(totals.cardAmt)}</span>
                                 </div>
                             )}
@@ -698,22 +707,22 @@ const CheckoutPanel: React.FC<PanelProps> = ({
                     ) : !finalInvalid && totals.adjustment !== 0 && (
                         <div className={`flex justify-between text-sm ${totals.adjustment > 0 ? 'text-red-500' : 'text-amber-600'}`}>
                             <span>
-                                {totals.adjustment > 0 ? 'Sconto' : 'Maggiorazione'}
-                                {subtotal > 0 && ` (${Math.abs(totals.adjustment / subtotal * 100).toLocaleString('it-IT', { maximumFractionDigits: 1 })}%)`}
+                                {totals.adjustment > 0 ? t('Sconto', 'Discount') : t('Maggiorazione', 'Surcharge')}
+                                {subtotal > 0 && ` (${Math.abs(totals.adjustment / subtotal * 100).toLocaleString(uiLocale(), { maximumFractionDigits: 1 })}%)`}
                             </span>
                             <span>{totals.adjustment > 0 ? '−' : '+'} {formatEur(Math.abs(totals.adjustment))}</span>
                         </div>
                     )}
                     <div className="flex justify-between font-black text-lg text-gray-900 pt-1.5 border-t border-gray-200">
-                        <span>Totale</span>
+                        <span>{t('Totale', 'Total')}</span>
                         <span className="text-primary">{formatEur(total)}</span>
                     </div>
                 </div>
 
                 {/* Metodo di pagamento (facoltativo, solo per lo storico: il pagamento avviene sul terminale del locale) */}
                 <div className="flex items-center gap-1.5 flex-wrap">
-                    <span className="text-xs text-gray-500 mr-1">Pagato con</span>
-                    {([['CASH', 'Contanti'], ['CARD', 'Carta'], ['OTHER', 'Altro']] as const).map(([key, label]) => (
+                    <span className="text-xs text-gray-500 mr-1">{t('Pagato con', 'Paid with')}</span>
+                    {([['CASH', t('Contanti', 'Cash')], ['CARD', t('Carta', 'Card')], ['OTHER', t('Altro', 'Other')]] as const).map(([key, label]) => (
                         <button
                             key={key}
                             type="button"
@@ -733,7 +742,7 @@ const CheckoutPanel: React.FC<PanelProps> = ({
                         onClick={() => onChange(freshState())}
                         className="flex-1 py-2.5 rounded-xl border border-gray-200 text-sm font-semibold text-gray-600 hover:bg-gray-50 transition-colors"
                     >
-                        Azzera
+                        {t('Azzera', 'Reset')}
                     </button>
                     <button
                         onClick={onConfirm}
@@ -741,7 +750,7 @@ const CheckoutPanel: React.FC<PanelProps> = ({
                         className="flex-2 grow-[2] py-2.5 rounded-xl bg-primary text-white text-sm font-bold hover:bg-primary/90 transition-colors flex items-center justify-center gap-2 disabled:opacity-60"
                     >
                         <CheckCircleSolid className="w-5 h-5" />
-                        {confirming ? 'Chiusura…' : 'Chiudi conto'}
+                        {confirming ? t('Chiusura…', 'Closing…') : t('Chiudi conto', 'Close bill')}
                     </button>
                 </div>
             </div>
@@ -755,18 +764,21 @@ type Tab          = 'checkout' | 'storico';
 type KindFilter   = 'all' | ComandKind;
 type PayFilter    = 'ALL' | 'PENDING' | 'COMPLETED' | 'FAILED' | 'REFUNDED';
 
-const PAY_STATUS: Record<string, { label: string; dot: string; badge: string }> = {
-    COMPLETED:          { label: 'Completato',            dot: 'bg-green-500',  badge: 'bg-green-100 text-green-700' },
-    PENDING:            { label: 'In attesa',             dot: 'bg-yellow-400', badge: 'bg-yellow-100 text-yellow-700' },
-    FAILED:             { label: 'Fallito',               dot: 'bg-red-500',    badge: 'bg-red-100 text-red-600' },
-    CANCELED:           { label: 'Annullato',             dot: 'bg-gray-400',   badge: 'bg-gray-100 text-gray-500' },
-    REFUNDED:           { label: 'Rimborsato',            dot: 'bg-purple-500', badge: 'bg-purple-100 text-purple-700' },
-    PARTIALLY_REFUNDED: { label: 'Rimborsato in parte',   dot: 'bg-purple-400', badge: 'bg-purple-50 text-purple-700' },
-    AUTHORIZED:         { label: 'Autorizzato',           dot: 'bg-indigo-400', badge: 'bg-indigo-100 text-indigo-700' },
+const PAY_STATUS: Record<string, { label: string; labelEn: string; dot: string; badge: string }> = {
+    COMPLETED:          { label: 'Completato',            labelEn: 'Completed',          dot: 'bg-green-500',  badge: 'bg-green-100 text-green-700' },
+    PENDING:            { label: 'In attesa',             labelEn: 'Pending',            dot: 'bg-yellow-400', badge: 'bg-yellow-100 text-yellow-700' },
+    FAILED:             { label: 'Fallito',               labelEn: 'Failed',             dot: 'bg-red-500',    badge: 'bg-red-100 text-red-600' },
+    CANCELED:           { label: 'Annullato',             labelEn: 'Cancelled',          dot: 'bg-gray-400',   badge: 'bg-gray-100 text-gray-500' },
+    REFUNDED:           { label: 'Rimborsato',            labelEn: 'Refunded',           dot: 'bg-purple-500', badge: 'bg-purple-100 text-purple-700' },
+    PARTIALLY_REFUNDED: { label: 'Rimborsato in parte',   labelEn: 'Partially refunded', dot: 'bg-purple-400', badge: 'bg-purple-50 text-purple-700' },
+    AUTHORIZED:         { label: 'Autorizzato',           labelEn: 'Authorised',         dot: 'bg-indigo-400', badge: 'bg-indigo-100 text-indigo-700' },
 };
 
 const PAY_METHOD_LABEL: Record<string, string> = {
     CASH: 'Contanti', CARD: 'Carta', OTHER: 'Altro', UNSPECIFIED: 'Metodo non specificato',
+};
+const PAY_METHOD_LABEL_EN: Record<string, string> = {
+    CASH: 'Cash', CARD: 'Card', OTHER: 'Other', UNSPECIFIED: 'Method not specified',
 };
 
 const isRefundable = isRefundablePayment;
@@ -790,6 +802,9 @@ const CassaPage: React.FC = () => {
         getLoyaltySettingsApi().then(r => { if (r.success && r.data?.data) setLoyalty(r.data.data); });
     }, []);
     const { addNotification } = useNotification();
+    const t = useT();
+    const en = useUiLang() === 'en';
+    const payMethodLabel = en ? PAY_METHOD_LABEL_EN : PAY_METHOD_LABEL;
 
     const [tab,         setTab]         = useState<Tab>('checkout');
     const [kindFilter,  setKindFilter]  = useState<KindFilter>('all');
@@ -884,16 +899,16 @@ const CassaPage: React.FC = () => {
         if (!selected?.id) return;
         const state = checkout;
         const subtotal = checkoutSubtotal(selected, state);
-        const t = computeTotals(subtotal, state, loyalty);
+        const tot = computeTotals(subtotal, state, loyalty);
         const toCents = (n: number) => Math.round(n * 100);
         setConfirming(true);
         try {
             const res = await checkoutComand(selected.id, {
                 subtotalCents: toCents(subtotal),
-                totalCents: toCents(t.total),
+                totalCents: toCents(tot.total),
                 discountMode: state.discountMode === 'final' ? 'FINAL' : 'PCT',
                 discountPct: state.discountMode === 'pct' ? state.discountPct : undefined,
-                cardDiscountCents: toCents(t.cardAmt),
+                cardDiscountCents: toCents(tot.cardAmt),
                 cardId: state.card?.id,
                 pointsToUse: state.card?.typePoints ? state.pointsToUse : 0,
                 redeemStamps: state.redeemStamps,
@@ -905,13 +920,13 @@ const CassaPage: React.FC = () => {
             setClosedIds(prev => new Set(prev).add(closedId));
             const co = res.checkout;
             const parts: string[] = [];
-            if (co.pointsUsed > 0) parts.push(`−${co.pointsUsed} punti`);
-            if (co.stampRedeemed) parts.push('premio riscattato');
-            if (co.pointsEarned > 0) parts.push(res.card?.typePoints ? `+${co.pointsEarned} punti` : '+1 visita');
+            if (co.pointsUsed > 0) parts.push(t(`−${co.pointsUsed} punti`, `−${co.pointsUsed} points`));
+            if (co.stampRedeemed) parts.push(t('premio riscattato', 'reward redeemed'));
+            if (co.pointsEarned > 0) parts.push(res.card?.typePoints ? t(`+${co.pointsEarned} punti`, `+${co.pointsEarned} points`) : t('+1 visita', '+1 visit'));
             if (co.loyaltyNote) parts.push(co.loyaltyNote.charAt(0).toLowerCase() + co.loyaltyNote.slice(1));
-            addNotification({ type: 'success', message: 'Conto chiuso: ' + formatEurCents(co.totalCents) + (parts.length ? ` · tessera: ${parts.join(', ')}` : '') });
+            addNotification({ type: 'success', message: t('Conto chiuso: ', 'Bill closed: ') + formatEurCents(co.totalCents) + (parts.length ? t(` · tessera: ${parts.join(', ')}`, ` · card: ${parts.join(', ')}`) : '') });
             if (co.loyaltyError) {
-                addNotification({ type: 'error', message: 'Conto chiuso, ma i movimenti sulla tessera non sono riusciti: verifica dalla pagina Tessere.' });
+                addNotification({ type: 'error', message: t('Conto chiuso, ma i movimenti sulla tessera non sono riusciti: verifica dalla pagina Tessere.', 'Bill closed, but the loyalty card updates failed: check from the Cards page.') });
             }
             setSelected(null);
             scheduleRefresh(500);
@@ -944,8 +959,8 @@ const CassaPage: React.FC = () => {
             {/* ── Page header ─────────────────────────────────────────── */}
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
                 <div>
-                    <h1 className="text-3xl font-black text-gray-900">Cassa</h1>
-                    <p className="text-gray-400 text-sm mt-0.5">Checkout ordini · storico pagamenti</p>
+                    <h1 className="text-3xl font-black text-gray-900">{t('Cassa', 'Till')}</h1>
+                    <p className="text-gray-400 text-sm mt-0.5">{t('Checkout ordini · storico pagamenti', 'Order checkout · payment history')}</p>
                 </div>
                 <div className="flex gap-1 bg-white border border-gray-200 rounded-xl p-1 shadow-sm self-start">
                     <button
@@ -962,7 +977,7 @@ const CassaPage: React.FC = () => {
                             tab === 'storico' ? 'bg-primary text-white shadow' : 'text-gray-500 hover:text-gray-700'
                         }`}
                     >
-                        Storico
+                        {t('Storico', 'History')}
                     </button>
                 </div>
             </div>
@@ -974,10 +989,10 @@ const CassaPage: React.FC = () => {
                     {activeComands.length > 0 && (
                         <div className="flex gap-2 flex-wrap mb-5">
                             {([
-                                { key: 'all',      label: 'Tutti' },
-                                { key: 'table',    label: 'Tavoli' },
-                                { key: 'takeaway', label: 'Asporto' },
-                                { key: 'home',     label: 'Domicilio' },
+                                { key: 'all',      label: t('Tutti', 'All') },
+                                { key: 'table',    label: t('Tavoli', 'Tables') },
+                                { key: 'takeaway', label: t('Asporto', 'Takeaway') },
+                                { key: 'home',     label: t('Domicilio', 'Delivery') },
                             ] as { key: KindFilter; label: string }[])
                                 .filter(f => f.key === 'all' || kindCounts[f.key] > 0)
                                 .map(f => (
@@ -999,7 +1014,7 @@ const CassaPage: React.FC = () => {
                     {activeComands.length === 0 ? (
                         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-16 text-center">
                             <ShoppingBagIcon className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-                            <p className="text-gray-500 font-semibold">Nessun ordine attivo al momento</p>
+                            <p className="text-gray-500 font-semibold">{t('Nessun ordine attivo al momento', 'No active orders right now')}</p>
                         </div>
                     ) : (
                         <div className={`gap-6 ${selected ? 'grid grid-cols-1 lg:grid-cols-[1fr_400px]' : ''}`}>
@@ -1039,11 +1054,11 @@ const CassaPage: React.FC = () => {
                                                 </div>
                                                 <div className="flex flex-col items-end gap-1 shrink-0">
                                                     <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${STATUS_BADGE[c.status] ?? 'bg-gray-100 text-gray-500'}`}>
-                                                        {STATUS_LABEL[c.status] ?? c.status}
+                                                        {(en ? STATUS_LABEL_EN : STATUS_LABEL)[c.status] ?? c.status}
                                                     </span>
                                                     {c.paid && (
-                                                        <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-green-600 text-white" title="Pagato online">
-                                                            Pagato
+                                                        <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-green-600 text-white" title={t('Pagato online', 'Paid online')}>
+                                                            {t('Pagato', 'Paid')}
                                                         </span>
                                                     )}
 
@@ -1052,7 +1067,7 @@ const CassaPage: React.FC = () => {
 
                                             <div className="flex items-end justify-between">
                                                 <p className="text-xs text-gray-400">
-                                                    {items} {items === 1 ? 'articolo' : 'articoli'}
+                                                    {items} {items === 1 ? t('articolo', 'item') : t('articoli', 'items')}
                                                 </p>
                                                 <p className="text-xl font-black text-gray-900">{formatEur(total)}</p>
                                             </div>
@@ -1106,9 +1121,9 @@ const CassaPage: React.FC = () => {
                         {/* KPIs */}
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
                             {[
-                                { label: 'Incassi Oggi',       value: todayCents !== null ? formatEurCents(todayCents) : '—', icon: CurrencyEuroIcon, color: 'bg-emerald-500' },
-                                { label: `Completati (${PAYMENTS_HISTORY_DAYS} giorni)`,  value: formatEurCents(totalCompleted), icon: CheckCircleIcon, color: 'bg-blue-500' },
-                                { label: `Transazioni (${PAYMENTS_HISTORY_DAYS} giorni)`, value: formatEurCents(totalAll),       icon: ClockIcon,       color: 'bg-violet-500' },
+                                { label: t('Incassi Oggi', 'Takings Today'),       value: todayCents !== null ? formatEurCents(todayCents) : '—', icon: CurrencyEuroIcon, color: 'bg-emerald-500' },
+                                { label: t(`Completati (${PAYMENTS_HISTORY_DAYS} giorni)`, `Completed (${PAYMENTS_HISTORY_DAYS} days)`),  value: formatEurCents(totalCompleted), icon: CheckCircleIcon, color: 'bg-blue-500' },
+                                { label: t(`Transazioni (${PAYMENTS_HISTORY_DAYS} giorni)`, `Transactions (${PAYMENTS_HISTORY_DAYS} days)`), value: formatEurCents(totalAll),       icon: ClockIcon,       color: 'bg-violet-500' },
                             ].map(({ label, value, icon: Icon, color }) => (
                                 <div key={label} className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex items-center gap-4">
                                     <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${color}`}>
@@ -1125,11 +1140,11 @@ const CassaPage: React.FC = () => {
                         {/* Filter pills */}
                         <div className="flex gap-2 flex-wrap mb-4">
                             {([
-                                { key: 'ALL',       label: `Tutti (${payments.length + cashEntries.length})` },
-                                { key: 'COMPLETED', label: `Completati (${payments.filter(p => p.status === 'COMPLETED').length + cashEntries.length})` },
-                                { key: 'PENDING',   label: `In attesa (${payments.filter(p => p.status === 'PENDING').length})` },
-                                { key: 'FAILED',    label: `Falliti (${payments.filter(p => p.status === 'FAILED').length})` },
-                                { key: 'REFUNDED',  label: `Rimborsati (${payments.filter(p => matchesPayFilter(p, 'REFUNDED')).length})` },
+                                { key: 'ALL',       label: `${t('Tutti', 'All')} (${payments.length + cashEntries.length})` },
+                                { key: 'COMPLETED', label: `${t('Completati', 'Completed')} (${payments.filter(p => p.status === 'COMPLETED').length + cashEntries.length})` },
+                                { key: 'PENDING',   label: `${t('In attesa', 'Pending')} (${payments.filter(p => p.status === 'PENDING').length})` },
+                                { key: 'FAILED',    label: `${t('Falliti', 'Failed')} (${payments.filter(p => p.status === 'FAILED').length})` },
+                                { key: 'REFUNDED',  label: `${t('Rimborsati', 'Refunded')} (${payments.filter(p => matchesPayFilter(p, 'REFUNDED')).length})` },
                             ] as { key: PayFilter; label: string }[]).map(f => (
                                 <button
                                     key={f.key}
@@ -1150,7 +1165,7 @@ const CassaPage: React.FC = () => {
                             {historyRows.length === 0 ? (
                                 <div className="py-16 text-center">
                                     <CurrencyEuroIcon className="w-12 h-12 mx-auto mb-3 text-gray-300" />
-                                    <p className="text-sm text-gray-400">Nessun pagamento trovato</p>
+                                    <p className="text-sm text-gray-400">{t('Nessun pagamento trovato', 'No payments found')}</p>
                                 </div>
                             ) : (
                                 <div className="divide-y divide-gray-50">
@@ -1161,16 +1176,16 @@ const CassaPage: React.FC = () => {
                                                 <p className="text-sm font-semibold text-gray-800 truncate">
                                                     {row.e.idTable && row.e.idTable > 0
                                                         ? tableLabel(tablesMap.get(row.e.idTable)?.name, row.e.idTable)
-                                                        : (row.e.name || (row.e.type === 'TAKEAWAY' ? 'Asporto' : 'Conto'))}
-                                                    <span className="font-normal text-gray-400"> · Conto in cassa</span>
+                                                        : (row.e.name || (row.e.type === 'TAKEAWAY' ? t('Asporto', 'Takeaway') : t('Conto', 'Bill')))}
+                                                    <span className="font-normal text-gray-400"> · {t('Conto in cassa', 'Bill at the till')}</span>
                                                 </p>
                                                 <p className="text-xs text-gray-400 mt-0.5">
                                                     {formatTime(row.e.closedAt)}
-                                                    {` · ${PAY_METHOD_LABEL[row.e.paymentMethod] ?? PAY_METHOD_LABEL.UNSPECIFIED}`}
-                                                    {row.e.discountCents > 0 ? ` · sconto ${formatEurCents(row.e.discountCents)}` : ''}
+                                                    {` · ${payMethodLabel[row.e.paymentMethod] ?? payMethodLabel.UNSPECIFIED}`}
+                                                    {row.e.discountCents > 0 ? ` · ${t('sconto', 'discount')} ${formatEurCents(row.e.discountCents)}` : ''}
                                                 </p>
                                             </div>
-                                            <span className="px-2.5 py-1 rounded-full text-xs font-bold shrink-0 bg-green-100 text-green-700">Incassato</span>
+                                            <span className="px-2.5 py-1 rounded-full text-xs font-bold shrink-0 bg-green-100 text-green-700">{t('Incassato', 'Collected')}</span>
                                             <span className="shrink-0 min-w-[80px] text-right">
                                                 <span className="block text-base font-black text-gray-900">{formatEurCents(row.e.totalCents)}</span>
                                             </span>
@@ -1181,7 +1196,7 @@ const CassaPage: React.FC = () => {
                                             <div className={`w-2 h-2 rounded-full shrink-0 ${(PAY_STATUS[p.status] ?? PAY_STATUS.PENDING).dot}`} />
                                             <div className="flex-1 min-w-0">
                                                 <p className="text-sm font-semibold text-gray-800 truncate">
-                                                    {p.comandId ? `Ordine ${p.comandId.slice(0, 8)}…` : 'Pagamento'}
+                                                    {p.comandId ? `${t('Ordine', 'Order')} ${p.comandId.slice(0, 8)}…` : t('Pagamento', 'Payment')}
                                                 </p>
                                                 <p className="text-xs text-gray-400 mt-0.5">
                                                     {p.createdAt ? formatTime(p.createdAt) : ''}
@@ -1189,7 +1204,7 @@ const CassaPage: React.FC = () => {
                                                 </p>
                                             </div>
                                             <span className={`px-2.5 py-1 rounded-full text-xs font-bold shrink-0 ${(PAY_STATUS[p.status] ?? PAY_STATUS.PENDING).badge}`}>
-                                                {(PAY_STATUS[p.status] ?? { label: p.status }).label}
+                                                {(s => s ? t(s.label, s.labelEn) : p.status)(PAY_STATUS[p.status])}
                                             </span>
                                             <span className="shrink-0 min-w-[80px] text-right">
                                                 <span className={`block text-base font-black ${refundedOf(p) > 0 ? 'text-gray-400 line-through' : 'text-gray-900'}`}>
@@ -1205,8 +1220,8 @@ const CassaPage: React.FC = () => {
                                                 <button
                                                     onClick={() => openRefund(p)}
                                                     className="shrink-0 p-2 rounded-lg text-gray-500 hover:text-purple-700 hover:bg-purple-50 transition-colors"
-                                                    title="Rimborsa (la commissione non viene restituita)"
-                                                    aria-label="Rimborsa"
+                                                    title={t('Rimborsa (la commissione non viene restituita)', 'Refund (the fee is not returned)')}
+                                                    aria-label={t('Rimborsa', 'Refund')}
                                                 >
                                                     <ArrowUturnLeftIcon className="w-5 h-5" />
                                                 </button>
@@ -1214,8 +1229,8 @@ const CassaPage: React.FC = () => {
                                                 <button
                                                     onClick={() => openCancel(p)}
                                                     className="shrink-0 p-2 rounded-lg text-gray-500 hover:text-red-700 hover:bg-red-50 transition-colors"
-                                                    title="Annulla pagamento (non ancora incassato: nessuna commissione)"
-                                                    aria-label="Annulla pagamento"
+                                                    title={t('Annulla pagamento (non ancora incassato: nessuna commissione)', 'Cancel payment (not yet captured: no fee)')}
+                                                    aria-label={t('Annulla pagamento', 'Cancel payment')}
                                                 >
                                                     <XMarkIcon className="w-5 h-5" />
                                                 </button>

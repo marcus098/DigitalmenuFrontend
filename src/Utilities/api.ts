@@ -18,6 +18,7 @@ import {
 } from "../types";
 import {deleteCookie, getCookie} from "./Utilities";
 import {apiCall, ApiCallResult, clientApiCall} from "./helper";
+import {tr} from "../uiLang";
 import {installSiteAccess} from "./siteAccess";
 import {endImpersonation, getImpersonationToken, IMPERSONATION_FORBIDDEN_EVENT, isImpersonating} from "./impersonation";
 import {UserProfile} from "../Dashboard/Pages/ProfilePage";
@@ -550,7 +551,7 @@ export const refreshAiInsightApi = async (kind: AiInsightRefreshKind) =>
 export const generateProductDescriptionApi = async (body: AiProductDescriptionRequest) => {
     const r = await apiCall<{ description: string }>({method: POST, fixed: true, url: AI_PRODUCT_DESCRIPTION, data: body, timeout: 150000})
     if (!r.success && r.status === -1 && /timeout/i.test(r.message ?? ""))
-        return {...r, message: "L'assistente AI ci sta mettendo troppo, riprova tra poco"}
+        return {...r, message: tr("L'assistente AI ci sta mettendo troppo, riprova tra poco", "The AI assistant is taking too long, please try again shortly")}
     return r
 }
 
@@ -558,7 +559,7 @@ export const generateProductDescriptionApi = async (body: AiProductDescriptionRe
 export const generateLandingTextApi = async (body: AiLandingTextRequest) => {
     const r = await apiCall<AiLandingTextResponse>({method: POST, fixed: true, url: AI_LANDING_TEXT, data: body, timeout: 150000})
     if (!r.success && r.status === -1 && /timeout/i.test(r.message ?? ""))
-        return {...r, message: "L'assistente AI ci sta mettendo troppo, riprova tra poco"}
+        return {...r, message: tr("L'assistente AI ci sta mettendo troppo, riprova tra poco", "The AI assistant is taking too long, please try again shortly")}
     return r
 }
 

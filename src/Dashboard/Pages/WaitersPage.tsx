@@ -11,6 +11,7 @@ import {useNotification} from "../../Context/NotificationContext";
 import {useLoginContext} from "../../Context/LoginContext";
 import {IS_ADMIN} from "../../types";
 import {useNavigate, useParams} from "react-router";
+import {useT} from "../../uiLang";
 const WaitersPage: React.FC = () => {
     const [waiters, setWaiters] = useState<Waiter[]>([]);
     const { loading, getWaiters, getWaiterInvitationUrl, deleteWaiter, confirmWaiter } = useData()
@@ -18,6 +19,7 @@ const WaitersPage: React.FC = () => {
     const { user, checkVariable } = useLoginContext()
     const navigate = useNavigate()
     const {localname} = useParams()
+    const t = useT()
 
     useEffect(() => {
         loadWaiters()
@@ -32,7 +34,7 @@ const WaitersPage: React.FC = () => {
     const loadWaiters = async() => {
         const tmp = await getWaiters()
         if(tmp === null)
-            addNotification({message: "Errore", type: "error"})
+            addNotification({message: t("Errore", "Error"), type: "error"})
         else
             setWaiters([...tmp])
     }
@@ -40,7 +42,7 @@ const WaitersPage: React.FC = () => {
     const generateWaiterLink = async (rider = false): Promise<string> => {
         const tmp = await getWaiterInvitationUrl()
         if(tmp === null)
-            addNotification({message: "Errore", type: "error"})
+            addNotification({message: t("Errore", "Error"), type: "error"})
         else
             return window.location.origin + '/urlInvite/' + (user?.idAgency || 0) + "/" + tmp + (rider ? "?ruolo=rider" : "")
         return ""
@@ -58,7 +60,7 @@ const WaitersPage: React.FC = () => {
         if(response)
             setWaiters(currentWaiters => currentWaiters.filter(w => w.id !== id));
         else
-            addNotification({message: "Errore", type: "error"})
+            addNotification({message: t("Errore", "Error"), type: "error"})
     };
 
     // --- FINE DATI E FUNZIONI FITTIZIE ---
@@ -120,7 +122,7 @@ const WaitersPage: React.FC = () => {
         if(response){
             await loadWaiters()
         }else{
-            addNotification({message: "Errore", type: "error"})
+            addNotification({message: t("Errore", "Error"), type: "error"})
         }
     }
 
@@ -143,15 +145,15 @@ const WaitersPage: React.FC = () => {
             {/* Layout Pagina */}
             <div className="p-4 md:p-6 bg-slate-50 min-h-screen">
                 <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-6 gap-4">
-                    <h1 className="text-3xl font-bold text-gray-800">Gestione Camerieri</h1>
+                    <h1 className="text-3xl font-bold text-gray-800">{t('Gestione Camerieri', 'Waiter management')}</h1>
                     <div className="flex flex-wrap gap-2">
                         <button onClick={() => handleAddClick(true)} className="bg-white border-2 border-violet-200 text-violet-700 px-5 py-2.5 rounded-lg shadow-sm hover:bg-violet-50 font-semibold flex items-center justify-center gap-2">
                             <PlusIcon className="w-5 h-5"/>
-                            <span>Invita rider</span>
+                            <span>{t('Invita rider', 'Invite rider')}</span>
                         </button>
                         <button onClick={() => handleAddClick(false)} className="bg-primary text-white px-5 py-2.5 rounded-lg shadow-md hover:bg-primary-dark font-semibold flex items-center justify-center gap-2">
                             <PlusIcon className="w-5 h-5"/>
-                            <span>Aggiungi Cameriere</span>
+                            <span>{t('Aggiungi Cameriere', 'Add waiter')}</span>
                         </button>
                     </div>
                 </div>
@@ -159,7 +161,7 @@ const WaitersPage: React.FC = () => {
                 <div className="mb-6">
                     <div className="relative">
                         <MagnifyingGlassIcon className="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2"/>
-                        <input type="text" placeholder="Cerca un cameriere..." value={searchTerm} onChange={e => setSearchTerm(e.target.value)}
+                        <input type="text" placeholder={t('Cerca un cameriere...', 'Search for a waiter...')} value={searchTerm} onChange={e => setSearchTerm(e.target.value)}
                                className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-primary/50"/>
                     </div>
                 </div>
@@ -172,7 +174,7 @@ const WaitersPage: React.FC = () => {
                         ))}
                     </div>
                 ) : (
-                    <div className="text-center py-12"><p className="text-gray-500">Nessun cameriere trovato.</p></div>
+                    <div className="text-center py-12"><p className="text-gray-500">{t('Nessun cameriere trovato.', 'No waiters found.')}</p></div>
                 )}
             </div>
         </>

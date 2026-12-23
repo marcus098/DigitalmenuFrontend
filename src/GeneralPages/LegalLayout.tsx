@@ -1,6 +1,13 @@
 import React, { useEffect } from 'react';
 import { Link } from 'react-router';
 import ManageCookiesLink from '../Components/CookieConsent/ManageCookiesLink';
+import { homePath, useLang } from '../Landing/lang';
+
+// Testi dell'impaginazione nelle due lingue: le pagine inglesi stanno sotto /en (vedi Landing/lang).
+const CHROME = {
+    it: { print: 'Stampa', lastUpdated: 'Ultimo aggiornamento', manageCookies: 'Gestisci cookie', privacy: '/privacy', cookies: '/cookie-policy' },
+    en: { print: 'Print', lastUpdated: 'Last updated', manageCookies: 'Manage cookies', privacy: '/en/privacy', cookies: '/en/cookie-policy' },
+} as const;
 
 type Props = {
     title: string;
@@ -9,6 +16,9 @@ type Props = {
 };
 
 const LegalLayout: React.FC<Props> = ({ title, lastUpdated, children }) => {
+    const lang = useLang();
+    const t = CHROME[lang];
+    const home = homePath(lang);
     useEffect(() => {
         document.title = `${title} · DineUp`;
         window.scrollTo(0, 0);
@@ -18,7 +28,7 @@ const LegalLayout: React.FC<Props> = ({ title, lastUpdated, children }) => {
         <div className="min-h-screen bg-slate-50 text-slate-800">
             <header className="border-b border-slate-200 bg-white">
                 <div className="mx-auto flex max-w-3xl items-center justify-between px-6 py-4">
-                    <Link to="/" className="text-sm font-semibold text-slate-700 hover:text-orange-600">
+                    <Link to={home} className="text-sm font-semibold text-slate-700 hover:text-orange-600">
                         ← DineUp
                     </Link>
                     <button
@@ -26,14 +36,14 @@ const LegalLayout: React.FC<Props> = ({ title, lastUpdated, children }) => {
                         onClick={() => window.print()}
                         className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-100 print:hidden"
                     >
-                        Stampa
+                        {t.print}
                     </button>
                 </div>
             </header>
 
             <main className="mx-auto max-w-3xl px-6 py-10">
                 <h1 className="text-3xl font-bold text-slate-900">{title}</h1>
-                <p className="mt-2 text-sm text-slate-500">Ultimo aggiornamento: {lastUpdated}</p>
+                <p className="mt-2 text-sm text-slate-500">{t.lastUpdated}: {lastUpdated}</p>
 
                 <div className="legal-content mt-8 text-[15px] leading-relaxed text-slate-700">
                     {children}
@@ -41,10 +51,10 @@ const LegalLayout: React.FC<Props> = ({ title, lastUpdated, children }) => {
 
                 <footer className="mt-12 border-t border-slate-200 pt-6 text-sm text-slate-500">
                     <div className="flex flex-wrap gap-x-6 gap-y-2">
-                        <Link to="/privacy" className="hover:text-orange-600">Privacy policy</Link>
-                        <Link to="/cookie-policy" className="hover:text-orange-600">Cookie policy</Link>
-                        <ManageCookiesLink className="hover:text-orange-600">Gestisci cookie</ManageCookiesLink>
-                        <Link to="/" className="hover:text-orange-600">Home</Link>
+                        <Link to={t.privacy} className="hover:text-orange-600">Privacy policy</Link>
+                        <Link to={t.cookies} className="hover:text-orange-600">Cookie policy</Link>
+                        <ManageCookiesLink className="hover:text-orange-600">{t.manageCookies}</ManageCookiesLink>
+                        <Link to={home} className="hover:text-orange-600">Home</Link>
                     </div>
                 </footer>
             </main>

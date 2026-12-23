@@ -1,6 +1,7 @@
 import React from 'react';
 import {FaBolt, FaChair, FaEdit, FaInfoCircle, FaLock, FaTrashAlt, FaUnlock, FaUsers} from 'react-icons/fa';
 import {Table} from "../../Dashboard/Pages/TablesPage";
+import {useT} from "../../uiLang";
 
 interface TableItemProps {
     table: Table;
@@ -22,6 +23,7 @@ interface TableItemProps {
 
 const TableItem: React.FC<TableItemProps> = React.forwardRef<HTMLDivElement, TableItemProps>(
     ({ table, onFree, onOccupy, onInfo, onEdit, onRemove, onGroupSession, isSelected, editable = true, className, style, children, ...props }, ref) => {
+        const t = useT();
 
         const statusClasses = {
             Libero: 'bg-green-100 border-2 border-green-500 text-green-800',
@@ -45,12 +47,12 @@ const TableItem: React.FC<TableItemProps> = React.forwardRef<HTMLDivElement, Tab
 
                         {/* Area non trascinabile per i bottoni */}
                         <div className="non-draggable flex items-center flex-shrink-0">
-                            <button onClick={() => onInfo(table)} className="p-1.5 text-gray-500 hover:text-blue-500" aria-label={`Dettagli ${table.name}`} title="Dettagli"><FaInfoCircle size={15}/></button>
+                            <button onClick={() => onInfo(table)} className="p-1.5 text-gray-500 hover:text-blue-500" aria-label={t(`Dettagli ${table.name}`, `Details ${table.name}`)} title={t("Dettagli", "Details")}><FaInfoCircle size={15}/></button>
                             {onEdit && (
-                                <button onClick={() => onEdit(table)} className="p-1.5 text-gray-500 hover:text-primary" aria-label={`Modifica ${table.name}`} title="Modifica tavolo"><FaEdit size={14}/></button>
+                                <button onClick={() => onEdit(table)} className="p-1.5 text-gray-500 hover:text-primary" aria-label={t(`Modifica ${table.name}`, `Edit ${table.name}`)} title={t("Modifica tavolo", "Edit table")}><FaEdit size={14}/></button>
                             )}
                             {onGroupSession && (
-                                <button onClick={() => onGroupSession(table)} className="p-1.5 text-gray-500 hover:text-indigo-500" title="Sessione gruppo" aria-label={`Sessione gruppo ${table.name}`}>
+                                <button onClick={() => onGroupSession(table)} className="p-1.5 text-gray-500 hover:text-indigo-500" title={t("Sessione gruppo", "Group session")} aria-label={t(`Sessione gruppo ${table.name}`, `Group session ${table.name}`)}>
                                     <FaUsers size={14}/>
                                 </button>
                             )}
@@ -60,7 +62,7 @@ const TableItem: React.FC<TableItemProps> = React.forwardRef<HTMLDivElement, Tab
                             {table.busy ? (
                                 <>
                                     <button onClick={() => onFree(table)}
-                                            className="p-1.5 hover:text-green-600" title="Libera tavolo" aria-label={`Libera ${table.name}`}>
+                                            className="p-1.5 hover:text-green-600" title={t("Libera tavolo", "Free table")} aria-label={t(`Libera ${table.name}`, `Free ${table.name}`)}>
                                         <FaUnlock size={14}/>
                                     </button>
                                     {/*<button onClick={() => onForceFree(Number(table.id))}
@@ -70,7 +72,7 @@ const TableItem: React.FC<TableItemProps> = React.forwardRef<HTMLDivElement, Tab
                                 </>
                             ) : (
                                 <button onClick={() => onOccupy(table)}
-                                        className="p-1.5 hover:text-red-600" title="Occupa tavolo" aria-label={`Occupa ${table.name}`}>
+                                        className="p-1.5 hover:text-red-600" title={t("Occupa tavolo", "Occupy table")} aria-label={t(`Occupa ${table.name}`, `Occupy ${table.name}`)}>
                                     <FaLock size={14}/>
                                 </button>
                             )}
@@ -84,7 +86,7 @@ const TableItem: React.FC<TableItemProps> = React.forwardRef<HTMLDivElement, Tab
                                 <FaChair /><span>{table.seats}</span>
                             </div>
                         )}
-                        <div className="text-xs font-bold uppercase tracking-wider">{currentStatus}</div>
+                        <div className="text-xs font-bold uppercase tracking-wider">{currentStatus === "Occupato" ? t("Occupato", "Occupied") : t("Libero", "Free")}</div>
                     </div>
                 </div>
 

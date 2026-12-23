@@ -4,6 +4,22 @@ import { useLocation } from 'react-router';
 import { useCookieConsent } from '../../Context/CookieConsentContext';
 import CookiePreferencesModal from './CookiePreferencesModal';
 import { trackPageView } from '../../Utilities/analytics';
+import { isEnPath, pairOf } from '../../Landing/lang';
+import { useUiLang } from '../../uiLang';
+
+/** Testi del banner: in inglese sulle pagine del sito sotto /en. */
+const TXT = {
+    it: {
+        label: 'Informativa sui cookie', close: 'Chiudi e continua senza accettare', title: 'Rispettiamo la tua privacy',
+        body: 'Usiamo cookie tecnici, necessari al funzionamento del servizio. Solo con il tuo consenso usiamo anche cookie analitici (Google Analytics), per capire in forma aggregata come viene usato il sito. Puoi accettarli, rifiutarli o scegliere; puoi cambiare idea in ogni momento da «Gestisci cookie».',
+        reject: 'Rifiuta tutti', customize: 'Personalizza', accept: 'Accetta tutti',
+    },
+    en: {
+        label: 'Cookie notice', close: 'Close and continue without accepting', title: 'We respect your privacy',
+        body: 'We use technical cookies that the service needs to work. Only with your consent do we also use analytics cookies (Google Analytics), to understand in aggregate how the site is used. You can accept them, reject them or choose; you can change your mind at any time from “Manage cookies”.',
+        reject: 'Reject all', customize: 'Customise', accept: 'Accept all',
+    },
+} as const;
 
 // framer-motion 11 + @types/react 18.3 returns Element|undefined; cast for JSX compat.
 const AnimatePresence = AnimatePresenceRaw as React.FC<React.PropsWithChildren<{ initial?: boolean; mode?: 'sync' | 'wait' | 'popLayout' }>>;
@@ -27,6 +43,10 @@ const CookieBanner: React.FC = () => {
     const { bannerVisible, preferencesOpen, acceptAll, rejectAll, openPreferences } = useCookieConsent();
     const { pathname, search } = useLocation();
     const dark = isClientRoute(pathname);
+    const uiLang = useUiLang();
+    // Sito vetrina: lingua dall'indirizzo; altrove (login, dashboard, menu): lingua dell'interfaccia
+    const en = pairOf(pathname) ? isEnPath(pathname) : uiLang === 'en';
+    const t = TXT[en ? 'en' : 'it'];
     // Anteprima del sito dentro "Personalizza Aspetto" (iframe ?preview=1): il banner coprirebbe la pagina
     const isPreview = new URLSearchParams(search).get('preview') === '1';
     // Pagina vista per Google Analytics (parte solo con il consenso ai cookie analitici)
@@ -45,7 +65,7 @@ const CookieBanner: React.FC = () => {
                         transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
                         role="dialog"
                         aria-live="polite"
-                        aria-label="Informativa sui cookie"
+                        aria-label={t.label}
                         className={`fixed inset-x-0 bottom-0 z-[9999] px-4 pb-4 sm:px-6 sm:pb-6 ${
                             dark ? 'text-[#ede8da]' : 'text-slate-800'
                         }`}
@@ -62,8 +82,8 @@ const CookieBanner: React.FC = () => {
                                 <button
                                     type="button"
                                     onClick={rejectAll}
-                                    aria-label="Chiudi e continua senza accettare"
-                                    title="Chiudi e continua senza accettare"
+                                    aria-label={t.close}
+                                    title={t.close}
                                     className={`absolute right-2 top-2 rounded-lg p-1.5 text-xl leading-none transition ${
                                         dark ? 'text-[#bdb29a] hover:bg-[#25211a]' : 'text-slate-400 hover:bg-slate-100'
                                     }`}
@@ -72,15 +92,12 @@ const CookieBanner: React.FC = () => {
                                 </button>
                                 <div className="flex-1 pr-6 text-sm leading-relaxed">
                                     <p className={`mb-1 font-semibold ${dark ? 'text-[#c9a84c]' : 'text-slate-900'}`}>
-                                        Rispettiamo la tua privacy
+                                        {t.title}
                                     </p>
                                     <p className={dark ? 'text-[#bdb29a]' : 'text-slate-600'}>
-                                        Usiamo cookie tecnici, necessari al funzionamento del servizio. Solo con il tuo
-                                        consenso usiamo anche cookie analitici (Google Analytics), per capire in forma
-                                        aggregata come viene usato il sito. Puoi accettarli, rifiutarli o scegliere;
-                                        puoi cambiare idea in ogni momento da «Gestisci cookie».{' '}
+                                        {t.body}{' '}
                                         <a
-                                            href="/privacy"
+                                            href={en ? '/en/privacy' : '/privacy'}
                                             className={`underline underline-offset-2 ${
                                                 dark ? 'text-[#c9a84c] hover:text-[#e0bc60]' : 'text-orange-600 hover:text-orange-700'
                                             }`}
@@ -89,7 +106,7 @@ const CookieBanner: React.FC = () => {
                                         </a>
                                         {' · '}
                                         <a
-                                            href="/cookie-policy"
+                                            href={en ? '/en/cookie-policy' : '/cookie-policy'}
                                             className={`underline underline-offset-2 ${
                                                 dark ? 'text-[#c9a84c] hover:text-[#e0bc60]' : 'text-orange-600 hover:text-orange-700'
                                             }`}
@@ -108,7 +125,7 @@ const CookieBanner: React.FC = () => {
                                                 : 'border-slate-300 text-slate-700 hover:bg-slate-50'
                                         }`}
                                     >
-                                        Rifiuta tutti
+                                        {t.reject}
                                     </button>
                                     <button
                                         type="button"
@@ -119,7 +136,7 @@ const CookieBanner: React.FC = () => {
                                                 : 'border-slate-300 text-slate-700 hover:bg-slate-50'
                                         }`}
                                     >
-                                        Personalizza
+                                        {t.customize}
                                     </button>
                                     <button
                                         type="button"
@@ -130,7 +147,7 @@ const CookieBanner: React.FC = () => {
                                                 : 'bg-orange-500 text-white hover:bg-orange-600'
                                         }`}
                                     >
-                                        Accetta tutti
+                                        {t.accept}
                                     </button>
                                 </div>
                             </div>
@@ -139,7 +156,7 @@ const CookieBanner: React.FC = () => {
                 )}
             </AnimatePresence>
 
-            <CookiePreferencesModal dark={dark} />
+            <CookiePreferencesModal dark={dark} en={en} />
         </>
     );
 };

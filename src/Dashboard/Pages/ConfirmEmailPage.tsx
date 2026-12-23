@@ -3,11 +3,13 @@ import { useParams, Link } from 'react-router';
 import { useNotification } from '../../Context/NotificationContext';
 import {confirmEmailApi} from "../../Utilities/api";
 import {deleteCookie} from "../../Utilities/Utilities";
+import {tr, useT} from "../../uiLang";
 
 const ConfirmEmailPage: React.FC = () => {
     const [confirmationStatus, setConfirmationStatus] = useState<'loading' | 'success' | 'error'>('loading');
     const { addNotification } = useNotification(); // Per mostrare notifiche (opzionale)
     const { code } = useParams()
+    const t = useT()
 
     useEffect(() => {
         deleteCookie('rf_token')
@@ -18,7 +20,7 @@ const ConfirmEmailPage: React.FC = () => {
         const confirmEmail = async () => {
             if (!code) {
                 setConfirmationStatus('error');
-                addNotification({ message: 'Token di conferma mancante.', type: 'error' });
+                addNotification({ message: tr('Token di conferma mancante.', 'Missing confirmation token.'), type: 'error' });
                 return;
             }
 
@@ -27,15 +29,15 @@ const ConfirmEmailPage: React.FC = () => {
 
                 if (response.success) {
                     setConfirmationStatus('success');
-                    addNotification({ message: 'Email confermata con successo!', type: 'success' });
+                    addNotification({ message: tr('Email confermata con successo!', 'Email confirmed successfully!'), type: 'success' });
                 } else {
                     setConfirmationStatus('error');
-                    addNotification({ message: response.message || 'Errore durante la conferma dell\'email.', type: 'error' });
+                    addNotification({ message: response.message || tr('Errore durante la conferma dell\'email.', 'Error while confirming the email.'), type: 'error' });
                 }
             } catch (error) {
                 console.error('Errore nella conferma email:', error);
                 setConfirmationStatus('error');
-                addNotification({ message: 'Si è verificato un errore inaspettato.', type: 'error' });
+                addNotification({ message: tr('Si è verificato un errore inaspettato.', 'An unexpected error occurred.'), type: 'error' });
             }
         };
 
@@ -47,37 +49,37 @@ const ConfirmEmailPage: React.FC = () => {
             <div className="w-full max-w-lg bg-white p-8 rounded-2xl shadow-2xl text-center">
                 {confirmationStatus === 'loading' && (
                     <>
-                        <h2 className="text-3xl font-extrabold text-gray-800 mb-4">Conferma Email...</h2>
-                        <p className="text-gray-700 text-lg">Stiamo verificando la tua email. Attendi prego...</p>
+                        <h2 className="text-3xl font-extrabold text-gray-800 mb-4">{t('Conferma Email...', 'Confirming email...')}</h2>
+                        <p className="text-gray-700 text-lg">{t('Stiamo verificando la tua email. Attendi prego...', 'We are verifying your email. Please wait...')}</p>
                     </>
                 )}
 
                 {confirmationStatus === 'success' && (
                     <>
-                        <h2 className="text-3xl font-extrabold text-green-600 mb-4">Email Confermata!</h2>
+                        <h2 className="text-3xl font-extrabold text-green-600 mb-4">{t('Email Confermata!', 'Email confirmed!')}</h2>
                         <p className="text-gray-700 text-lg mb-6">
-                            La tua email è stata confermata con successo. Ora puoi accedere
+                            {t('La tua email è stata confermata con successo. Ora puoi accedere', 'Your email has been confirmed. You can now sign in')}
                         </p>
                         <Link
                             to="/login"
                             className="w-full inline-block bg-orange-500 text-white py-3 px-4 rounded-lg shadow-lg hover:bg-orange-600 focus:outline-none focus:ring-4 focus:ring-orange-400 focus:ring-offset-2 transition-transform transform hover:scale-105 duration-300"
                         >
-                            Vai al Login
+                            {t('Vai al Login', 'Go to login')}
                         </Link>
                     </>
                 )}
 
                 {confirmationStatus === 'error' && (
                     <>
-                        <h2 className="text-3xl font-extrabold text-red-600 mb-4">Errore nella Conferma!</h2>
+                        <h2 className="text-3xl font-extrabold text-red-600 mb-4">{t('Errore nella Conferma!', 'Confirmation error!')}</h2>
                         <p className="text-gray-700 text-lg mb-6">
-                            Non è stato possibile confermare la tua email. Il link potrebbe essere scaduto o non valido
+                            {t('Non è stato possibile confermare la tua email. Il link potrebbe essere scaduto o non valido', 'We could not confirm your email. The link may have expired or be invalid')}
                         </p>
                         <Link
                             to="/login"
                             className="w-full inline-block bg-gray-500 text-white py-3 px-4 rounded-lg shadow-lg hover:bg-gray-600 focus:outline-none focus:ring-4 focus:ring-gray-400 focus:ring-offset-2 transition-transform transform hover:scale-105 duration-300"
                         >
-                            Torna al Login
+                            {t('Torna al Login', 'Back to login')}
                         </Link>
                     </>
                 )}

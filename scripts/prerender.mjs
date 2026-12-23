@@ -19,6 +19,22 @@ const ROUTES = [
   { path: "/menu-digitale" },
   { path: "/ordini-al-tavolo" },
   { path: "/gestionale-ristorante" },
+  { path: "/menu-digitale-pizzeria" },
+  { path: "/menu-digitale-bar" },
+  // Sito in inglese (stesse pagine, vedi src/Landing/lang.ts → PAGE_PAIRS)
+  { path: "/en" },
+  { path: "/en/digital-menu" },
+  { path: "/en/qr-table-ordering" },
+  { path: "/en/restaurant-management-software" },
+  { path: "/en/pizzeria-digital-menu" },
+  { path: "/en/bar-digital-menu" },
+  // Guide
+  { path: "/guide" },
+  { path: "/guide/allergeni-menu-ristorante" },
+  { path: "/guide/come-creare-menu-qr" },
+  { path: "/en/guides" },
+  { path: "/en/guides/restaurant-menu-allergens" },
+  { path: "/en/guides/how-to-create-a-qr-code-menu" },
 ];
 
 const MIME = {

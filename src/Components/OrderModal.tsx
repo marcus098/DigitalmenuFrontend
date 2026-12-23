@@ -6,6 +6,7 @@ import {formatEurCents} from "./Dashboard/delivery/deliveryUtils";
 import OrderPayments from "./Dashboard/OrderPayments";
 import OrderHistory from "./Dashboard/OrderHistory";
 import {isOrderEditable} from "./Dashboard/orderEditing";
+import {useT} from "../uiLang";
 
 interface OrderModalProps {
     order: Orders;
@@ -15,14 +16,15 @@ interface OrderModalProps {
 }
 
 const OrderModal: React.FC<OrderModalProps> = ({ order, onClose, onEdit }) => {
+    const t = useT();
     return (
         <div className="fixed inset-0 bg-gray-800 bg-opacity-50 flex items-center justify-center">
             <div className="bg-white p-6 rounded-lg shadow-lg w-96 max-w-[calc(100vw-2rem)] max-h-[calc(100vh-2rem)] overflow-y-auto">
                 <h3 className="font-bold text-lg mb-4 break-all">
-                    Dettagli Ordine #{order.id}
+                    {t('Dettagli Ordine', 'Order Details')} #{order.id}
                 </h3>
                 {order.takenBy && (
-                    <p className="text-sm text-gray-600 mb-3">Preso da: <span className="font-semibold text-gray-800">{order.takenBy}</span></p>
+                    <p className="text-sm text-gray-600 mb-3">{t('Preso da:', 'Taken by:')} <span className="font-semibold text-gray-800">{order.takenBy}</span></p>
                 )}
                 {order.delivery && (
                     <div className="mb-4">
@@ -51,7 +53,7 @@ const OrderModal: React.FC<OrderModalProps> = ({ order, onClose, onEdit }) => {
                             )}
                             {item.notes && (
                                 <p className="text-sm italic text-gray-600">
-                                    Note: {item.notes}
+                                    {t('Note:', 'Notes:')} {item.notes}
                                 </p>
                             )}
                         </li>
@@ -60,11 +62,11 @@ const OrderModal: React.FC<OrderModalProps> = ({ order, onClose, onEdit }) => {
                 {order.delivery && (
                     <div className="mt-3 pt-3 border-t border-gray-200 text-sm space-y-1">
                         <div className="flex justify-between text-gray-600">
-                            <span>Consegna</span>
-                            <span>{order.delivery.feeCents > 0 ? formatEurCents(order.delivery.feeCents) : 'Gratis'}</span>
+                            <span>{t('Consegna', 'Delivery')}</span>
+                            <span>{order.delivery.feeCents > 0 ? formatEurCents(order.delivery.feeCents) : t('Gratis', 'Free')}</span>
                         </div>
                         <div className="flex justify-between font-bold text-gray-900">
-                            <span>Totale</span>
+                            <span>{t('Totale', 'Total')}</span>
                             <span>{formatEurCents(orderTotalCents(order))}</span>
                         </div>
                     </div>
@@ -76,14 +78,14 @@ const OrderModal: React.FC<OrderModalProps> = ({ order, onClose, onEdit }) => {
                         onClick={onClose}
                         className="bg-gray-300 px-4 py-2 rounded-lg"
                     >
-                        Chiudi
+                        {t('Chiudi', 'Close')}
                     </button>
                     {onEdit && isOrderEditable(order) && (
                         <button
                             onClick={() => onEdit(order)}
                             className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg"
                         >
-                            Modifica
+                            {t('Modifica', 'Edit')}
                         </button>
                     )}
                 </div>

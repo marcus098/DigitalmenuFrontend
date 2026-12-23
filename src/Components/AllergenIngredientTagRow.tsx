@@ -2,6 +2,7 @@ import React from "react";
 import {useData} from "../Context/DataContext";
 import {IngredientDto, NameType} from "../types";
 import { Pencil } from "lucide-react";
+import { useT } from "../uiLang";
 
 interface AllergenIngredientTagRowProps {
     openModal: () => void
@@ -13,11 +14,13 @@ interface AllergenIngredientTagRowProps {
 }
 
 const AllergenIngredientTagRow: React.FC<AllergenIngredientTagRowProps> = ({openModal, name, color, handleAddOrRemove, elements, map}) => {
+    const t = useT();
+    const label = name === "Allergeni" ? t("Allergeni", "Allergens") : name === "Ingredienti" ? t("Ingredienti", "Ingredients") : name;
 
     return (
         <div className="mb-6">
             <div className="flex items-center">
-                <label className="block font-medium mb-2">{name}</label>
+                <label className="block font-medium mb-2">{label}</label>
                 <button
                     onClick={() => openModal()}
                     className="ml-2 text-blue-500 hover:text-blue-700"
@@ -45,9 +48,9 @@ const AllergenIngredientTagRow: React.FC<AllergenIngredientTagRowProps> = ({open
                 </div>
             ) : (
                 <div className="mt-2 p-4 bg-gray-100 rounded-md text-gray-500 text-sm">
-                    {name === "Tags" && "Nessun tag selezionato"}
-                    {name === "Allergeni" && "Nessun allergene selezionato"}
-                    {name === "Ingredienti" && "Nessun ingrediente selezionato"}
+                    {name === "Tags" && t("Nessun tag selezionato", "No tags selected")}
+                    {name === "Allergeni" && t("Nessun allergene selezionato", "No allergens selected")}
+                    {name === "Ingredienti" && t("Nessun ingrediente selezionato", "No ingredients selected")}
                 </div>
             )}
         </div>

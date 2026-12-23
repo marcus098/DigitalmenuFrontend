@@ -7,6 +7,7 @@ import { fontPairLabel, MENU_TEMPLATES, MenuTemplateKey, parseTemplateValue, TEM
 import { getMenuLanguagesApi, getMenuTranslationApi, MenuLanguage, PublicMenuTranslation } from '../../../Utilities/translationApi';
 import { buildMenuPrintHtmlAsync, contrast, PRINT_PRICE_CONTRAST, printTokens } from './buildMenuPrintHtml';
 import { AllergenStyle, buildPdfMenu, MenuPdfOptions } from './menuPdfModel';
+import { useT } from '../../../uiLang';
 
 /**
  * Dashboard → Personalizza aspetto → Template → "Scarica menu in PDF".
@@ -48,6 +49,7 @@ function collectAppCss(): { css: string; links: string[] } {
 
 const MenuPdfDialog: React.FC<MenuPdfDialogProps> = ({ draftTheme, localname, onClose }) => {
     const { categoriesMap, productsMap, ingredientsMap } = useData();
+    const tt = useT();
     const currentKey = parseTemplateValue(draftTheme.landingTemplate).key;
 
     const [templateKey, setTemplateKey] = useState<MenuTemplateKey>(currentKey);
@@ -107,11 +109,11 @@ const MenuPdfDialog: React.FC<MenuPdfDialogProps> = ({ draftTheme, localname, on
     const swatches = useMemo(() => {
         const seen = new Set<string>();
         return [
-            { c: baseTokens.accent, label: 'Accento' },
-            { c: baseTokens.secondary, label: 'Secondario' },
-            { c: baseTokens.text, label: 'Testo' },
+            { c: baseTokens.accent, label: tt('Accento', 'Accent') },
+            { c: baseTokens.secondary, label: tt('Secondario', 'Secondary') },
+            { c: baseTokens.text, label: tt('Testo', 'Text') },
         ].filter(x => /^#[0-9a-f]{6}$/i.test(x.c) && !seen.has(x.c.toLowerCase()) && !!seen.add(x.c.toLowerCase()));
-    }, [baseTokens]);
+    }, [baseTokens, tt]);
     const pairOptions = useMemo(() => {
         const def = TEMPLATE_BY_KEY[templateKey];
         return [templateKey, ...(def.pairsWith || [])].filter((k, i, a) => TEMPLATE_BY_KEY[k] && a.indexOf(k) === i);
@@ -209,10 +211,10 @@ const MenuPdfDialog: React.FC<MenuPdfDialogProps> = ({ draftTheme, localname, on
             <div className="bg-white rounded-2xl shadow-2xl w-full max-w-6xl h-[94vh] flex flex-col overflow-hidden">
                 <div className="flex items-start justify-between gap-4 px-5 sm:px-6 py-4 border-b">
                     <div>
-                        <h2 id="menu-pdf-title" className="text-xl font-bold text-gray-800">Scarica menu in PDF</h2>
-                        <p className="text-sm text-gray-500 mt-0.5">Formato A4, pronto da stampare. Nessun piatto viene spezzato tra due pagine.</p>
+                        <h2 id="menu-pdf-title" className="text-xl font-bold text-gray-800">{tt("Scarica menu in PDF", "Download menu as PDF")}</h2>
+                        <p className="text-sm text-gray-500 mt-0.5">{tt("Formato A4, pronto da stampare. Nessun piatto viene spezzato tra due pagine.", "A4 format, ready to print. No dish is split across two pages.")}</p>
                     </div>
-                    <button onClick={onClose} aria-label="Chiudi" className="text-gray-400 hover:text-gray-600 flex-shrink-0">
+                    <button onClick={onClose} aria-label={tt("Chiudi", "Close")} className="text-gray-400 hover:text-gray-600 flex-shrink-0">
                         <X className="w-6 h-6" />
                     </button>
                 </div>
@@ -229,20 +231,20 @@ const MenuPdfDialog: React.FC<MenuPdfDialogProps> = ({ draftTheme, localname, on
                                 className="input-style mt-1 w-full"
                             >
                                 {MENU_TEMPLATES.map(t => (
-                                    <option key={t.key} value={t.key}>{t.label}{t.key === currentKey ? ' (in uso)' : ''}</option>
+                                    <option key={t.key} value={t.key}>{t.label}{t.key === currentKey ? tt(' (in uso)', ' (in use)') : ''}</option>
                                 ))}
                             </select>
                             <p className="text-[11px] text-gray-400 mt-1">
                                 {templateKey === currentKey
-                                    ? 'Con i tuoi colori e ritocchi, come nel menu online.'
-                                    : 'Con colori e font originali del template.'}
-                                {' '}Colore, caratteri e spaziatura qui sotto valgono solo per il PDF.
+                                    ? tt('Con i tuoi colori e ritocchi, come nel menu online.', 'With your colours and tweaks, as in the online menu.')
+                                    : tt('Con colori e font originali del template.', "With the template's original colours and fonts.")}
+                                {' '}{tt('Colore, caratteri e spaziatura qui sotto valgono solo per il PDF.', 'Colour, fonts and spacing below apply to the PDF only.')}
                             </p>
                         </div>
 
 
                         <div>
-                            <p className="label-style">Colore d'accento</p>
+                            <p className="label-style">{tt("Colore d'accento", "Accent colour")}</p>
                             <div className="mt-1.5 flex flex-wrap items-center gap-2">
                                 <button
                                     type="button"
@@ -250,7 +252,7 @@ const MenuPdfDialog: React.FC<MenuPdfDialogProps> = ({ draftTheme, localname, on
                                     aria-pressed={!accent}
                                     className={`px-2.5 h-8 rounded-lg border text-xs ${!accent ? 'border-gray-900 bg-slate-50 font-semibold text-gray-900' : 'border-gray-200 text-gray-600'}`}
                                 >
-                                    Del template
+                                    {tt("Del template", "Template's")}
                                 </button>
                                 {swatches.map(sw => (
                                     <button
@@ -264,8 +266,8 @@ const MenuPdfDialog: React.FC<MenuPdfDialogProps> = ({ draftTheme, localname, on
                                         style={{ background: sw.c }}
                                     />
                                 ))}
-                                <label className="relative w-8 h-8 rounded-lg border-2 border-dashed border-gray-300 cursor-pointer overflow-hidden" title="Colore personalizzato">
-                                    <span className="sr-only">Colore personalizzato</span>
+                                <label className="relative w-8 h-8 rounded-lg border-2 border-dashed border-gray-300 cursor-pointer overflow-hidden" title={tt("Colore personalizzato", "Custom colour")}>
+                                    <span className="sr-only">{tt("Colore personalizzato", "Custom colour")}</span>
                                     <input
                                         type="color"
                                         value={/^#[0-9a-f]{6}$/i.test(accent) ? accent : baseTokens.accent.startsWith('#') ? baseTokens.accent : '#7a2318'}
@@ -276,12 +278,12 @@ const MenuPdfDialog: React.FC<MenuPdfDialogProps> = ({ draftTheme, localname, on
                                 </label>
                             </div>
                             {accentLowContrast && (
-                                <p className="text-[11px] text-amber-700 mt-1">Poco leggibile sul fondo: i prezzi restano nel colore del testo, l'accento resta su filetti e fasce.</p>
+                                <p className="text-[11px] text-amber-700 mt-1">{tt("Poco leggibile sul fondo: i prezzi restano nel colore del testo, l'accento resta su filetti e fasce.", "Hard to read on the background: prices stay in the text colour, the accent stays on rules and bands.")}</p>
                             )}
                         </div>
 
                         <div>
-                            <label htmlFor="menu-pdf-fonts" className="label-style">Caratteri</label>
+                            <label htmlFor="menu-pdf-fonts" className="label-style">{tt("Caratteri", "Fonts")}</label>
                             <select
                                 id="menu-pdf-fonts"
                                 value={fontPair || templateKey}
@@ -295,9 +297,9 @@ const MenuPdfDialog: React.FC<MenuPdfDialogProps> = ({ draftTheme, localname, on
                         </div>
 
                         <fieldset>
-                            <legend className="label-style">Spaziatura</legend>
+                            <legend className="label-style">{tt("Spaziatura", "Spacing")}</legend>
                             <div className="mt-1 grid grid-cols-3 gap-1.5">
-                                {([["","Template"],["airy","Aerata"],["compact","Compatta"]] as const).map(([k, label]) => (
+                                {([["","Template"],["airy",tt("Aerata", "Airy")],["compact",tt("Compatta", "Compact")]] as const).map(([k, label]) => (
                                     <button
                                         key={String(k)}
                                         type="button"
@@ -312,9 +314,9 @@ const MenuPdfDialog: React.FC<MenuPdfDialogProps> = ({ draftTheme, localname, on
                         </fieldset>
 
                         <fieldset>
-                            <legend className="label-style">Colonne</legend>
+                            <legend className="label-style">{tt("Colonne", "Columns")}</legend>
                             <div className="mt-1 grid grid-cols-3 gap-1.5">
-                                {([[0,"Template"],[1,"1 colonna"],[2,"2 colonne"]] as const).map(([k, label]) => (
+                                {([[0,"Template"],[1,tt("1 colonna", "1 column")],[2,tt("2 colonne", "2 columns")]] as const).map(([k, label]) => (
                                     <button
                                         key={String(k)}
                                         type="button"
@@ -330,25 +332,25 @@ const MenuPdfDialog: React.FC<MenuPdfDialogProps> = ({ draftTheme, localname, on
 
                         {showLangPicker && (
                             <div>
-                                <label htmlFor="menu-pdf-lang" className="label-style">Lingua</label>
+                                <label htmlFor="menu-pdf-lang" className="label-style">{tt("Lingua", "Language")}</label>
                                 <select id="menu-pdf-lang" value={lang} onChange={e => setLang(e.target.value)} className="input-style mt-1 w-full">
-                                    <option value="it">Italiano</option>
+                                    <option value="it">{tt("Italiano", "Italian")}</option>
                                     {languages.filter(l => l.code !== 'it').map(l => <option key={l.code} value={l.code}>{l.label}</option>)}
                                 </select>
                                 {lang !== 'it' && translations[lang] === null && (
-                                    <p className="text-[11px] text-amber-700 mt-1">Traduzione non disponibile: il PDF resta in italiano.</p>
+                                    <p className="text-[11px] text-amber-700 mt-1">{tt("Traduzione non disponibile: il PDF resta in italiano.", "Translation not available: the PDF stays in Italian.")}</p>
                                 )}
                                 {lang !== 'it' && translations[lang] && (
-                                    <p className="text-[11px] text-gray-400 mt-1">I testi non ancora tradotti restano in italiano.</p>
+                                    <p className="text-[11px] text-gray-400 mt-1">{tt("I testi non ancora tradotti restano in italiano.", "Texts not yet translated stay in Italian.")}</p>
                                 )}
                             </div>
                         )}
 
                         {showAllergens && (
                         <fieldset>
-                            <legend className="label-style">Allergeni</legend>
+                            <legend className="label-style">{tt("Allergeni", "Allergens")}</legend>
                             <div className="mt-1 grid grid-cols-2 gap-2">
-                                {([['numbers', 'Numeri + legenda'], ['names', 'Nomi']] as const).map(([k, label]) => (
+                                {([['numbers', tt('Numeri + legenda', 'Numbers + key')], ['names', tt('Nomi', 'Names')]] as const).map(([k, label]) => (
                                     <label key={k} className={`flex items-center gap-2 px-3 py-2 rounded-lg border text-sm cursor-pointer ${allergenStyle === k ? 'border-gray-900 bg-slate-50 font-semibold' : 'border-gray-200 text-gray-600'}`}>
                                         <input
                                             type="radio"
@@ -368,36 +370,36 @@ const MenuPdfDialog: React.FC<MenuPdfDialogProps> = ({ draftTheme, localname, on
                             <label className="flex items-start gap-3 bg-slate-50 p-3 rounded-lg border cursor-pointer">
                                 <input type="checkbox" checked={includeSoldOut} onChange={e => setIncludeSoldOut(e.target.checked)} className="mt-0.5 w-4 h-4 accent-primary" />
                                 <span>
-                                    <span className="block text-sm font-semibold text-gray-700">Includi i piatti esauriti</span>
-                                    <span className="block text-xs text-gray-500 mt-0.5">Compaiono con l'etichetta "Esaurito".</span>
+                                    <span className="block text-sm font-semibold text-gray-700">{tt("Includi i piatti esauriti", "Include sold-out dishes")}</span>
+                                    <span className="block text-xs text-gray-500 mt-0.5">{tt('Compaiono con l\'etichetta "Esaurito".', 'They appear with the "Sold out" label.')}</span>
                                 </span>
                             </label>
                             <label className="flex items-start gap-3 bg-slate-50 p-3 rounded-lg border cursor-pointer">
                                 <input type="checkbox" checked={includeImages} onChange={e => setIncludeImages(e.target.checked)} className="mt-0.5 w-4 h-4 accent-primary" />
                                 <span>
-                                    <span className="block text-sm font-semibold text-gray-700">Foto dei piatti</span>
-                                    <span className="block text-xs text-gray-500 mt-0.5">File più pesante e più pagine.</span>
+                                    <span className="block text-sm font-semibold text-gray-700">{tt("Foto dei piatti", "Dish photos")}</span>
+                                    <span className="block text-xs text-gray-500 mt-0.5">{tt("File più pesante e più pagine.", "Larger file and more pages.")}</span>
                                 </span>
                             </label>
                             <label className="flex items-start gap-3 bg-slate-50 p-3 rounded-lg border cursor-pointer">
                                 <input type="checkbox" checked={showDescriptions} onChange={e => setShowDescriptions(e.target.checked)} className="mt-0.5 w-4 h-4 accent-primary" />
                                 <span>
-                                    <span className="block text-sm font-semibold text-gray-700">Descrizioni dei piatti</span>
-                                    <span className="block text-xs text-gray-500 mt-0.5">Senza, il menu sta in meno pagine.</span>
+                                    <span className="block text-sm font-semibold text-gray-700">{tt("Descrizioni dei piatti", "Dish descriptions")}</span>
+                                    <span className="block text-xs text-gray-500 mt-0.5">{tt("Senza, il menu sta in meno pagine.", "Without them, the menu fits on fewer pages.")}</span>
                                 </span>
                             </label>
                             <label className="flex items-start gap-3 bg-slate-50 p-3 rounded-lg border cursor-pointer">
                                 <input type="checkbox" checked={showAllergens} onChange={e => setShowAllergens(e.target.checked)} className="mt-0.5 w-4 h-4 accent-primary" />
                                 <span>
-                                    <span className="block text-sm font-semibold text-gray-700">Allergeni</span>
-                                    <span className="block text-xs text-gray-500 mt-0.5">Accanto a ogni piatto, con la legenda in fondo.</span>
+                                    <span className="block text-sm font-semibold text-gray-700">{tt("Allergeni", "Allergens")}</span>
+                                    <span className="block text-xs text-gray-500 mt-0.5">{tt("Accanto a ogni piatto, con la legenda in fondo.", "Next to each dish, with the key at the end.")}</span>
                                 </span>
                             </label>
                         </div>
 
                         <p className="text-xs text-gray-500 leading-relaxed">
-                            {menu.categories.length} categorie · {productCount} piatti.
-                            {' '}Nella finestra di stampa scegli <strong>Salva come PDF</strong> come destinazione.
+                            {tt(`${menu.categories.length} categorie · ${productCount} piatti.`, `${menu.categories.length} categories · ${productCount} dishes.`)}
+                            {' '}{tt('Nella finestra di stampa scegli', 'In the print window choose')} <strong>{tt('Salva come PDF', 'Save as PDF')}</strong> {tt('come destinazione.', 'as the destination.')}
                         </p>
                     </div>
 
@@ -406,12 +408,12 @@ const MenuPdfDialog: React.FC<MenuPdfDialogProps> = ({ draftTheme, localname, on
                         <div ref={previewRef} className="flex-1 min-h-0 relative overflow-hidden rounded-lg">
                             {productCount === 0 ? (
                                 <div className="absolute inset-0 flex items-center justify-center text-sm text-gray-500 text-center px-6">
-                                    Nessun piatto da stampare. Aggiungi dei piatti al menu o includi quelli esauriti.
+                                    {tt("Nessun piatto da stampare. Aggiungi dei piatti al menu o includi quelli esauriti.", "No dishes to print. Add dishes to the menu or include sold-out ones.")}
                                 </div>
                             ) : html && (
                                 <iframe
                                     ref={iframeRef}
-                                    title="Anteprima del menu in PDF"
+                                    title={tt("Anteprima del menu in PDF", "PDF menu preview")}
                                     srcDoc={html}
                                     onLoad={onFrameLoad}
                                     data-testid="menu-pdf-frame"
@@ -427,7 +429,7 @@ const MenuPdfDialog: React.FC<MenuPdfDialogProps> = ({ draftTheme, localname, on
                             )}
                             {(!ready || loadingLang) && productCount > 0 && (
                                 <div className="absolute top-3 right-3 bg-white/90 rounded-full px-3 py-1 text-xs font-semibold text-gray-600 flex items-center gap-1.5 shadow">
-                                    <Loader2 className="w-3.5 h-3.5 animate-spin" /> Preparazione…
+                                    <Loader2 className="w-3.5 h-3.5 animate-spin" /> {tt("Preparazione…", "Preparing…")}
                                 </div>
                             )}
                         </div>
@@ -435,13 +437,13 @@ const MenuPdfDialog: React.FC<MenuPdfDialogProps> = ({ draftTheme, localname, on
                 </div>
 
                 <div className="flex items-center justify-end gap-3 px-5 sm:px-6 py-3 border-t">
-                    <button onClick={onClose} className="btn-secondary">Chiudi</button>
+                    <button onClick={onClose} className="btn-secondary">{tt("Chiudi", "Close")}</button>
                     <button
                         onClick={print}
                         disabled={!ready || loadingLang || productCount === 0}
                         className="btn-primary flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
-                        <FileDown className="w-5 h-5" /> Scarica PDF
+                        <FileDown className="w-5 h-5" /> {tt("Scarica PDF", "Download PDF")}
                     </button>
                 </div>
             </div>

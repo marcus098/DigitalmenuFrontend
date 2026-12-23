@@ -4,15 +4,16 @@ import { getComandPaymentsApi } from '../../Utilities/api';
 import { useLoginContext } from '../../Context/LoginContext';
 import { formatEurCents } from './delivery/deliveryUtils';
 import PaymentActionDialog, { isRefundablePayment, isVoidable } from './PaymentActionDialog';
+import { useT } from '../../uiLang';
 
-const STATUS: Record<string, { label: string; badge: string }> = {
-    AUTHORIZED:         { label: 'Autorizzato, non incassato', badge: 'bg-indigo-100 text-indigo-700' },
-    COMPLETED:          { label: 'Incassato',                  badge: 'bg-green-100 text-green-700' },
-    PENDING:            { label: 'In attesa',                  badge: 'bg-yellow-100 text-yellow-700' },
-    FAILED:             { label: 'Fallito',                    badge: 'bg-red-100 text-red-600' },
-    CANCELED:           { label: 'Annullato',                  badge: 'bg-gray-100 text-gray-500' },
-    REFUNDED:           { label: 'Rimborsato',                 badge: 'bg-purple-100 text-purple-700' },
-    PARTIALLY_REFUNDED: { label: 'Rimborsato in parte',        badge: 'bg-purple-50 text-purple-700' },
+const STATUS: Record<string, { label: string; labelEn: string; badge: string }> = {
+    AUTHORIZED:         { label: 'Autorizzato, non incassato', labelEn: 'Authorised, not captured', badge: 'bg-indigo-100 text-indigo-700' },
+    COMPLETED:          { label: 'Incassato',                  labelEn: 'Collected',                badge: 'bg-green-100 text-green-700' },
+    PENDING:            { label: 'In attesa',                  labelEn: 'Pending',                  badge: 'bg-yellow-100 text-yellow-700' },
+    FAILED:             { label: 'Fallito',                    labelEn: 'Failed',                   badge: 'bg-red-100 text-red-600' },
+    CANCELED:           { label: 'Annullato',                  labelEn: 'Cancelled',                badge: 'bg-gray-100 text-gray-500' },
+    REFUNDED:           { label: 'Rimborsato',                 labelEn: 'Refunded',                 badge: 'bg-purple-100 text-purple-700' },
+    PARTIALLY_REFUNDED: { label: 'Rimborsato in parte',        labelEn: 'Partially refunded',       badge: 'bg-purple-50 text-purple-700' },
 };
 
 /**
@@ -22,6 +23,7 @@ const STATUS: Record<string, { label: string; badge: string }> = {
  */
 const OrderPayments: React.FC<{ comandId: string }> = ({ comandId }) => {
     const { checkVariable } = useLoginContext();
+    const t = useT();
     const isAdmin = checkVariable(IS_ADMIN);
     const [payments, setPayments] = useState<PaymentDto[]>([]);
     const [action, setAction] = useState<{ p: PaymentDto; mode: 'cancel' | 'refund' } | null>(null);
@@ -39,14 +41,14 @@ const OrderPayments: React.FC<{ comandId: string }> = ({ comandId }) => {
 
     return (
         <div className="mt-4 pt-3 border-t border-gray-200">
-            <p className="text-sm font-bold text-gray-800 mb-2">Pagamento online</p>
+            <p className="text-sm font-bold text-gray-800 mb-2">{t('Pagamento online', 'Online payment')}</p>
             <ul className="space-y-2">
                 {shown.map(p => {
-                    const st = STATUS[p.status] ?? { label: p.status, badge: 'bg-gray-100 text-gray-600' };
+                    const st = STATUS[p.status] ?? { label: p.status, labelEn: p.status, badge: 'bg-gray-100 text-gray-600' };
                     return (
                         <li key={p.id} className="text-sm">
                             <div className="flex items-center justify-between gap-2">
-                                <span className={`px-2 py-0.5 rounded-full text-xs font-bold ${st.badge}`}>{st.label}</span>
+                                <span className={`px-2 py-0.5 rounded-full text-xs font-bold ${st.badge}`}>{t(st.label, st.labelEn)}</span>
                                 <span className="font-bold text-gray-900">
                                     {formatEurCents(p.amountCents)}
                                     {(p.refundedCents ?? 0) > 0 && (
@@ -56,7 +58,7 @@ const OrderPayments: React.FC<{ comandId: string }> = ({ comandId }) => {
                             </div>
                             {isVoidable(p) && (
                                 <p className="text-xs text-gray-500 mt-1">
-                                    Verrà incassato quando metti l'ordine in preparazione o lo completi.
+                                    {t("Verrà incassato quando metti l'ordine in preparazione o lo completi.", 'It will be captured when you start preparing the order or complete it.')}
                                 </p>
                             )}
                             {isAdmin && (isVoidable(p) || isRefundablePayment(p)) && (
@@ -64,13 +66,13 @@ const OrderPayments: React.FC<{ comandId: string }> = ({ comandId }) => {
                                     {isVoidable(p) && (
                                         <button onClick={() => setAction({ p, mode: 'cancel' })}
                                                 className="px-3 py-1.5 rounded-lg text-xs font-semibold text-red-700 bg-red-50 hover:bg-red-100">
-                                            Annulla pagamento
+                                            {t('Annulla pagamento', 'Cancel payment')}
                                         </button>
                                     )}
                                     {isRefundablePayment(p) && (
                                         <button onClick={() => setAction({ p, mode: 'refund' })}
                                                 className="px-3 py-1.5 rounded-lg text-xs font-semibold text-purple-700 bg-purple-50 hover:bg-purple-100">
-                                            Rimborsa
+                                            {t('Rimborsa', 'Refund')}
                                         </button>
                                     )}
                                 </div>

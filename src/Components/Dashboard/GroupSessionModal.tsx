@@ -9,6 +9,7 @@ import {
     updateTableSeatsApi,
 } from '../../Utilities/api';
 import { WaiterSessionState } from '../../types';
+import { useT } from '../../uiLang';
 
 interface GroupSessionModalProps {
     tableId: number;
@@ -24,6 +25,7 @@ interface GroupSessionModalProps {
 
 const GroupSessionModal: React.FC<GroupSessionModalProps> = ({ tableId, tableName, onClose, onChanged, tableBusy, onRequestClose }) => {
     const { addNotification } = useNotification();
+    const t = useT();
     const [loading, setLoading] = useState<boolean>(true);
     const [busy, setBusy] = useState<boolean>(false);
     const [session, setSession] = useState<WaiterSessionState | null>(null);
@@ -47,21 +49,21 @@ const GroupSessionModal: React.FC<GroupSessionModalProps> = ({ tableId, tableNam
 
     const handleOpen = async () => {
         if (seatsInput <= 0) {
-            addNotification({ type: 'warning', message: 'Inserisci un numero di coperti valido.' });
+            addNotification({ type: 'warning', message: t('Inserisci un numero di coperti valido.', 'Enter a valid number of covers.') });
             return;
         }
         setBusy(true);
         const result = await openTableSessionApi(tableId, seatsInput);
         setBusy(false);
         if (result.success && result.data) {
-            addNotification({ type: 'success', message: 'Tavolo aperto!' });
+            addNotification({ type: 'success', message: t('Tavolo aperto!', 'Table opened!') });
             onChanged?.();
             await fetchSession();
         } else if (result.status === 409) {
-            addNotification({ type: 'warning', message: 'Tavolo già aperto.' });
+            addNotification({ type: 'warning', message: t('Tavolo già aperto.', 'Table already open.') });
             await fetchSession();
         } else {
-            addNotification({ type: 'error', message: 'Errore nell\'apertura del tavolo.' });
+            addNotification({ type: 'error', message: t('Errore nell\'apertura del tavolo.', 'Error opening the table.') });
         }
     };
 
@@ -75,11 +77,11 @@ const GroupSessionModal: React.FC<GroupSessionModalProps> = ({ tableId, tableNam
         const result = await closeTableSessionApi(tableId);
         setBusy(false);
         if (result.success) {
-            addNotification({ type: 'success', message: 'Tavolo chiuso.' });
+            addNotification({ type: 'success', message: t('Tavolo chiuso.', 'Table closed.') });
             onChanged?.();
             onClose();
         } else {
-            addNotification({ type: 'error', message: 'Errore nella chiusura del tavolo.' });
+            addNotification({ type: 'error', message: t('Errore nella chiusura del tavolo.', 'Error closing the table.') });
         }
     };
 
@@ -89,10 +91,10 @@ const GroupSessionModal: React.FC<GroupSessionModalProps> = ({ tableId, tableNam
         const result = await updateTableSeatsApi(tableId, seatsInput);
         setBusy(false);
         if (result.success && result.data) {
-            addNotification({ type: 'success', message: 'Coperti aggiornati.' });
+            addNotification({ type: 'success', message: t('Coperti aggiornati.', 'Covers updated.') });
             setSession(result.data);
         } else {
-            addNotification({ type: 'error', message: 'Errore aggiornamento coperti.' });
+            addNotification({ type: 'error', message: t('Errore aggiornamento coperti.', 'Error updating covers.') });
         }
     };
 
@@ -101,10 +103,10 @@ const GroupSessionModal: React.FC<GroupSessionModalProps> = ({ tableId, tableNam
         const result = await forceSubmitTableSessionApi(tableId);
         setBusy(false);
         if (result.success && result.data) {
-            addNotification({ type: 'success', message: 'Ordini inviati!' });
+            addNotification({ type: 'success', message: t('Ordini inviati!', 'Orders sent!') });
             setSession(result.data);
         } else {
-            addNotification({ type: 'error', message: 'Errore nell\'invio forzato.' });
+            addNotification({ type: 'error', message: t('Errore nell\'invio forzato.', 'Error forcing the send.') });
         }
     };
 
@@ -117,22 +119,22 @@ const GroupSessionModal: React.FC<GroupSessionModalProps> = ({ tableId, tableNam
                 <div className="flex justify-between items-center p-5 border-b border-zinc-200">
                     <div className="flex items-center gap-2">
                         <Users className="w-5 h-5 text-primary" />
-                        <h2 className="text-lg font-bold text-zinc-800">Sessione gruppo · {tableName}</h2>
+                        <h2 className="text-lg font-bold text-zinc-800">{t('Sessione gruppo', 'Group session')} · {tableName}</h2>
                     </div>
-                    <button onClick={onClose} aria-label="Chiudi" className="p-1 text-zinc-500 hover:text-zinc-700">
+                    <button onClick={onClose} aria-label={t('Chiudi', 'Close')} className="p-1 text-zinc-500 hover:text-zinc-700">
                         <X className="w-5 h-5" />
                     </button>
                 </div>
 
                 <div className="p-5 space-y-5">
                     {loading ? (
-                        <p className="text-sm text-zinc-500">Caricamento...</p>
+                        <p className="text-sm text-zinc-500">{t('Caricamento...', 'Loading...')}</p>
                     ) : !session && tableBusy ? (
                         // Tavolo occupato senza sessione gruppo (es. aperto dal cameriere): non si può riaprire,
                         // ma la chiusura deve restare raggiungibile
                         <div className="space-y-3">
                             <p className="text-sm text-zinc-600">
-                                Il tavolo è occupato ma non ha una sessione gruppo attiva: i clienti non possono collegarsi con il codice.
+                                {t('Il tavolo è occupato ma non ha una sessione gruppo attiva: i clienti non possono collegarsi con il codice.', 'The table is occupied but has no active group session: customers cannot join with the code.')}
                             </p>
                             <button
                                 onClick={handleClose}
@@ -140,16 +142,16 @@ const GroupSessionModal: React.FC<GroupSessionModalProps> = ({ tableId, tableNam
                                 className="w-full inline-flex items-center justify-center gap-2 py-2.5 bg-red-500 text-white font-bold rounded-lg disabled:opacity-50"
                             >
                                 <LogOut className="w-4 h-4" />
-                                Chiudi tavolo
+                                {t('Chiudi tavolo', 'Close table')}
                             </button>
                         </div>
                     ) : !session ? (
                         <div>
                             <p className="text-sm text-zinc-600 mb-3">
-                                Nessuna sessione aperta. Apri il tavolo per generare il codice di 4 caratteri da consegnare ai clienti.
+                                {t('Nessuna sessione aperta. Apri il tavolo per generare il codice di 4 caratteri da consegnare ai clienti.', 'No open session. Open the table to generate the 4-character code to give to customers.')}
                             </p>
                             <label className="text-xs font-bold uppercase tracking-widest text-zinc-500">
-                                Coperti
+                                {t('Coperti', 'Covers')}
                             </label>
                             <input
                                 type="number"
@@ -163,14 +165,14 @@ const GroupSessionModal: React.FC<GroupSessionModalProps> = ({ tableId, tableNam
                                 disabled={busy}
                                 className="w-full py-2.5 bg-primary text-white font-bold rounded-lg disabled:opacity-50"
                             >
-                                {busy ? 'Apertura...' : 'Apri tavolo'}
+                                {busy ? t('Apertura...', 'Opening...') : t('Apri tavolo', 'Open table')}
                             </button>
                         </div>
                     ) : (
                         <>
                             <div className="text-center">
                                 <p className="text-xs font-bold uppercase tracking-widest text-zinc-500 mb-2">
-                                    Codice per i clienti
+                                    {t('Codice per i clienti', 'Code for customers')}
                                 </p>
                                 <div className="flex items-center justify-center gap-2 py-4 px-5 rounded-2xl bg-zinc-100 border-2 border-dashed border-zinc-300">
                                     <Lock className="w-5 h-5 text-zinc-500" />
@@ -183,13 +185,13 @@ const GroupSessionModal: React.FC<GroupSessionModalProps> = ({ tableId, tableNam
                                     className="mt-2 inline-flex items-center gap-1 text-xs text-zinc-500 hover:text-zinc-700"
                                 >
                                     <RefreshCw className="w-3 h-3" />
-                                    Aggiorna
+                                    {t('Aggiorna', 'Refresh')}
                                 </button>
                             </div>
 
                             <div>
                                 <label className="text-xs font-bold uppercase tracking-widest text-zinc-500">
-                                    Coperti
+                                    {t('Coperti', 'Covers')}
                                 </label>
                                 <div className="flex gap-2 mt-1">
                                     <input
@@ -204,24 +206,24 @@ const GroupSessionModal: React.FC<GroupSessionModalProps> = ({ tableId, tableNam
                                         disabled={busy || seatsInput === session.seats}
                                         className="px-3 py-2 bg-zinc-200 text-zinc-700 text-sm font-semibold rounded-lg disabled:opacity-50"
                                     >
-                                        Salva
+                                        {t('Salva', 'Save')}
                                     </button>
                                 </div>
                             </div>
 
                             <div>
                                 <p className="text-xs font-bold uppercase tracking-widest text-zinc-500 mb-2">
-                                    Clienti collegati ({session.clients.length})
+                                    {t('Clienti collegati', 'Connected customers')} ({session.clients.length})
                                 </p>
                                 {session.clients.length === 0 ? (
-                                    <p className="text-sm text-zinc-400">Nessuno collegato.</p>
+                                    <p className="text-sm text-zinc-400">{t('Nessuno collegato.', 'Nobody connected.')}</p>
                                 ) : (
                                     <ul className="divide-y divide-zinc-200 border border-zinc-200 rounded-lg overflow-hidden">
                                         {session.clients.map((c) => (
                                             <li key={c.clientSessionId} className="px-3 py-2 flex items-center justify-between text-sm">
                                                 <span className="font-semibold text-zinc-700">{c.label}</span>
                                                 <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${c.ready ? 'bg-green-100 text-green-700' : 'bg-zinc-100 text-zinc-500'}`}>
-                                                    {c.ready ? 'Pronto' : 'In scelta'}
+                                                    {c.ready ? t('Pronto', 'Ready') : t('In scelta', 'Choosing')}
                                                 </span>
                                             </li>
                                         ))}
@@ -236,7 +238,7 @@ const GroupSessionModal: React.FC<GroupSessionModalProps> = ({ tableId, tableNam
                                     className="w-full inline-flex items-center justify-center gap-2 py-2.5 bg-amber-500 text-white font-bold rounded-lg disabled:opacity-50"
                                 >
                                     <Send className="w-4 h-4" />
-                                    Forza invio ordini
+                                    {t('Forza invio ordini', 'Force send orders')}
                                 </button>
                                 <button
                                     onClick={handleClose}
@@ -244,7 +246,7 @@ const GroupSessionModal: React.FC<GroupSessionModalProps> = ({ tableId, tableNam
                                     className="w-full inline-flex items-center justify-center gap-2 py-2.5 bg-red-500 text-white font-bold rounded-lg disabled:opacity-50"
                                 >
                                     <LogOut className="w-4 h-4" />
-                                    Chiudi tavolo
+                                    {t('Chiudi tavolo', 'Close table')}
                                 </button>
                             </div>
                         </>

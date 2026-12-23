@@ -1,3 +1,5 @@
+import { tr } from '../uiLang';
+
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 /**
@@ -9,10 +11,10 @@ export const timeAgo = (iso: string | number | Date | null | undefined, now = Da
     const t = new Date(iso).getTime();
     if (Number.isNaN(t)) return '';
     const min = Math.floor(Math.max(0, now - t) / 60000);
-    if (min < 1) return 'adesso';
-    if (min < 60) return `${min} min fa`;
+    if (min < 1) return tr('adesso', 'just now');
+    if (min < 60) return tr(`${min} min fa`, `${min} min ago`);
     const totalHours = Math.floor(min / 60);
-    if (totalHours < 24) return `${plural(totalHours, 'ora', 'ore')} fa`;
+    if (totalHours < 24) return tr(`${plural(totalHours, 'ora', 'ore')} fa`, `${plural(totalHours, 'hour', 'hours')} ago`);
 
     const hours = totalHours % 24;
     const totalDays = Math.floor(totalHours / 24);
@@ -22,11 +24,11 @@ export const timeAgo = (iso: string | number | Date | null | undefined, now = Da
     const years = Math.floor(totalMonths / 12);
 
     const parts = [
-        years ? plural(years, 'anno', 'anni') : '',
-        months ? plural(months, 'mese', 'mesi') : '',
-        days ? plural(days, 'giorno', 'giorni') : '',
+        years ? tr(plural(years, 'anno', 'anni'), plural(years, 'year', 'years')) : '',
+        months ? tr(plural(months, 'mese', 'mesi'), plural(months, 'month', 'months')) : '',
+        days ? tr(plural(days, 'giorno', 'giorni'), plural(days, 'day', 'days')) : '',
         // Le ore contano solo finché non si parla di anni
-        hours && !years ? plural(hours, 'ora', 'ore') : '',
+        hours && !years ? tr(plural(hours, 'ora', 'ore'), plural(hours, 'hour', 'hours')) : '',
     ].filter(Boolean);
-    return `${parts.join(', ')} fa`;
+    return tr(`${parts.join(', ')} fa`, `${parts.join(', ')} ago`);
 };

@@ -21,6 +21,7 @@ import { generateProductDescriptionApi } from "../../Utilities/api";
 import VariantGroupsEditor from "../../Components/Dashboard/VariantGroupsEditor";
 import VariantsPreview from "../../Components/Dashboard/VariantsPreview";
 import { normalizeVariantGroups, validateVariantGroups } from "../../Components/Dashboard/variantUtils";
+import { useT } from "../../uiLang";
 
 interface ProductPageProps {
     isNew: boolean;
@@ -69,6 +70,7 @@ const ProductPage: React.FC<ProductPageProps> = ({ isNew }) => {
     const {previousPath, navigateWithHistory} = useHistory();
     const {addNotification} = useNotification();
     const { checkVariable } = useLoginContext();
+    const t = useT();
     // "Scrivi con AI": solo titolare e solo se l'assistente AI è attivo sul backend
     const aiEnabled = useAiEnabled(checkVariable(IS_ADMIN));
 
@@ -180,7 +182,7 @@ const ProductPage: React.FC<ProductPageProps> = ({ isNew }) => {
 
     const addOption = () => {
         if (options.length >= 3) {
-            addNotification({message: "Consentite fino a 3 opzioni", type: "warning"})
+            addNotification({message: t("Consentite fino a 3 opzioni", "Up to 3 options allowed"), type: "warning"})
             return
         }
         const isFirstOption = options.length === 0;
@@ -214,14 +216,14 @@ const ProductPage: React.FC<ProductPageProps> = ({ isNew }) => {
     const handleSave = async (andContinue: boolean = false) => {
         if (priceMode === "options") {
             if (options.length === 0) {
-                addNotification({message: "Opzioni mancanti", type: "warning"})
+                addNotification({message: t("Opzioni mancanti", "Options missing"), type: "warning"})
                 return
             }
             let error = false;
             options.forEach((value) => {
                 if (value.isDefault && value.name.trim() === "") {
                     error = true
-                    addNotification({message: "Opzione di default senza nome", type: "warning"})
+                    addNotification({message: t("Opzione di default senza nome", "Default option has no name"), type: "warning"})
                 }
             })
             if (error)
@@ -229,7 +231,7 @@ const ProductPage: React.FC<ProductPageProps> = ({ isNew }) => {
         }
         const variantErrors = validateVariantGroups(variantGroups);
         if (variantErrors.length > 0) {
-            addNotification({message: "Varianti: " + variantErrors[0], type: "warning"})
+            addNotification({message: t("Varianti: ", "Variants: ") + variantErrors[0], type: "warning"})
             document.querySelector('[data-testid="variant-errors"]')?.scrollIntoView({behavior: "smooth", block: "center"})
             return
         }
@@ -278,20 +280,20 @@ const ProductPage: React.FC<ProductPageProps> = ({ isNew }) => {
 
         setMyLoading(false);
         if (success) {
-            addNotification({message: `Prodotto ${isNew ? 'creato' : 'aggiornato'} con successo!`, type: 'success'});
+            addNotification({message: isNew ? t('Prodotto creato con successo!', 'Product created successfully!') : t('Prodotto aggiornato con successo!', 'Product updated successfully!'), type: 'success'});
             if (andContinue) {
                 resetFields();
             } else {
                 handleNavigation(`/${localname}/Dashboard/Menu`);
             }
         } else {
-            addNotification({message: 'Errore durante il salvataggio.', type: 'error'});
+            addNotification({message: t('Errore durante il salvataggio.', 'Error while saving.'), type: 'error'});
         }
     };
 
     const handleAiDescription = async () => {
         if (!name.trim()) {
-            addNotification({message: "Indica il nome del piatto", type: "warning"});
+            addNotification({message: t("Indica il nome del piatto", "Enter the dish name"), type: "warning"});
             return;
         }
         const clip = (v: string) => v.trim().slice(0, 200);
@@ -318,14 +320,14 @@ const ProductPage: React.FC<ProductPageProps> = ({ isNew }) => {
 
         const generated = r.success ? r.data?.description?.trim() : undefined;
         if (!generated) {
-            addNotification({message: r.message || "L'assistente AI non è disponibile in questo momento", type: "error"});
+            addNotification({message: r.message || t("L'assistente AI non è disponibile in questo momento", "The AI assistant isn't available right now"), type: "error"});
             return;
         }
         const current = descriptionRef.current.trim();
         if (current !== "" && current !== generated
-            && !window.confirm("Sostituire la descrizione attuale con quella scritta dall'AI?")) return;
+            && !window.confirm(t("Sostituire la descrizione attuale con quella scritta dall'AI?", "Replace the current description with the one written by the AI?"))) return;
         setDescription(generated);
-        addNotification({message: "Descrizione scritta: rileggila prima di salvare", type: "success"});
+        addNotification({message: t("Descrizione scritta: rileggila prima di salvare", "Description written: review it before saving"), type: "success"});
     };
 
     // Gli allergeni degli ingredienti non vengono più copiati sul prodotto: li calcola ProductAllergensEditor
@@ -344,14 +346,14 @@ const ProductPage: React.FC<ProductPageProps> = ({ isNew }) => {
     switch (modalType) {
         case "ingredienti":
             modalProps = {
-                title: "Gestisci Ingredienti",
+                title: t("Gestisci Ingredienti", "Manage Ingredients"),
                 itemsMap: ingredientsMap,
                 selectedItems: ingredients,
                 onChange: addRemoveIngredient
             };
             break;
         case "tags":
-            modalProps = {title: "Gestisci Tag", itemsMap: tagsMap, selectedItems: tags, onChange: setTags};
+            modalProps = {title: t("Gestisci Tag", "Manage Tags"), itemsMap: tagsMap, selectedItems: tags, onChange: setTags};
             break;
     }
 
@@ -378,24 +380,24 @@ const ProductPage: React.FC<ProductPageProps> = ({ isNew }) => {
 
     return (
         <div className="p-4 md:p-6 bg-slate-50 min-h-screen">
-            {(myLoading || loading) && <CustomLoading isFullPage={true} isTransparent={true} message={"Salvataggio..."} />}
+            {(myLoading || loading) && <CustomLoading isFullPage={true} isTransparent={true} message={t("Salvataggio...", "Saving...")} />}
 
             {/* --- Action Bar Superiore --- */}
             <div className="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
                 <div>
                     <button onClick={() => handleNavigation(`/${localname}/Dashboard/Menu`)} className="flex items-center gap-2 text-gray-500 hover:text-primary font-semibold transition-colors">
-                        <ArrowLeft /><span>Torna al Menu</span>
+                        <ArrowLeft /><span>{t("Torna al Menu", "Back to Menu")}</span>
                     </button>
-                    <h1 className="text-3xl font-bold text-gray-800 mt-1">{isNew ? "Nuovo Prodotto" : `Modifica: ${name}`}</h1>
+                    <h1 className="text-3xl font-bold text-gray-800 mt-1">{isNew ? t("Nuovo Prodotto", "New Product") : t(`Modifica: ${name}`, `Edit: ${name}`)}</h1>
                 </div>
                 <div className="flex items-center gap-2 w-full md:w-auto">
                     {isNew ? (
                         <>
-                            <button onClick={() => handleSave(false)} className="btn-primary w-full md:w-auto flex items-center justify-center"><Save className="mr-2" />Salva e Chiudi</button>
-                            <button onClick={() => handleSave(true)} className="btn-secondary w-full md:w-auto flex items-center justify-center"><Plus className="mr-2" />Salva e Aggiungi</button>
+                            <button onClick={() => handleSave(false)} className="btn-primary w-full md:w-auto flex items-center justify-center"><Save className="mr-2" />{t("Salva e Chiudi", "Save and Close")}</button>
+                            <button onClick={() => handleSave(true)} className="btn-secondary w-full md:w-auto flex items-center justify-center"><Plus className="mr-2" />{t("Salva e Aggiungi", "Save and Add Another")}</button>
                         </>
                     ) : (
-                        <button onClick={() => handleSave(false)} className="btn-primary w-full md:w-auto flex items-center justify-center"><Save className="mr-2" />Salva Modifiche</button>
+                        <button onClick={() => handleSave(false)} className="btn-primary w-full md:w-auto flex items-center justify-center"><Save className="mr-2" />{t("Salva Modifiche", "Save Changes")}</button>
                     )}
                 </div>
             </div>
@@ -406,46 +408,46 @@ const ProductPage: React.FC<ProductPageProps> = ({ isNew }) => {
                 <div className="lg:col-span-2 space-y-8">
                     {/* Card Informazioni Base */}
                     <div className="bg-white p-6 rounded-xl shadow-lg">
-                        <h3 className="text-xl font-bold text-gray-800 mb-4">Informazioni Principali</h3>
+                        <h3 className="text-xl font-bold text-gray-800 mb-4">{t("Informazioni Principali", "Main Information")}</h3>
                         <div className="space-y-4">
                             <div>
-                                <label htmlFor="product-name" className="label-style">Nome Prodotto</label>
-                                <input type="text" id="product-name" value={name} onChange={e => setName(e.target.value)} className="input-style" placeholder="Es. Pizza Margherita"/>
+                                <label htmlFor="product-name" className="label-style">{t("Nome Prodotto", "Product Name")}</label>
+                                <input type="text" id="product-name" value={name} onChange={e => setName(e.target.value)} className="input-style" placeholder={t("Es. Pizza Margherita", "E.g. Pizza Margherita")}/>
                             </div>
                             <div>
                                 <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
-                                    <label htmlFor="product-desc" className="label-style">Descrizione</label>
+                                    <label htmlFor="product-desc" className="label-style">{t("Descrizione", "Description")}</label>
                                     {aiEnabled && (
                                         <div className="flex items-center gap-1.5">
                                             <select
-                                                aria-label="Tono della descrizione"
+                                                aria-label={t("Tono della descrizione", "Description tone")}
                                                 value={aiTone}
                                                 onChange={e => setAiTone(e.target.value as AiDescriptionTone)}
                                                 disabled={aiWriting}
                                                 className="text-xs border border-gray-300 rounded-lg px-2 py-1.5 bg-white text-gray-600 focus:outline-none focus:ring-2 focus:ring-primary-400/50"
                                             >
-                                                <option value="classico">Classico</option>
-                                                <option value="elegante">Elegante</option>
-                                                <option value="semplice">Semplice</option>
+                                                <option value="classico">{t("Classico", "Classic")}</option>
+                                                <option value="elegante">{t("Elegante", "Elegant")}</option>
+                                                <option value="semplice">{t("Semplice", "Simple")}</option>
                                             </select>
                                             <button
                                                 type="button"
                                                 onClick={handleAiDescription}
                                                 disabled={aiWriting}
                                                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-violet-50 text-violet-700 hover:bg-violet-100 transition-colors disabled:opacity-60 disabled:cursor-not-allowed whitespace-nowrap"
-                                                title="Scrive una descrizione a partire da nome, categoria, ingredienti e allergeni"
+                                                title={t("Scrive una descrizione a partire da nome, categoria, ingredienti e allergeni", "Writes a description from the name, category, ingredients and allergens")}
                                             >
-                                                {aiWriting ? <><Loader2 className="w-3.5 h-3.5 animate-spin" />Sto scrivendo…</> : <>✨ Scrivi con AI</>}
+                                                {aiWriting ? <><Loader2 className="w-3.5 h-3.5 animate-spin" />{t("Sto scrivendo…", "Writing…")}</> : <>✨ {t("Scrivi con AI", "Write with AI")}</>}
                                             </button>
                                         </div>
                                     )}
                                 </div>
-                                <textarea id="product-desc" value={description} onChange={e => setDescription(e.target.value)} rows={3} className="input-style" placeholder="Ingredienti e dettagli..."/>
+                                <textarea id="product-desc" value={description} onChange={e => setDescription(e.target.value)} rows={3} className="input-style" placeholder={t("Ingredienti e dettagli...", "Ingredients and details...")}/>
                             </div>
                             <div>
-                                <label htmlFor="product-category" className="label-style">Categoria</label>
+                                <label htmlFor="product-category" className="label-style">{t("Categoria", "Category")}</label>
                                 <select id="product-category" value={idCategory} onChange={e => setIdCategory(Number(e.target.value))} className="input-style">
-                                    <option value={-1} disabled>Seleziona una categoria</option>
+                                    <option value={-1} disabled>{t("Seleziona una categoria", "Select a category")}</option>
                                     {Array.from(categoriesMap.values()).sort((a,b) => a.name.localeCompare(b.name)).map(cat => <option key={cat.id} value={cat.id}>{cat.name}</option>)}
                                 </select>
                             </div>
@@ -454,32 +456,32 @@ const ProductPage: React.FC<ProductPageProps> = ({ isNew }) => {
 
                     {/* Card Gestione Prezzi */}
                     <div className="bg-white p-6 rounded-xl shadow-lg">
-                        <h3 className="text-xl font-bold text-gray-800 mb-1">Formato e prezzo</h3>
-                        <p className="text-sm text-gray-500 mb-4">Il formato fissa il prezzo base (es. Baby / Normale / Maxi, ognuno col suo prezzo). Con un solo formato il cliente non vede nessuna scelta.</p>
+                        <h3 className="text-xl font-bold text-gray-800 mb-1">{t("Formato e prezzo", "Size and price")}</h3>
+                        <p className="text-sm text-gray-500 mb-4">{t("Il formato fissa il prezzo base (es. Baby / Normale / Maxi, ognuno col suo prezzo). Con un solo formato il cliente non vede nessuna scelta.", "The size sets the base price (e.g. Small / Regular / Large, each with its own price). With a single size, guests see no choice.")}</p>
                         <div className="flex items-center p-1 space-x-1 bg-gray-200 rounded-full w-max mb-4">
-                            <button onClick={() => setPriceMode('single')} className={`px-4 py-1.5 text-sm font-semibold rounded-full transition-all ${priceMode === 'single' ? 'bg-white text-primary shadow' : 'text-gray-600'}`}>Prezzo Unico</button>
-                            <button onClick={() => setPriceMode('options')} className={`px-4 py-1.5 text-sm font-semibold rounded-full transition-all ${priceMode === 'options' ? 'bg-white text-primary shadow' : 'text-gray-600'}`}>Più formati</button>
+                            <button onClick={() => setPriceMode('single')} className={`px-4 py-1.5 text-sm font-semibold rounded-full transition-all ${priceMode === 'single' ? 'bg-white text-primary shadow' : 'text-gray-600'}`}>{t("Prezzo Unico", "Single Price")}</button>
+                            <button onClick={() => setPriceMode('options')} className={`px-4 py-1.5 text-sm font-semibold rounded-full transition-all ${priceMode === 'options' ? 'bg-white text-primary shadow' : 'text-gray-600'}`}>{t("Più formati", "Multiple sizes")}</button>
                         </div>
                         {priceMode === 'single' ? (
                             <div>
-                                <label htmlFor="single-price" className="label-style">Prezzo (€)</label>
+                                <label htmlFor="single-price" className="label-style">{t("Prezzo (€)", "Price (€)")}</label>
                                 <input type="number" id="single-price" value={singlePrice} onChange={e => setSinglePrice(Number(e.target.value))} className="input-style w-full md:w-1/3" placeholder="0.00"/>
                             </div>
                         ) : (
                             <div className="space-y-3">
                                 {options.map((option, index) => (
                                     <div key={index} className="flex flex-col md:flex-row items-center gap-3 bg-slate-50 p-3 rounded-lg border">
-                                        <input type="text" value={option.name} onChange={e => changeNameOption(index, e.target.value)} className="input-style flex-grow" placeholder="Nome formato (es. Baby, Normale, Maxi)"/>
-                                        <input type="number" value={option.price} onChange={e => changePriceOption(index, e.target.value)} className="input-style w-full md:w-28" placeholder="Prezzo €" aria-label="Prezzo del formato in euro"/>
-                                        <div className="flex items-center gap-2" title="Imposta come predefinita">
+                                        <input type="text" value={option.name} onChange={e => changeNameOption(index, e.target.value)} className="input-style flex-grow" placeholder={t("Nome formato (es. Baby, Normale, Maxi)", "Size name (e.g. Small, Regular, Large)")}/>
+                                        <input type="number" value={option.price} onChange={e => changePriceOption(index, e.target.value)} className="input-style w-full md:w-28" placeholder={t("Prezzo €", "Price €")} aria-label={t("Prezzo del formato in euro", "Size price in euros")}/>
+                                        <div className="flex items-center gap-2" title={t("Imposta come predefinita", "Set as default")}>
                                             <input type="radio" id={`default-${index}`} name="default-option" checked={option.isDefault} onChange={() => changeDefaultOption(index)} className="h-4 w-4 text-primary focus:ring-primary"/>
-                                            <label htmlFor={`default-${index}`} className="text-sm text-gray-600">Predefinito</label>
+                                            <label htmlFor={`default-${index}`} className="text-sm text-gray-600">{t("Predefinito", "Default")}</label>
                                         </div>
                                         <button onClick={() => deleteOption(index)} className="text-red-400 hover:text-red-600 p-2 rounded-full"><Trash2/></button>
                                     </div>
                                 ))}
-                                {options.length < 3 && <button onClick={addOption} className="btn-secondary text-sm"><Plus className="mr-2"/>Aggiungi formato</button>}
-                                {options.length === 1 && <p className="text-xs text-gray-500">Un solo formato: nel menu non compare la scelta, vale solo il prezzo.</p>}
+                                {options.length < 3 && <button onClick={addOption} className="btn-secondary text-sm"><Plus className="mr-2"/>{t("Aggiungi formato", "Add size")}</button>}
+                                {options.length === 1 && <p className="text-xs text-gray-500">{t("Un solo formato: nel menu non compare la scelta, vale solo il prezzo.", "Only one size: the menu shows no choice, only the price applies.")}</p>}
                             </div>
                         )}
                     </div>
@@ -487,8 +489,8 @@ const ProductPage: React.FC<ProductPageProps> = ({ isNew }) => {
                     {/* Card Varianti (gruppi a scelta singola oltre al formato) */}
                     <div className="bg-white p-6 rounded-xl shadow-lg" id="varianti">
                         <div className="flex items-baseline justify-between gap-2 mb-1">
-                            <h3 className="text-xl font-bold text-gray-800">Varianti</h3>
-                            {variantGroups.length > 0 && <span className="text-xs text-gray-500">{variantGroups.length} {variantGroups.length === 1 ? "gruppo" : "gruppi"}</span>}
+                            <h3 className="text-xl font-bold text-gray-800">{t("Varianti", "Variants")}</h3>
+                            {variantGroups.length > 0 && <span className="text-xs text-gray-500">{variantGroups.length} {variantGroups.length === 1 ? t("gruppo", "group") : t("gruppi", "groups")}</span>}
                         </div>
                         <VariantGroupsEditor
                             groups={variantGroups}
@@ -501,7 +503,7 @@ const ProductPage: React.FC<ProductPageProps> = ({ isNew }) => {
 
                     {/* Card Ingredienti, Allergeni e Tag */}
                     <div className="bg-white p-6 rounded-xl shadow-lg">
-                        <h3 className="text-xl font-bold text-gray-800 mb-4">Dettagli Aggiuntivi</h3>
+                        <h3 className="text-xl font-bold text-gray-800 mb-4">{t("Dettagli Aggiuntivi", "Additional Details")}</h3>
                         <div className="space-y-4">
                             <AllergenIngredientTagRow color={"orange"} handleAddOrRemove={() => handleAddOrRemove("ingredienti", id)} name="Ingredienti" map={ingredientsMap} elements={ingredients} openModal={() => openModal("ingredienti")} />
                             <ProductAllergensEditor
@@ -520,18 +522,18 @@ const ProductPage: React.FC<ProductPageProps> = ({ isNew }) => {
                 {/* Colonna Destra */}
                 <div className="lg:col-span-1 space-y-6">
                     <div className="bg-white p-6 rounded-xl shadow-lg">
-                        <h3 className="text-lg font-semibold text-gray-800 mb-4">Immagine Prodotto</h3>
+                        <h3 className="text-lg font-semibold text-gray-800 mb-4">{t("Immagine Prodotto", "Product Image")}</h3>
                         <input id="imageUploadInput" type="file" accept="image/*" onChange={handleImageUpload} className="hidden" />
                         <div onClick={() => document.getElementById("imageUploadInput")?.click()}
                              className="w-full aspect-video bg-slate-100 rounded-lg flex items-center justify-center overflow-hidden cursor-pointer border-2 border-dashed border-gray-300 hover:border-primary transition-colors group">
-                            {image ? <img src={file ? image : process.env.REACT_APP_BUCKET_URL + image} alt="Anteprima" className="w-full h-full object-cover" />
-                                : <div className="text-center text-gray-500"><Camera className="w-12 h-12 mx-auto text-gray-400 group-hover:text-primary"/><p className="mt-2 text-sm font-semibold">Carica Immagine</p></div>}
+                            {image ? <img src={file ? image : process.env.REACT_APP_BUCKET_URL + image} alt={t("Anteprima", "Preview")} className="w-full h-full object-cover" />
+                                : <div className="text-center text-gray-500"><Camera className="w-12 h-12 mx-auto text-gray-400 group-hover:text-primary"/><p className="mt-2 text-sm font-semibold">{t("Carica Immagine", "Upload Image")}</p></div>}
                         </div>
                     </div>
                     <div className="bg-white p-6 rounded-xl shadow-lg">
-                        <h3 className="text-lg font-semibold text-gray-800 mb-4">Stato</h3>
-                        <PillToggle label="Visibilità Prodotto" enabled={available} onChange={setAvailable}/>
-                        <p className="text-xs text-gray-500 mt-2">Se disabilitato, il prodotto non sarà visibile ai clienti nel menu.</p>
+                        <h3 className="text-lg font-semibold text-gray-800 mb-4">{t("Stato", "Status")}</h3>
+                        <PillToggle label={t("Visibilità Prodotto", "Product Visibility")} enabled={available} onChange={setAvailable}/>
+                        <p className="text-xs text-gray-500 mt-2">{t("Se disabilitato, il prodotto non sarà visibile ai clienti nel menu.", "If disabled, the product won't be visible to guests on the menu.")}</p>
                     </div>
                     <div className="lg:sticky lg:top-4">
                         <VariantsPreview

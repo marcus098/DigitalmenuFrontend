@@ -2,6 +2,7 @@ import {AddComandWaiter, AddProductToOrder, ProductToOrder} from "../types";
 import {Orders} from "../Dashboard/Pages/OrderPage";
 import {Comand, Product as ComandProduct} from "../ComandType";
 import {CartLine, cartLineKey, lineVariantsPayload} from "./variants";
+import {tr} from "../uiLang";
 
 export const MOBILE_WIDTH = 350
 
@@ -22,23 +23,27 @@ export const resolveImageUrl = (path: string | undefined | null, fallback = ""):
  * `short` è l'etichetta breve per i marcatori compatti del menu.
  */
 export const allergens = [
-    { id: 1, name: 'Cereali contenenti glutine', short: 'Glutine', icon: '/icons/glutine.png' },
-    { id: 2, name: 'Crostacei', short: 'Crostacei', icon: '/icons/crostacei.png' },
-    { id: 3, name: 'Uova', short: 'Uova', icon: '/icons/uova.png' },
-    { id: 4, name: 'Pesce', short: 'Pesce', icon: '/icons/pesce.png' },
-    { id: 5, name: 'Arachidi', short: 'Arachidi', icon: '/icons/arachidi.png' },
-    { id: 6, name: 'Soia', short: 'Soia', icon: '/icons/soia.png' },
-    { id: 7, name: 'Latte', short: 'Latte', icon: '/icons/latte.png' },
-    { id: 8, name: 'Frutta a guscio', short: 'Frutta a guscio', icon: '/icons/frutta.png' },
-    { id: 9, name: 'Sedano', short: 'Sedano', icon: '/icons/sedano.png' },
-    { id: 10, name: 'Senape', short: 'Senape', icon: '/icons/senape.png' },
-    { id: 11, name: 'Semi di sesamo', short: 'Sesamo', icon: '/icons/sesamo.png' },
-    { id: 12, name: 'Anidride solforosa e solfiti', short: 'Solfiti', icon: '/icons/anidride.png' },
-    { id: 13, name: 'Lupini', short: 'Lupini', icon: '/icons/lupino.png' },
-    { id: 14, name: 'Molluschi', short: 'Molluschi', icon: '/icons/molluschi.png' },
+    { id: 1, name: 'Cereali contenenti glutine', short: 'Glutine', nameEn: 'Cereals containing gluten', shortEn: 'Gluten', icon: '/icons/glutine.png' },
+    { id: 2, name: 'Crostacei', short: 'Crostacei', nameEn: 'Crustaceans', shortEn: 'Crustaceans', icon: '/icons/crostacei.png' },
+    { id: 3, name: 'Uova', short: 'Uova', nameEn: 'Eggs', shortEn: 'Eggs', icon: '/icons/uova.png' },
+    { id: 4, name: 'Pesce', short: 'Pesce', nameEn: 'Fish', shortEn: 'Fish', icon: '/icons/pesce.png' },
+    { id: 5, name: 'Arachidi', short: 'Arachidi', nameEn: 'Peanuts', shortEn: 'Peanuts', icon: '/icons/arachidi.png' },
+    { id: 6, name: 'Soia', short: 'Soia', nameEn: 'Soybeans', shortEn: 'Soy', icon: '/icons/soia.png' },
+    { id: 7, name: 'Latte', short: 'Latte', nameEn: 'Milk', shortEn: 'Milk', icon: '/icons/latte.png' },
+    { id: 8, name: 'Frutta a guscio', short: 'Frutta a guscio', nameEn: 'Nuts', shortEn: 'Nuts', icon: '/icons/frutta.png' },
+    { id: 9, name: 'Sedano', short: 'Sedano', nameEn: 'Celery', shortEn: 'Celery', icon: '/icons/sedano.png' },
+    { id: 10, name: 'Senape', short: 'Senape', nameEn: 'Mustard', shortEn: 'Mustard', icon: '/icons/senape.png' },
+    { id: 11, name: 'Semi di sesamo', short: 'Sesamo', nameEn: 'Sesame seeds', shortEn: 'Sesame', icon: '/icons/sesamo.png' },
+    { id: 12, name: 'Anidride solforosa e solfiti', short: 'Solfiti', nameEn: 'Sulphur dioxide and sulphites', shortEn: 'Sulphites', icon: '/icons/anidride.png' },
+    { id: 13, name: 'Lupini', short: 'Lupini', nameEn: 'Lupin', shortEn: 'Lupin', icon: '/icons/lupino.png' },
+    { id: 14, name: 'Molluschi', short: 'Molluschi', nameEn: 'Molluscs', shortEn: 'Molluscs', icon: '/icons/molluschi.png' },
 ];
 
 export type AllergenInfo = typeof allergens[number];
+
+/** Nome dell'allergene nella lingua dell'interfaccia di lavoro (dashboard). Il menu dei clienti usa il proprio sistema di lingue. */
+export const allergenUiName = (a: AllergenInfo, short = false): string =>
+    short ? tr(a.short, a.shortEn) : tr(a.name, a.nameEn);
 
 export const allergenById: Map<number, AllergenInfo> = new Map(allergens.map(a => [a.id, a]));
 
@@ -131,7 +136,7 @@ export const print = (order: Orders): void => {
         const ingMinus = item.removedIngredients.length
             ? `<div>- ${escapeHtml(item.removedIngredients.join(", "))}</div>`
             : "";
-        const notes = item.notes ? `<div>Note: ${escapeHtml(item.notes)}</div>` : "";
+        const notes = item.notes ? `<div>${tr('Note', 'Notes')}: ${escapeHtml(item.notes)}</div>` : "";
 
         return `
             <div style="border-bottom: 1px dashed #000; padding: 5px;">
@@ -139,7 +144,7 @@ export const print = (order: Orders): void => {
                 ${ingMinus}
                 ${ingPlus}
                 ${notes}
-                <div>Prezzo: €${escapeHtml(item.total.toFixed(2))}</div>
+                <div>${tr('Prezzo', 'Price')}: €${escapeHtml(item.total.toFixed(2))}</div>
             </div>
         `;
     }).join("");
@@ -147,7 +152,7 @@ export const print = (order: Orders): void => {
     // Struttura del contenuto per la stampa
     const printContent = `
         <div style="text-align: center; font-family: Arial, sans-serif; padding: 10px;">
-            <h2>Ordine Tavolo: ${escapeHtml(order.tableName)}</h2>
+            <h2>${tr('Ordine Tavolo', 'Table order')}: ${escapeHtml(order.tableName)}</h2>
             <div>${orderDetails}</div>
         </div>
     `;
@@ -155,7 +160,7 @@ export const print = (order: Orders): void => {
     // Apri una nuova finestra e stampa
     const printWindow = window.open("", "", "height=500,width=500");
     if (printWindow) {
-        printWindow.document.write("<html><head><title>Stampa Ordine</title></head><body>");
+        printWindow.document.write(`<html><head><title>${tr('Stampa Ordine', 'Print order')}</title></head><body>`);
         printWindow.document.write(printContent);
         printWindow.document.write("</body></html>");
         printWindow.document.close();

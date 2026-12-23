@@ -3,6 +3,7 @@ import { PaymentDto } from '../../types';
 import { cancelPaymentApi, refundPaymentApi } from '../../Utilities/api';
 import { useNotification } from '../../Context/NotificationContext';
 import { formatEurCents } from './delivery/deliveryUtils';
+import { useT } from '../../uiLang';
 
 /**
  * Azioni dello staff su un pagamento online, con le commissioni spiegate:
@@ -35,9 +36,10 @@ interface Props {
 
 const PaymentActionDialog: React.FC<Props> = ({ payment, mode, onClose, onDone }) => {
     const { addNotification } = useNotification();
+    const t = useT();
     const [busy, setBusy] = useState(false);
     const [amount, setAmount] = useState((netCents(payment) / 100).toFixed(2));
-    const order = payment.comandId ? `Ordine ${payment.comandId.slice(0, 8)}… · ` : '';
+    const order = payment.comandId ? t(`Ordine ${payment.comandId.slice(0, 8)}… · `, `Order ${payment.comandId.slice(0, 8)}… · `) : '';
 
     const confirm = async () => {
         if (mode === 'cancel') {
@@ -45,27 +47,27 @@ const PaymentActionDialog: React.FC<Props> = ({ payment, mode, onClose, onDone }
             const res = await cancelPaymentApi(payment.id);
             setBusy(false);
             if (res.success) {
-                addNotification({ type: 'success', message: 'Pagamento annullato: nessun addebito al cliente, nessuna commissione' });
+                addNotification({ type: 'success', message: t('Pagamento annullato: nessun addebito al cliente, nessuna commissione', 'Payment cancelled: the customer is not charged and no fee applies') });
                 onDone();
             } else {
-                addNotification({ type: 'error', message: apiError(res.message, "Impossibile annullare il pagamento") });
+                addNotification({ type: 'error', message: apiError(res.message, t("Impossibile annullare il pagamento", "Could not cancel the payment")) });
             }
             return;
         }
         const remaining = netCents(payment);
         const cents = Math.round(parseFloat(amount.replace(',', '.')) * 100);
         if (!Number.isFinite(cents) || cents <= 0 || cents > remaining) {
-            addNotification({ type: 'warning', message: `Importo non valido (massimo ${formatEurCents(remaining)})` });
+            addNotification({ type: 'warning', message: t(`Importo non valido (massimo ${formatEurCents(remaining)})`, `Invalid amount (maximum ${formatEurCents(remaining)})`) });
             return;
         }
         setBusy(true);
         const res = await refundPaymentApi(payment.id, cents === remaining ? undefined : cents);
         setBusy(false);
         if (res.success) {
-            addNotification({ type: 'success', message: 'Rimborso avviato: lo stato si aggiornerà a breve' });
+            addNotification({ type: 'success', message: t('Rimborso avviato: lo stato si aggiornerà a breve', 'Refund started: the status will update shortly') });
             onDone();
         } else {
-            addNotification({ type: 'error', message: apiError(res.message, 'Errore durante il rimborso') });
+            addNotification({ type: 'error', message: apiError(res.message, t('Errore durante il rimborso', 'Refund failed')) });
         }
     };
 
@@ -76,34 +78,32 @@ const PaymentActionDialog: React.FC<Props> = ({ payment, mode, onClose, onDone }
                  onClick={e => e.stopPropagation()}>
                 {mode === 'cancel' ? (
                     <>
-                        <h3 id="payment-action-title" className="text-xl font-bold text-gray-800 mb-1">Annullare il pagamento?</h3>
+                        <h3 id="payment-action-title" className="text-xl font-bold text-gray-800 mb-1">{t('Annullare il pagamento?', 'Cancel the payment?')}</h3>
                         <p className="text-sm text-gray-500 mb-4">
-                            {order}{formatEurCents(payment.amountCents)} autorizzati sulla carta del cliente, non ancora incassati.
+                            {order}{formatEurCents(payment.amountCents)} {t('autorizzati sulla carta del cliente, non ancora incassati.', "authorised on the customer's card, not yet captured.")}
                         </p>
                         <div className="rounded-xl bg-green-50 border border-green-200 p-3 text-sm text-green-800">
-                            <strong>Nessuna commissione.</strong> L'autorizzazione viene rilasciata: il cliente non viene
-                            addebitato e l'importo bloccato torna disponibile sulla sua carta.
+                            <strong>{t('Nessuna commissione.', 'No fee.')}</strong> {t("L'autorizzazione viene rilasciata: il cliente non viene addebitato e l'importo bloccato torna disponibile sulla sua carta.", 'The authorisation is released: the customer is not charged and the held amount becomes available on their card again.')}
                         </div>
                         <p className="text-xs text-gray-500 mt-3">
-                            L'ordine non viene eliminato ma non risulterà più pagato online: se lo prepari comunque,
-                            incassalo in altro modo. L'operazione non è annullabile.
+                            {t("L'ordine non viene eliminato ma non risulterà più pagato online: se lo prepari comunque, incassalo in altro modo. L'operazione non è annullabile.", "The order is not deleted but will no longer show as paid online: if you still prepare it, collect payment another way. This cannot be undone.")}
                         </p>
                     </>
                 ) : (
                     <>
-                        <h3 id="payment-action-title" className="text-xl font-bold text-gray-800 mb-1">Rimborsare il pagamento?</h3>
+                        <h3 id="payment-action-title" className="text-xl font-bold text-gray-800 mb-1">{t('Rimborsare il pagamento?', 'Refund the payment?')}</h3>
                         <p className="text-sm text-gray-500 mb-4">
-                            {order}pagato {formatEurCents(payment.amountCents)}
-                            {refundedOf(payment) > 0 ? `, già rimborsati ${formatEurCents(refundedOf(payment))}` : ''}.
-                            Il cliente riceverà l'importo sul metodo di pagamento usato (di solito in 5-10 giorni lavorativi).
+                            {order}{t('pagato', 'paid')} {formatEurCents(payment.amountCents)}
+                            {refundedOf(payment) > 0 ? t(`, già rimborsati ${formatEurCents(refundedOf(payment))}`, `, already refunded ${formatEurCents(refundedOf(payment))}`) : ''}.
+                            {' '}{t("Il cliente riceverà l'importo sul metodo di pagamento usato (di solito in 5-10 giorni lavorativi).", 'The customer will receive the amount on the payment method used (usually within 5-10 working days).')}
                         </p>
                         <div className="rounded-xl bg-amber-50 border border-amber-200 p-3 text-sm text-amber-900 mb-4">
-                            <strong>La commissione non viene restituita.</strong>{' '}
+                            <strong>{t('La commissione non viene restituita.', 'The fee is not returned.')}</strong>{' '}
                             {payment.provider === 'SUMUP'
-                                ? "Il pagamento è già stato incassato: SumUp trattiene la commissione dell'incasso originale (salvo rimborso prima del versamento sul tuo conto). Serve saldo SumUp sufficiente."
-                                : "Il pagamento è già stato incassato: Stripe trattiene la commissione dell'incasso originale."}
+                                ? t("Il pagamento è già stato incassato: SumUp trattiene la commissione dell'incasso originale (salvo rimborso prima del versamento sul tuo conto). Serve saldo SumUp sufficiente.", "The payment has already been captured: SumUp keeps the fee of the original charge (unless refunded before the payout to your account). A sufficient SumUp balance is required.")
+                                : t("Il pagamento è già stato incassato: Stripe trattiene la commissione dell'incasso originale.", "The payment has already been captured: Stripe keeps the fee of the original charge.")}
                         </div>
-                        <label className="label-style" htmlFor="refund-amount">Importo da rimborsare (€)</label>
+                        <label className="label-style" htmlFor="refund-amount">{t('Importo da rimborsare (€)', 'Amount to refund (€)')}</label>
                         <input
                             id="refund-amount"
                             type="number"
@@ -116,12 +116,12 @@ const PaymentActionDialog: React.FC<Props> = ({ payment, mode, onClose, onDone }
                             className="input-style"
                         />
                         <p className="text-xs text-gray-400 mt-1">
-                            Massimo {formatEurCents(netCents(payment))} · {providerName(payment)} · l'operazione non è annullabile.
+                            {t('Massimo', 'Maximum')} {formatEurCents(netCents(payment))} · {providerName(payment)} · {t("l'operazione non è annullabile.", 'this cannot be undone.')}
                         </p>
                     </>
                 )}
                 <div className="flex justify-end gap-3 mt-6">
-                    <button onClick={onClose} disabled={busy} className="btn-secondary">Indietro</button>
+                    <button onClick={onClose} disabled={busy} className="btn-secondary">{t('Indietro', 'Back')}</button>
                     <button
                         onClick={confirm}
                         disabled={busy}
@@ -129,7 +129,7 @@ const PaymentActionDialog: React.FC<Props> = ({ payment, mode, onClose, onDone }
                             mode === 'cancel' ? 'bg-red-600 hover:bg-red-700' : 'bg-purple-600 hover:bg-purple-700'
                         }`}
                     >
-                        {busy ? 'Attendere…' : mode === 'cancel' ? 'Annulla pagamento' : 'Rimborsa'}
+                        {busy ? t('Attendere…', 'Please wait…') : mode === 'cancel' ? t('Annulla pagamento', 'Cancel payment') : t('Rimborsa', 'Refund')}
                     </button>
                 </div>
             </div>

@@ -6,6 +6,7 @@ import SelectedVariantChips from "./Dashboard/SelectedVariantChips";
 import DeliveryInfo, {DeliveryBadge} from "./Dashboard/delivery/DeliveryInfo";
 import {slotTimeLabel} from "./Dashboard/delivery/deliveryUtils";
 import {isOrderEditable, STATUS_LABEL} from "./Dashboard/orderEditing";
+import {useT} from "../uiLang";
 
 /** Il formato unico ("default"/"Standard") non va mostrato. */
 const showOption = (name?: string) => !!name && !["default", "standard"].includes(name.trim().toLowerCase());
@@ -36,6 +37,7 @@ const OrderCard: React.FC<OrderCardProps> = ({
                                                  onPrintPending,
                                                  onEdit,
                                              }) => {
+    const t = useT();
     const [expanded, setExpanded] = useState(false);
     const delivery = order.delivery;
 
@@ -59,16 +61,16 @@ const OrderCard: React.FC<OrderCardProps> = ({
         >
             <div className="flex justify-between items-center">
                 <div className="flex items-center gap-2 min-w-0">
-                    <h6 className="font-bold truncate">Ordine #{order.id.substring(0, 17)}...</h6>
+                    <h6 className="font-bold truncate">{t('Ordine', 'Order')} #{order.id.substring(0, 17)}...</h6>
                     {delivery && <DeliveryBadge/>}
                     {order.paid && (
-                        <span className="shrink-0 inline-block px-2 py-0.5 rounded-full text-xs font-bold bg-green-600 text-white" title="Pagato online">
-                            Pagato
+                        <span className="shrink-0 inline-block px-2 py-0.5 rounded-full text-xs font-bold bg-green-600 text-white" title={t('Pagato online', 'Paid online')}>
+                            {t('Pagato', 'Paid')}
                         </span>
                     )}
                 </div>
                 {onPrint && (
-                <button onClick={() => onPrint(order.id)} title="Ristampa" aria-label="Ristampa">
+                <button onClick={() => onPrint(order.id)} title={t('Ristampa', 'Reprint')} aria-label={t('Ristampa', 'Reprint')}>
                     <svg
                         xmlns="http://www.w3.org/2000/svg"
                         className="h-6 w-6 text-gray-600 hover:text-gray-800"
@@ -88,21 +90,21 @@ const OrderCard: React.FC<OrderCardProps> = ({
             </div>
             {order.createdAt && <p className="text-sm text-black-500">{formatDateTime(order.createdAt)}</p>}
             {order.tableName && <p className="text-sm text-gray-500">{tableLabel(order.tableName)}</p>}
-            {order.name && <p className="text-sm text-gray-500">Nome: {order.name}</p>}
-            {order.takenBy && <p className="text-sm text-gray-500">Preso da: <span className="font-semibold text-gray-700">{order.takenBy}</span></p>}
+            {order.name && <p className="text-sm text-gray-500">{t('Nome:', 'Name:')} {order.name}</p>}
+            {order.takenBy && <p className="text-sm text-gray-500">{t('Preso da:', 'Taken by:')} <span className="font-semibold text-gray-700">{order.takenBy}</span></p>}
             {delivery ? (
                 <DeliveryInfo delivery={delivery} phone={order.phone} time={order.time}
                               totalCents={orderTotalCents(order)} paid={order.paid} compact/>
             ) : (
                 <>
-                    {order.address && <p className="text-sm text-gray-500">Indirizzo: {order.address}</p>}
-                    {order.phone && <p className="text-sm text-gray-500">Tel: {order.phone}</p>}
-                    {order.time && <p className="text-sm text-gray-500">Ora: {slotTimeLabel(order.time)}</p>}
+                    {order.address && <p className="text-sm text-gray-500">{t('Indirizzo:', 'Address:')} {order.address}</p>}
+                    {order.phone && <p className="text-sm text-gray-500">{t('Tel:', 'Phone:')} {order.phone}</p>}
+                    {order.time && <p className="text-sm text-gray-500">{t('Ora:', 'Time:')} {slotTimeLabel(order.time)}</p>}
                 </>
             )}
             {/* Comande precedenti a takenBy: solo l'id dell'operatore (0 = ordine del cliente, non si mostra) */}
             {!delivery && !order.takenBy && order.userId && order.userId !== "0" && order.userId.length < 5 && (
-                <p className="text-sm text-gray-500">Preso da: operatore #{order.userId}</p>
+                <p className="text-sm text-gray-500">{t('Preso da: operatore', 'Taken by: operator')} #{order.userId}</p>
             )}
 
             {/* Prodotti */}
@@ -129,7 +131,7 @@ const OrderCard: React.FC<OrderCardProps> = ({
                             )}
                             {item.notes && (
                                 <p className="text-sm italic text-gray-600">
-                                    Note: {item.notes}
+                                    {t('Note:', 'Notes:')} {item.notes}
                                 </p>
                             )}
                         </div>
@@ -142,7 +144,7 @@ const OrderCard: React.FC<OrderCardProps> = ({
                         onClick={() => setExpanded(!expanded)}
                         className="text-blue-500 text-sm mt-2 underline"
                     >
-                        {expanded ? "Mostra meno" : `Mostra altri (${order.items.length - 3})`}
+                        {expanded ? t("Mostra meno", "Show less") : t(`Mostra altri (${order.items.length - 3})`, `Show more (${order.items.length - 3})`)}
                     </button>
                 )}
             </div>
@@ -171,7 +173,7 @@ const OrderCard: React.FC<OrderCardProps> = ({
                                 : "bg-gray-400"
         }`}
     >
-      Stato: {STATUS_LABEL[order.status] ?? order.status}
+      {t('Stato:', 'Status:')} {STATUS_LABEL[order.status] ?? order.status}
     </span>
                 </div>
 
@@ -180,7 +182,7 @@ const OrderCard: React.FC<OrderCardProps> = ({
                         onClick={() => onPrintPending(order.id)}
                         className="w-full mb-2 bg-purple-600 hover:bg-purple-700 text-white text-sm font-bold px-3 py-2 rounded animate-pulse"
                     >
-                        Tocca per stampare
+                        {t('Tocca per stampare', 'Tap to print')}
                     </button>
                 )}
                 {onAcceptAndPrint && (order.status === "AWAIT" || order.status === "PENDING") && (
@@ -188,7 +190,7 @@ const OrderCard: React.FC<OrderCardProps> = ({
                         onClick={() => onAcceptAndPrint(order.id)}
                         className="w-full mb-2 bg-green-600 hover:bg-green-700 text-white text-sm font-bold px-3 py-2 rounded"
                     >
-                        Accetta e stampa
+                        {t('Accetta e stampa', 'Accept and print')}
                     </button>
                 )}
 
@@ -200,13 +202,13 @@ const OrderCard: React.FC<OrderCardProps> = ({
                                 onClick={() => onStatusChange(order.id, "PENDING")}
                                 className="bg-blue-500 hover:bg-blue-600 text-white text-xs px-3 py-1 rounded"
                             >
-                                In attesa
+                                {t('In attesa', 'On hold')}
                             </button>
                             <button
                                 onClick={() => onStatusChange(order.id, "PROGRESS")}
                                 className="bg-yellow-500 hover:bg-yellow-600 text-white text-xs px-3 py-1 rounded"
                             >
-                                In cucina
+                                {t('In cucina', 'To kitchen')}
                             </button>
                         </>
                     )}
@@ -217,19 +219,19 @@ const OrderCard: React.FC<OrderCardProps> = ({
                                 onClick={() => onStatusChange(order.id, "PROGRESS")}
                                 className="bg-yellow-500 hover:bg-yellow-600 text-white text-xs px-3 py-1 rounded"
                             >
-                                In cucina
+                                {t('In cucina', 'To kitchen')}
                             </button>
                             <button
                                 onClick={() => onStatusChange(order.id, "COMPLETED")}
                                 className="bg-green-600 hover:bg-green-700 text-white text-xs px-3 py-1 rounded"
                             >
-                                Completa
+                                {t('Completa', 'Complete')}
                             </button>
                             <button
                                 onClick={() => onStatusChange(order.id, "DELETED")}
                                 className="bg-red-600 hover:bg-red-700 text-white text-xs px-3 py-1 rounded"
                             >
-                                Cancella
+                                {t('Cancella', 'Delete')}
                             </button>
                         </>
                     )}
@@ -240,25 +242,25 @@ const OrderCard: React.FC<OrderCardProps> = ({
                                 onClick={() => onStatusChange(order.id, "COMPLETED")}
                                 className="bg-green-600 hover:bg-green-700 text-white text-xs px-3 py-1 rounded"
                             >
-                                Completa
+                                {t('Completa', 'Complete')}
                             </button>
                             <button
                                 onClick={() => onStatusChange(order.id, "DELETED")}
                                 className="bg-red-600 hover:bg-red-700 text-white text-xs px-3 py-1 rounded"
                             >
-                                Cancella
+                                {t('Cancella', 'Delete')}
                             </button>
                         </>
                     )}
 
                     {(order.status === "COMPLETED" || order.status === "DELETED") && (
-                        <span className="italic text-gray-600 text-xs">Nessuna azione disponibile</span>
+                        <span className="italic text-gray-600 text-xs">{t('Nessuna azione disponibile', 'No actions available')}</span>
                     )}
                     {order.status === "AWAIT_APPROVAL" && (
-                        <span className="italic text-orange-700 text-xs">Accetta o rifiuta dalla sezione "Da approvare"</span>
+                        <span className="italic text-orange-700 text-xs">{t('Accetta o rifiuta dalla sezione "Da approvare"', 'Accept or reject from the "To approve" section')}</span>
                     )}
                     {order.status === "AWAIT_PAYMENT" && (
-                        <span className="italic text-gray-600 text-xs">In attesa del pagamento del cliente</span>
+                        <span className="italic text-gray-600 text-xs">{t('In attesa del pagamento del cliente', 'Waiting for the customer to pay')}</span>
                     )}
                 </div>
 
@@ -268,14 +270,14 @@ const OrderCard: React.FC<OrderCardProps> = ({
                         onClick={() => onDetailsClick(order)}
                         className="text-blue-500 text-sm underline"
                     >
-                        Dettagli
+                        {t('Dettagli', 'Details')}
                     </button>
                     {onEdit && isOrderEditable(order) && (
                         <button
                             onClick={() => onEdit(order)}
                             className="text-blue-500 text-sm underline font-semibold"
                         >
-                            Modifica
+                            {t('Modifica', 'Edit')}
                         </button>
                     )}
                 </div>

@@ -1,5 +1,6 @@
 import React, {useEffect, useRef, useState} from 'react';
 import type * as Leaflet from 'leaflet';
+import {useT} from '../../../uiLang';
 
 /** Colori delle zone, dalla più vicina alla più lontana. */
 export const ZONE_COLORS = ['#16a34a', '#f97316', '#8b5cf6', '#0ea5e9', '#e11d48', '#a16207'];
@@ -26,6 +27,7 @@ const PIN_HTML = `
  * come cerchi concentrici. Tile OpenStreetMap con attribuzione.
  */
 const DeliveryZonesMap: React.FC<Props> = ({origin, zonesKm, onMove, className = ''}) => {
+    const t = useT()
     const hostRef = useRef<HTMLDivElement>(null)
     const LRef = useRef<typeof Leaflet | null>(null)
     const mapRef = useRef<Leaflet.Map | null>(null)
@@ -80,7 +82,7 @@ const DeliveryZonesMap: React.FC<Props> = ({origin, zonesKm, onMove, className =
         const ll: Leaflet.LatLngExpression = [origin.lat, origin.lng]
         if (!markerRef.current) {
             const icon = L.divIcon({html: PIN_HTML, className: '', iconSize: [0, 0]})
-            const marker = L.marker(ll, {draggable: true, icon, keyboard: true, title: 'Punto di partenza (trascinalo)'})
+            const marker = L.marker(ll, {draggable: true, icon, keyboard: true, title: t('Punto di partenza (trascinalo)', 'Starting point (drag it)')})
             marker.on('dragend', () => {
                 const p = marker.getLatLng()
                 onMoveRef.current(p.lat, p.lng)
@@ -108,11 +110,11 @@ const DeliveryZonesMap: React.FC<Props> = ({origin, zonesKm, onMove, className =
         <div className={`relative rounded-xl overflow-hidden border border-gray-200 bg-gray-100 ${className}`}>
             <div ref={hostRef} className="absolute inset-0 z-0" data-testid="delivery-map"/>
             {!ready && !failed && (
-                <div className="absolute inset-0 flex items-center justify-center text-sm text-gray-400">Caricamento mappa…</div>
+                <div className="absolute inset-0 flex items-center justify-center text-sm text-gray-400">{t('Caricamento mappa…', 'Loading map…')}</div>
             )}
             {failed && (
                 <div className="absolute inset-0 flex items-center justify-center text-sm text-red-500 px-6 text-center">
-                    Impossibile caricare la mappa. Controlla la connessione e ricarica la pagina.
+                    {t('Impossibile caricare la mappa. Controlla la connessione e ricarica la pagina.', 'Could not load the map. Check your connection and reload the page.')}
                 </div>
             )}
         </div>

@@ -7,7 +7,8 @@ import { useHistory } from "../Context/HistoryContext";
 import ToggleSwitch from "./ToggleSwitch";
 import PillToggle from "./Dashboard/PillToggle";
 import { allergenById } from "../Utilities/Utilities";
-import {useLoginContext} from "../Context/LoginContext"; // Importiamo il nuovo componente
+import {useLoginContext} from "../Context/LoginContext";
+import { useT } from "../uiLang"; // Importiamo il nuovo componente
 
 interface IngredientCardProps {
     ingredient: IngredientDto;
@@ -23,6 +24,7 @@ const IngredientCard: React.FC<IngredientCardProps> = ({
     const { localname } = useParams();
     const { navigateWithHistory } = useHistory();
     const { checkVariable } = useLoginContext()
+    const t = useT();
 
     return (
         <div className={`rounded-xl shadow-lg flex flex-col transition-all duration-300 ${
@@ -39,20 +41,20 @@ const IngredientCard: React.FC<IngredientCardProps> = ({
                         {ingredient.name}
                         {ingredient.frozen && <span className="text-blue-500 ml-1">*</span>}
                     </h3>
-                    <p className="text-sm text-gray-600">Prezzo: €{ingredient.price.toFixed(2)}</p>
+                    <p className="text-sm text-gray-600">{t("Prezzo", "Price")}: €{ingredient.price.toFixed(2)}</p>
                 </div>
                 {/* Azioni Principali (Modifica/Elimina) */}
                 <div className="flex items-center space-x-1">
                     <button
                         className="p-3 rounded-full text-gray-500 hover:bg-gray-100 hover:text-primary transition"
-                        title="Modifica"
+                        title={t("Modifica", "Edit")}
                         onClick={() => navigateWithHistory(`/${localname}/Dashboard/Ingredient/${ingredient.id}`)}
                     >
                         <Pencil size={18} />
                     </button>
                     {checkVariable(IS_ADMIN) && <button
                         className="p-3 rounded-full text-gray-500 hover:bg-red-50 hover:text-red-500 transition"
-                        title="Elimina"
+                        title={t("Elimina", "Delete")}
                         onClick={() => deleteIngredient(ingredient.id, ingredient.name)}
                     >
                         <Trash2 size={18} />
@@ -64,12 +66,12 @@ const IngredientCard: React.FC<IngredientCardProps> = ({
             <div className="px-4 pb-4 space-y-4 border-t border-gray-100 pt-4">
                 {ingredient.allergens && ingredient.allergens.length > 0 && (
                     <div>
-                        <h4 className="text-xs font-semibold text-gray-500 mb-2">ALLERGENI</h4>
+                        <h4 className="text-xs font-semibold text-gray-500 mb-2">{t("ALLERGENI", "ALLERGENS")}</h4>
                         <div className="flex flex-wrap gap-2">
                             {ingredient.allergens.map((allergenId) => (
                                 <span key={allergenId}
                                       className="px-2 py-1 rounded-md bg-blue-100 text-blue-800 text-xs font-medium">
-                                    {allergenById.get(allergenId)?.name || "N/D"}
+                                    {allergenById.get(allergenId)?.name || t("N/D", "N/A")}
                                 </span>
                             ))}
                         </div>
@@ -79,12 +81,12 @@ const IngredientCard: React.FC<IngredientCardProps> = ({
                 {/* Nuovi PillToggle */}
                 <div className="space-y-3">
                     <PillToggle
-                        label="Disponibile"
+                        label={t("Disponibile", "Available")}
                         enabled={ingredient.available}
                         onChange={(value) => handleAvailableAddable(ingredient.id, value, true)}
                     />
                     <PillToggle
-                        label="Aggiungibile"
+                        label={t("Aggiungibile", "Addable")}
                         enabled={ingredient.addable}
                         onChange={(value) => handleAvailableAddable(ingredient.id, value, false)}
                     />

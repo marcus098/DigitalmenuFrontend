@@ -4,6 +4,7 @@ import {SignupWaiter} from "../../types";
 import {useParams, useSearchParams} from "react-router";
 import {useNotification} from "../../Context/NotificationContext";
 import {getRecaptchaToken, useRecaptcha} from "../../Utilities/recaptcha";
+import {useT} from "../../uiLang";
 
 const WaiterSignupPage: React.FC = () => {
     const [formData, setFormData] = useState({
@@ -25,6 +26,7 @@ const WaiterSignupPage: React.FC = () => {
     const [searchParams] = useSearchParams()
     const isRider = searchParams.get("ruolo") === "rider"
     const { addNotification } = useNotification()
+    const t = useT()
 
     useEffect(() => {
         loadAgency()
@@ -63,7 +65,7 @@ const WaiterSignupPage: React.FC = () => {
     const handleFormSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!formData.privacyAccepted) {
-            alert("Per continuare devi accettare l'informativa privacy.");
+            alert(t("Per continuare devi accettare l'informativa privacy.", 'To continue you must accept the privacy policy.'));
             return;
         }
 
@@ -85,7 +87,7 @@ const WaiterSignupPage: React.FC = () => {
         if(response.success){
             setIsShowSuccess(true)
         }else{
-            addNotification({message: response.status === 403 && response.message ? response.message : "Errore", type: "error"})
+            addNotification({message: response.status === 403 && response.message ? response.message : t("Errore", "Error"), type: "error"})
         }
     };
 
@@ -93,25 +95,24 @@ const WaiterSignupPage: React.FC = () => {
         <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-orange-400 via-red-300 to-yellow-400">
             {isShowSuccess ?
                 <div className="w-full max-w-lg bg-white p-8 rounded-2xl shadow-2xl text-center">
-                    <h2 className="text-3xl font-extrabold text-center mb-6 text-gray-800">Registrazione
-                        Effettuata!</h2>
+                    <h2 className="text-3xl font-extrabold text-center mb-6 text-gray-800">{t('Registrazione Effettuata!', 'Registration complete!')}</h2>
                     <p className="text-gray-700 text-lg mb-4">
-                        Un link di conferma è stato inviato alla tua email.
+                        {t('Un link di conferma è stato inviato alla tua email.', 'A confirmation link has been sent to your email.')}
                     </p>
                     <p className="text-gray-700 text-lg">
-                        Controlla anche la cartella <strong>spam</strong> o <strong>posta indesiderata</strong>.
+                        {t('Controlla anche la cartella', 'Also check your')} <strong>spam</strong> {t('o', 'or')} <strong>{t('posta indesiderata', 'junk')}</strong>{t('.', ' folder.')}
                     </p>
                 </div>
                 :
                 <div className="w-full max-w-lg bg-white p-8 rounded-2xl shadow-2xl">
-                    <h2 className="text-3xl font-extrabold text-center mb-2 text-gray-800">Inserisci i tuoi dati</h2>
+                    <h2 className="text-3xl font-extrabold text-center mb-2 text-gray-800">{t('Inserisci i tuoi dati', 'Enter your details')}</h2>
                     <p className="text-center text-sm text-gray-500 mb-6">
-                        {isRider ? "Registrazione come rider per le consegne a domicilio" : "Registrazione come cameriere"}{localname ? ` · ${localname}` : ""}
+                        {isRider ? t("Registrazione come rider per le consegne a domicilio", "Sign up as a delivery rider") : t("Registrazione come cameriere", "Sign up as a waiter")}{localname ? ` · ${localname}` : ""}
                     </p>
                     <form onSubmit={handleFormSubmit}>
                         <div className="mb-4">
                             <label htmlFor="firstName" className="block text-sm font-semibold text-gray-600">
-                                Nome*
+                                {t('Nome*', 'First name*')}
                             </label>
                             <input
                                 type="text"
@@ -120,13 +121,13 @@ const WaiterSignupPage: React.FC = () => {
                                 value={formData.firstName}
                                 onChange={handleInputChange}
                                 className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-orange-500 focus:border-orange-500 sm:text-sm focus:outline-none focus:ring-2"
-                                placeholder="Inserisci il tuo nome"
+                                placeholder={t('Inserisci il tuo nome', 'Enter your first name')}
                                 required
                             />
                         </div>
                         <div className="mb-4">
                             <label htmlFor="lastName" className="block text-sm font-semibold text-gray-600">
-                                Cognome*
+                                {t('Cognome*', 'Last name*')}
                             </label>
                             <input
                                 type="text"
@@ -135,13 +136,13 @@ const WaiterSignupPage: React.FC = () => {
                                 value={formData.lastName}
                                 onChange={handleInputChange}
                                 className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-orange-500 focus:border-orange-500 sm:text-sm focus:outline-none focus:ring-2"
-                                placeholder="Inserisci il tuo cognome"
+                                placeholder={t('Inserisci il tuo cognome', 'Enter your last name')}
                                 required
                             />
                         </div>
                         <div className="mb-4">
                             <label htmlFor="email" className="block text-sm font-semibold text-gray-600">
-                                Indirizzo email*
+                                {t('Indirizzo email*', 'Email address*')}
                             </label>
                             <input
                                 type="email"
@@ -150,7 +151,7 @@ const WaiterSignupPage: React.FC = () => {
                                 value={formData.email}
                                 onChange={handleInputChange}
                                 className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-orange-500 focus:border-orange-500 sm:text-sm focus:outline-none focus:ring-2"
-                                placeholder="Inserisci la tua email"
+                                placeholder={t('Inserisci la tua email', 'Enter your email')}
                                 required
                             />
                         </div>
@@ -165,13 +166,13 @@ const WaiterSignupPage: React.FC = () => {
                                 value={formData.password}
                                 onChange={handleInputChange}
                                 className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-orange-500 focus:border-orange-500 sm:text-sm focus:outline-none focus:ring-2"
-                                placeholder="Inserisci la tua password"
+                                placeholder={t('Inserisci la tua password', 'Enter your password')}
                                 required
                             />
                         </div>
                         <div className="mb-4">
                             <label htmlFor="restaurantName" className="block text-sm font-semibold text-gray-600">
-                                Nome locale
+                                {t('Nome locale', 'Venue name')}
                             </label>
                             <input
                                 type="text"
@@ -186,7 +187,7 @@ const WaiterSignupPage: React.FC = () => {
                         </div>
                         <div className="mb-4">
                             <label htmlFor="phone" className="block text-sm font-semibold text-gray-600">
-                                Telefono
+                                {t('Telefono', 'Phone')}
                             </label>
                             <input
                                 type="tel"
@@ -195,7 +196,7 @@ const WaiterSignupPage: React.FC = () => {
                                 value={formData.phone}
                                 onChange={handleInputChange}
                                 className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-orange-500 focus:border-orange-500 sm:text-sm focus:outline-none focus:ring-2"
-                                placeholder="Inserisci il tuo numero di telefono"
+                                placeholder={t('Inserisci il tuo numero di telefono', 'Enter your phone number')}
                             />
                         </div>
                         <div className="mb-6 flex items-center">
@@ -208,19 +209,19 @@ const WaiterSignupPage: React.FC = () => {
                                 className="h-4 w-4 text-orange-500 focus:ring-orange-400 border-orange-500 rounded"
                             />
                             <label htmlFor="privacyAccepted" className="ml-2 block text-sm text-gray-600">
-                                Accetto l'<a href="/privacy" target="_blank" rel="noopener noreferrer" className="text-orange-500 hover:underline">informativa privacy</a> *
+                                {t("Accetto l'", 'I accept the ')}<a href="/privacy" target="_blank" rel="noopener noreferrer" className="text-orange-500 hover:underline">{t('informativa privacy', 'privacy policy')}</a> *
                             </label>
                         </div>
                         <button
                             type="submit"
                             className="w-full bg-orange-500 text-white py-3 px-4 rounded-lg shadow-lg hover:bg-orange-600 focus:outline-none focus:ring-4 focus:ring-orange-400 focus:ring-offset-2 transition-transform transform hover:scale-105 duration-300"
                         >
-                            Registrati
+                            {t('Registrati', 'Sign up')}
                         </button>
                         <p className="mt-4 text-sm text-center text-gray-600">
-                            Hai già un account?{' '}
+                            {t('Hai già un account?', 'Already have an account?')}{' '}
                             <a href="/login" className="text-orange-500 font-semibold hover:underline">
-                                Accedi
+                                {t('Accedi', 'Sign in')}
                             </a>
                         </p>
                     </form>

@@ -7,6 +7,7 @@ import {useNotification} from "../../Context/NotificationContext";
 import {useParams} from "react-router";
 import {useData} from "../../Context/DataContext";
 import {Bike, ShoppingBag, UtensilsCrossed} from "lucide-react";
+import {useT} from "../../uiLang";
 
 interface CartPopupWaiter {
     cart: CartLine[]
@@ -14,10 +15,11 @@ interface CartPopupWaiter {
 }
 
 const CartPopupWaiter: React.FC<CartPopupWaiter> = ({cart, close}) => {
+    const t = useT()
     const options = [
-        { id: 1, label: "Da Tavolo", value: "table", Icon: UtensilsCrossed },
-        { id: 2, label: "Asporto", value: "takeaway", Icon: ShoppingBag },
-        { id: 3, label: "Domicilio", value: "delivery", Icon: Bike },
+        { id: 1, label: t("Da Tavolo", "At table"), value: "table", Icon: UtensilsCrossed },
+        { id: 2, label: t("Asporto", "Takeaway"), value: "takeaway", Icon: ShoppingBag },
+        { id: 3, label: t("Domicilio", "Delivery"), value: "delivery", Icon: Bike },
     ];
 
     const [selected, setSelected] = useState<number>(0);
@@ -35,7 +37,7 @@ const CartPopupWaiter: React.FC<CartPopupWaiter> = ({cart, close}) => {
     const { tablesMap } = useData()
     const tables = Array.from(tablesMap.values())
         .sort((a, b) => a.name.localeCompare(b.name, 'it', { numeric: true, sensitivity: 'base' }))
-    const selectedTable = tables.find(t => t.id === tableNumber)
+    const selectedTable = tables.find(tb => tb.id === tableNumber)
 
     const resetForm = () => {
         setSelected(0);
@@ -64,7 +66,7 @@ const CartPopupWaiter: React.FC<CartPopupWaiter> = ({cart, close}) => {
         let order: AddComandWaiter = convertCartToAddComandWaiterOrder(cart)
         if (selected === 1) {
             if (tableNumber <= 0) {
-                addNotification({message: "Il tavolo è vuoto", type: "error"})
+                addNotification({message: t("Il tavolo è vuoto", "No table selected"), type: "error"})
             } else{
                 order.comandWaiterType = "TABLE"
                 order.idTable = tableNumber
@@ -72,16 +74,16 @@ const CartPopupWaiter: React.FC<CartPopupWaiter> = ({cart, close}) => {
                 const response = await sendWaiterComandApi(order)
                 if(response.success){
                     saveCart([], "waiter")
-                    addNotification({message: "Ordine aggiunto!", type: "success"})
+                    addNotification({message: t("Ordine aggiunto!", "Order added!"), type: "success"})
                     window.location.href = "/" + localname + "/Dashboard/Home"
                     resetForm();
                 }else{
-                    addNotification({message: "Errore", type: "error"})
+                    addNotification({message: t("Errore", "Error"), type: "error"})
                 }
             }
         } else if (selected === 2) {
             if (customerName.trim() === "" || phone.trim() === "" || time.trim() === ""){
-                addNotification({message: "Inserire tutti i campi", type: "error"})
+                addNotification({message: t("Inserire tutti i campi", "Fill in all fields"), type: "error"})
                 return
             }
             order.comandWaiterType = "TAKE_AWAY"
@@ -91,15 +93,15 @@ const CartPopupWaiter: React.FC<CartPopupWaiter> = ({cart, close}) => {
             const response = await sendWaiterComandApi(order)
             if(response.success){
                 saveCart([], "waiter")
-                addNotification({message: "Ordine aggiunto!", type: "success"})
+                addNotification({message: t("Ordine aggiunto!", "Order added!"), type: "success"})
                 window.location.href = "/" + localname + "/Dashboard/Home"
                 resetForm();
             }else{
-                addNotification({message: "Errore", type: "error"})
+                addNotification({message: t("Errore", "Error"), type: "error"})
             }
         } else if (selected === 3) {
             if (customerName.trim() === "" || phone.trim() === "" || address.trim() === "" || time.trim() === "") {
-                addNotification({message: "Inserire tutti i campi", type: "error"})
+                addNotification({message: t("Inserire tutti i campi", "Fill in all fields"), type: "error"})
                 return
             }
             order.comandWaiterType = "HOME"
@@ -110,11 +112,11 @@ const CartPopupWaiter: React.FC<CartPopupWaiter> = ({cart, close}) => {
             const response = await sendWaiterComandApi(order)
             if(response.success){
                 saveCart([], "waiter")
-                addNotification({message: "Ordine aggiunto!", type: "success"})
+                addNotification({message: t("Ordine aggiunto!", "Order added!"), type: "success"})
                 window.location.href = "/" + localname + "/Dashboard/Home"
                 resetForm();
             }else{
-                addNotification({message: "Errore", type: "error"})
+                addNotification({message: t("Errore", "Error"), type: "error"})
             }
         }
     };
@@ -127,7 +129,7 @@ const CartPopupWaiter: React.FC<CartPopupWaiter> = ({cart, close}) => {
                     style={{ background: 'var(--menu-card)' }}
                 >
                     <h2 className="text-xl font-semibold mb-4 text-center" style={{ color: 'var(--menu-text)' }}>
-                        Scegli il tipo di ordine
+                        {t('Scegli il tipo di ordine', 'Choose the order type')}
                     </h2>
                     <div className="grid grid-cols-1 gap-4">
                         {options.map((option) => (
@@ -153,23 +155,23 @@ const CartPopupWaiter: React.FC<CartPopupWaiter> = ({cart, close}) => {
                     style={{ background: 'var(--menu-card)' }}
                 >
                     <h2 className="text-xl font-semibold mb-4 text-center" style={{ color: 'var(--menu-text)' }}>
-                        Seleziona il tavolo
+                        {t('Seleziona il tavolo', 'Select the table')}
                     </h2>
                     <select
                         className="dark-input rounded-lg px-4 py-2 w-full mb-4"
                         value={tableNumber}
                         onChange={(e) => setTableNumber(Number(e.target.value))}
                     >
-                        <option value={-1}>-- Scegli tavolo --</option>
-                        {tables.map(t => (
-                            <option key={t.id} value={t.id}>
-                                {t.name}{t.busy ? " (occupato)" : ""}
+                        <option value={-1}>{t('-- Scegli tavolo --', '-- Choose table --')}</option>
+                        {tables.map(tb => (
+                            <option key={tb.id} value={tb.id}>
+                                {tb.name}{tb.busy ? t(" (occupato)", " (occupied)") : ""}
                             </option>
                         ))}
                     </select>
                     {selectedTable && !selectedTable.busy && (
                         <div className="mb-4">
-                            <label className="block text-sm mb-1" style={{ color: 'var(--menu-muted)' }}>Numero coperti</label>
+                            <label className="block text-sm mb-1" style={{ color: 'var(--menu-muted)' }}>{t('Numero coperti', 'Number of covers')}</label>
                             <input
                                 type="number"
                                 min={1}
@@ -185,7 +187,7 @@ const CartPopupWaiter: React.FC<CartPopupWaiter> = ({cart, close}) => {
                             className="text-sm hover:underline"
                             style={{ color: 'var(--menu-muted)' }}
                         >
-                            Indietro
+                            {t('Indietro', 'Back')}
                         </button>
                         <button
                             onClick={handleConfirm}
@@ -193,7 +195,7 @@ const CartPopupWaiter: React.FC<CartPopupWaiter> = ({cart, close}) => {
                             className="px-4 py-2 rounded-lg font-semibold hover:opacity-90 disabled:opacity-60 disabled:cursor-wait"
                             style={{ background: 'var(--menu-accent)', color: 'var(--menu-accent-text)' }}
                         >
-                            {sending ? "Invio…" : "Conferma"}
+                            {sending ? t("Invio…", "Sending…") : t("Conferma", "Confirm")}
                         </button>
                     </div>
                 </div>
@@ -205,18 +207,18 @@ const CartPopupWaiter: React.FC<CartPopupWaiter> = ({cart, close}) => {
                     style={{ background: 'var(--menu-card)' }}
                 >
                     <h2 className="text-xl font-semibold mb-4 text-center" style={{ color: 'var(--menu-text)' }}>
-                        Inserisci i dati del cliente
+                        {t('Inserisci i dati del cliente', 'Enter the customer details')}
                     </h2>
                     <input
                         type="text"
-                        placeholder="Nome"
+                        placeholder={t('Nome', 'Name')}
                         className="dark-input rounded-lg px-4 py-2 w-full mb-3"
                         value={customerName}
                         onChange={(e) => setCustomerName(e.target.value)}
                     />
                     <input
                         type="text"
-                        placeholder="Telefono"
+                        placeholder={t('Telefono', 'Phone')}
                         className="dark-input rounded-lg px-4 py-2 w-full mb-3"
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
@@ -224,7 +226,7 @@ const CartPopupWaiter: React.FC<CartPopupWaiter> = ({cart, close}) => {
                     {selected === 3 && (
                         <input
                             type="text"
-                            placeholder="Indirizzo"
+                            placeholder={t('Indirizzo', 'Address')}
                             className="dark-input rounded-lg px-4 py-2 w-full mb-3"
                             value={address}
                             onChange={(e) => setAddress(e.target.value)}
@@ -232,7 +234,7 @@ const CartPopupWaiter: React.FC<CartPopupWaiter> = ({cart, close}) => {
                     )}
                     <input
                         type="time"
-                        placeholder="Orario"
+                        placeholder={t('Orario', 'Time')}
                         className="dark-input rounded-lg px-4 py-2 w-full mb-4"
                         value={time}
                         onChange={(e) => setTime(e.target.value)}
@@ -243,7 +245,7 @@ const CartPopupWaiter: React.FC<CartPopupWaiter> = ({cart, close}) => {
                             className="text-sm hover:underline"
                             style={{ color: 'var(--menu-muted)' }}
                         >
-                            Indietro
+                            {t('Indietro', 'Back')}
                         </button>
                         <button
                             onClick={handleConfirm}
@@ -251,7 +253,7 @@ const CartPopupWaiter: React.FC<CartPopupWaiter> = ({cart, close}) => {
                             className="px-4 py-2 rounded-lg font-semibold hover:opacity-90 disabled:opacity-60 disabled:cursor-wait"
                             style={{ background: 'var(--menu-accent)', color: 'var(--menu-accent-text)' }}
                         >
-                            {sending ? "Invio…" : "Conferma"}
+                            {sending ? t("Invio…", "Sending…") : t("Conferma", "Confirm")}
                         </button>
                     </div>
                 </div>

@@ -7,6 +7,7 @@ import CustomLoading from "../../Components/CustomLoading";
 import DeletePopup from "../../Components/DeletePopup";
 import { useHistory } from "../../Context/HistoryContext";
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
+import { useT } from "../../uiLang";
 
 const CategoriesPage: React.FC = () => {
     const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
@@ -18,6 +19,7 @@ const CategoriesPage: React.FC = () => {
     const { loading, categoriesMap, deleteEntity, changeAvailableAddable } = useData();
     const { localname } = useParams();
     const { navigateWithHistory } = useHistory();
+    const t = useT();
 
     const handleDelete = (id: number, name: string) => {
         setItemToDelete({ id, name });
@@ -64,12 +66,12 @@ const CategoriesPage: React.FC = () => {
             <div className="p-4 md:p-6 bg-slate-50 min-h-screen">
                 {/* Header con Titolo e Pulsante Aggiungi */}
                 <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-6 gap-4">
-                    <h1 className="text-3xl font-bold text-gray-800">Gestione Categorie</h1>
+                    <h1 className="text-3xl font-bold text-gray-800">{t("Gestione Categorie", "Manage Categories")}</h1>
                     <button
                         onClick={() => navigateWithHistory(`/${localname}/Dashboard/AddCategory`)}
                         className="bg-primary text-white px-5 py-2.5 rounded-lg shadow-md hover:bg-primary-dark transition-colors font-semibold flex items-center justify-center"
                     >
-                        Aggiungi Categoria
+                        {t("Aggiungi Categoria", "Add Category")}
                     </button>
                 </div>
 
@@ -81,7 +83,7 @@ const CategoriesPage: React.FC = () => {
                         </span>
                         <input
                             type="text"
-                            placeholder="Cerca una categoria..."
+                            placeholder={t("Cerca una categoria...", "Search for a category...")}
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
                             className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary"
@@ -103,7 +105,7 @@ const CategoriesPage: React.FC = () => {
                     </div>
                 ) : (
                     <div className="text-center py-12">
-                        <p className="text-gray-500">Nessuna categoria trovata.</p>
+                        <p className="text-gray-500">{t("Nessuna categoria trovata.", "No categories found.")}</p>
                     </div>
                 )}
             </div>

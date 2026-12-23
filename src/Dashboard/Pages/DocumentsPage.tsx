@@ -15,6 +15,7 @@ import {
 import {useNotification} from "../../Context/NotificationContext";
 import {FileDto, FolderDto} from "../../types";
 import {SidebarFolderItem} from "../../Components/Dashboard/SidebarFolderItem";
+import { useT } from "../../uiLang";
 
 export interface DocFile {
     id: string;
@@ -46,8 +47,9 @@ const DocumentsPage: React.FC = () => {
     const dropdownRef = useRef<HTMLDivElement>(null);
 
     const { addNotification } = useNotification()
+    const t = useT();
 
-    const currentFolderName = currentFolderId ? folders.find(f => f.id === currentFolderId)?.name : 'Tutti i Documenti';
+    const currentFolderName = currentFolderId ? folders.find(f => f.id === currentFolderId)?.name : t('Tutti i Documenti', 'All Documents');
 
     const itemsInCurrentFolder = {
         folders: [], // Sottocartelle non ancora implementate
@@ -127,9 +129,9 @@ const DocumentsPage: React.FC = () => {
             const tmp = [...files]
             tmp.push(response.data.data)
             setFiles([...tmp])
-            addNotification({message: "File aggiunto!", type: "success"})
+            addNotification({message: t("File aggiunto!", "File added!"), type: "success"})
         }else{
-            addNotification({message: "Errore", type: "error"})
+            addNotification({message: t("Errore", "Error"), type: "error"})
         }
         setLoading(false)
     }
@@ -145,9 +147,9 @@ const DocumentsPage: React.FC = () => {
                     newList.push(f)
             }
             setFiles([...newList])
-            addNotification({message: "File eliminato!", type: "success"})
+            addNotification({message: t("File eliminato!", "File deleted!"), type: "success"})
         }else{
-            addNotification({message: "Errore", type: "error"})
+            addNotification({message: t("Errore", "Error"), type: "error"})
         }
         setLoading(false)
     }
@@ -165,9 +167,9 @@ const DocumentsPage: React.FC = () => {
                 }
             }
             setFolders([...newList])
-            addNotification({message: "Cartella eliminata!", type: "success"})
+            addNotification({message: t("Cartella eliminata!", "Folder deleted!"), type: "success"})
         }else{
-            addNotification({message: "Errore", type: "error"})
+            addNotification({message: t("Errore", "Error"), type: "error"})
         }
         setLoading(false)
     }
@@ -187,10 +189,10 @@ const DocumentsPage: React.FC = () => {
                 window.location.hash = '';
                 setCurrentFolderId(null);
             }
-            addNotification({message: "Cartella eliminata!", type: "success"})
+            addNotification({message: t("Cartella eliminata!", "Folder deleted!"), type: "success"})
             initialLoading()
         }else{
-            addNotification({message: "Errore", type: "error"})
+            addNotification({message: t("Errore", "Error"), type: "error"})
         }
         setLoading(false)
     }
@@ -202,7 +204,7 @@ const DocumentsPage: React.FC = () => {
             return response.data.data
         }else{
             return []
-            addNotification({message: "Errore", type: "error"})
+            addNotification({message: t("Errore", "Error"), type: "error"})
         }
     }
 
@@ -213,7 +215,7 @@ const DocumentsPage: React.FC = () => {
         if(response && response.success && response.data?.data){
             setFiles([...response.data.data])
         }else{
-            addNotification({message: "Errore", type: "error"})
+            addNotification({message: t("Errore", "Error"), type: "error"})
         }
         setLoading(false)
     }
@@ -233,9 +235,9 @@ const DocumentsPage: React.FC = () => {
                 }
             }
             setFolders([...newList])
-            addNotification({message: "Cartella rinominata!", type: "success"})
+            addNotification({message: t("Cartella rinominata!", "Folder renamed!"), type: "success"})
         }else{
-            addNotification({message: "Errore", type: "error"})
+            addNotification({message: t("Errore", "Error"), type: "error"})
         }
         setLoading(false)
     }
@@ -253,9 +255,9 @@ const DocumentsPage: React.FC = () => {
                 }
             }
             setFiles([...newList])
-            addNotification({message: "File rinominato!", type: "success"})
+            addNotification({message: t("File rinominato!", "File renamed!"), type: "success"})
         }else{
-            addNotification({message: "Errore", type: "error"})
+            addNotification({message: t("Errore", "Error"), type: "error"})
         }
         setLoading(false)
     }
@@ -266,7 +268,7 @@ const DocumentsPage: React.FC = () => {
         if(response && response.success && response.data?.data){
             window.open(response.data.data, '_blank', 'noopener,noreferrer');
         }else{
-            addNotification({message: "Errore", type: "error"})
+            addNotification({message: t("Errore", "Error"), type: "error"})
         }
         setLoading(false)
     }
@@ -278,9 +280,9 @@ const DocumentsPage: React.FC = () => {
             const tmp = [...folders]
             tmp.push(response.data.data)
             setFolders([...tmp])
-            addNotification({message: "Cartella creata!", type: "success"})
+            addNotification({message: t("Cartella creata!", "Folder created!"), type: "success"})
         }else{
-            addNotification({message: "Errore", type: "error"})
+            addNotification({message: t("Errore", "Error"), type: "error"})
         }
         setLoading(false)
     }
@@ -291,15 +293,15 @@ const DocumentsPage: React.FC = () => {
             {isNewFolderModalOpen && <NewFolderModal onClose={() => setIsNewFolderModalOpen(false)} onCreate={handleCreateFolder} />}
 
             <div className="mb-6">
-                <h1 className="text-3xl font-bold text-gray-800">Gestione Documenti</h1>
-                <p className="text-gray-500 mt-1">Archivia e organizza i file importanti della tua attività.</p>
+                <h1 className="text-3xl font-bold text-gray-800">{t("Gestione Documenti", "Manage Documents")}</h1>
+                <p className="text-gray-500 mt-1">{t("Archivia e organizza i file importanti della tua attività.", "Store and organise your business's important files.")}</p>
             </div>
 
             <div className="flex flex-col lg:flex-row gap-8">
                 {/* --- Sidebar Cartelle (Visibile solo su Desktop) --- */}
                 <aside className="w-64 hidden lg:block">
                     <div className="bg-white p-4 rounded-xl shadow-lg h-full">
-                        <h3 className="text-lg font-bold text-gray-800 mb-4">Cartelle</h3>
+                        <h3 className="text-lg font-bold text-gray-800 mb-4">{t("Cartelle", "Folders")}</h3>
                         <nav className="space-y-1">
                             {folders.map(folder => (
                                 <SidebarFolderItem
@@ -347,12 +349,12 @@ const DocumentsPage: React.FC = () => {
                         </div>
 
                         {/* Testo per Desktop */}
-                        <p className="text-sm font-semibold text-gray-500 hidden lg:block">Stai visualizzando: <span className="text-primary">{currentFolderName}</span></p>
+                        <p className="text-sm font-semibold text-gray-500 hidden lg:block">{t("Stai visualizzando:", "Viewing:")} <span className="text-primary">{currentFolderName}</span></p>
 
                         <div className="flex items-center gap-2 w-full md:w-auto">
-                            <button onClick={() => setIsNewFolderModalOpen(true)} className="btn-secondary w-full md:w-auto flex items-center justify-center"><FolderPlus className="w-5 h-5 mr-2"/>Nuova Cartella</button>
+                            <button onClick={() => setIsNewFolderModalOpen(true)} className="btn-secondary w-full md:w-auto flex items-center justify-center"><FolderPlus className="w-5 h-5 mr-2"/>{t("Nuova Cartella", "New Folder")}</button>
                             <input type="file" id="file-upload" className="hidden" multiple onChange={e => handleFileUpload(e.target.files!)} />
-                            <button onClick={() => document.getElementById('file-upload')?.click()} className="btn-primary w-full md:w-auto flex items-center justify-center"><FilePlus className="w-5 h-5 mr-2"/>Carica File</button>
+                            <button onClick={() => document.getElementById('file-upload')?.click()} className="btn-primary w-full md:w-auto flex items-center justify-center"><FilePlus className="w-5 h-5 mr-2"/>{t("Carica File", "Upload Files")}</button>
                         </div>
                     </div>
 
@@ -362,13 +364,13 @@ const DocumentsPage: React.FC = () => {
                         className={`bg-white p-4 rounded-xl shadow-lg min-h-[60vh] transition-all duration-300 ${isDragging ? 'border-4 border-dashed border-primary bg-primary/10' : 'border-4 border-transparent'}`}
                     >
                         {isDragging ? (
-                            <div className="flex items-center justify-center h-full w-full pointer-events-none"><p className="text-xl font-semibold text-primary">Rilascia i file per caricarli</p></div>
+                            <div className="flex items-center justify-center h-full w-full pointer-events-none"><p className="text-xl font-semibold text-primary">{t("Rilascia i file per caricarli", "Drop files to upload them")}</p></div>
                         ) : (
                             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                                 {itemsInCurrentFolder.folders.map(folder => <FolderCard onRename={renameFolder} onDelete={deleteFolder} key={folder} folder={folder} onOpen={handleSelectFolder}/>)}
                                 {itemsInCurrentFolder.files.map(file => <FileCard onDelete={deleteFile} onRename={renameFile} onDownload={downloadFile} key={file.id} file={file} />)}
                                 {itemsInCurrentFolder.files.length === 0 && itemsInCurrentFolder.folders.length === 0 && (
-                                    <div className="col-span-full text-center py-16 text-gray-500"><p className="font-semibold">Questa cartella è vuota.</p><p className="text-sm mt-1">Trascina qui i file o usa i pulsanti in alto per iniziare.</p></div>
+                                    <div className="col-span-full text-center py-16 text-gray-500"><p className="font-semibold">{t("Questa cartella è vuota.", "This folder is empty.")}</p><p className="text-sm mt-1">{t("Trascina qui i file o usa i pulsanti in alto per iniziare.", "Drag files here or use the buttons above to get started.")}</p></div>
                                 )}
                             </div>
                         )}

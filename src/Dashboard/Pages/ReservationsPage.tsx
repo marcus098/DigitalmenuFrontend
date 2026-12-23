@@ -12,13 +12,14 @@ import {
     updateReservationStaffApi, updateReservationStatusApi,
 } from '../../Utilities/api';
 import { localIsoDate } from '../../Utilities/dates';
+import { useT, useUiLocale } from '../../uiLang';
 
-const STATUS_LABELS: Record<string, { label: string; cls: string }> = {
-    PENDING:   { label: 'In attesa',      cls: 'bg-yellow-100 text-yellow-800' },
-    CONFIRMED: { label: 'Confermata',     cls: 'bg-green-100 text-green-800' },
-    ARRIVED:   { label: 'Arrivato',       cls: 'bg-blue-100 text-blue-800' },
-    CANCELLED: { label: 'Annullata',      cls: 'bg-red-100 text-red-800' },
-    NO_SHOW:   { label: 'Non presentato', cls: 'bg-gray-100 text-gray-600' },
+const STATUS_LABELS: Record<string, { label: string; en: string; cls: string }> = {
+    PENDING:   { label: 'In attesa',      en: 'Pending',   cls: 'bg-yellow-100 text-yellow-800' },
+    CONFIRMED: { label: 'Confermata',     en: 'Confirmed', cls: 'bg-green-100 text-green-800' },
+    ARRIVED:   { label: 'Arrivato',       en: 'Arrived',   cls: 'bg-blue-100 text-blue-800' },
+    CANCELLED: { label: 'Annullata',      en: 'Cancelled', cls: 'bg-red-100 text-red-800' },
+    NO_SHOW:   { label: 'Non presentato', en: 'No-show',   cls: 'bg-gray-100 text-gray-600' },
 };
 
 const DOT_COLOR: Record<string, string> = {
@@ -37,6 +38,8 @@ interface CalendarProps {
 }
 
 const CalendarGrid: React.FC<CalendarProps> = ({ reservations, onDayClick, selectedDay }) => {
+    const t = useT();
+    const locale = useUiLocale();
     const [viewDate, setViewDate] = useState(new Date());
 
     const year  = viewDate.getFullYear();
@@ -69,20 +72,20 @@ const CalendarGrid: React.FC<CalendarProps> = ({ reservations, onDayClick, selec
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
             {/* Month nav */}
             <div className="flex items-center justify-between px-5 py-4 border-b border-gray-50">
-                <button onClick={prevMonth} aria-label="Mese precedente" className="p-1.5 rounded-lg hover:bg-gray-100 transition-colors">
+                <button onClick={prevMonth} aria-label={t('Mese precedente', 'Previous month')} className="p-1.5 rounded-lg hover:bg-gray-100 transition-colors">
                     <ChevronLeftIcon className="w-5 h-5 text-gray-600" />
                 </button>
                 <span className="font-bold text-gray-800 capitalize">
-                    {viewDate.toLocaleDateString('it-IT', { month: 'long', year: 'numeric' })}
+                    {viewDate.toLocaleDateString(locale, { month: 'long', year: 'numeric' })}
                 </span>
-                <button onClick={nextMonth} aria-label="Mese successivo" className="p-1.5 rounded-lg hover:bg-gray-100 transition-colors">
+                <button onClick={nextMonth} aria-label={t('Mese successivo', 'Next month')} className="p-1.5 rounded-lg hover:bg-gray-100 transition-colors">
                     <ChevronRightIcon className="w-5 h-5 text-gray-600" />
                 </button>
             </div>
 
             {/* Day headers */}
             <div className="grid grid-cols-7 px-2 pt-2">
-                {['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'].map(d => (
+                {(locale === 'en-GB' ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] : ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom']).map(d => (
                     <div key={d} className="text-center text-xs font-bold text-gray-400 uppercase py-1">{d}</div>
                 ))}
             </div>
@@ -132,7 +135,7 @@ const CalendarGrid: React.FC<CalendarProps> = ({ reservations, onDayClick, selec
                 {Object.entries(DOT_COLOR).map(([status, cls]) => (
                     <div key={status} className="flex items-center gap-1.5 text-xs text-gray-500">
                         <span className={`w-2 h-2 rounded-full ${cls}`} />
-                        {STATUS_LABELS[status]?.label ?? status}
+                        {STATUS_LABELS[status] ? t(STATUS_LABELS[status].label, STATUS_LABELS[status].en) : status}
                     </div>
                 ))}
             </div>
@@ -142,6 +145,8 @@ const CalendarGrid: React.FC<CalendarProps> = ({ reservations, onDayClick, selec
 
 // ── Main ──────────────────────────────────────────────────────────────────────
 const ReservationsPage: React.FC = () => {
+    const t = useT();
+    const locale = useUiLocale();
     const [reservations, setReservations]   = useState<ReservationDto[]>([]);
     const [loading, setLoading]             = useState(true);
     const [actionLoading, setActionLoading] = useState(false);
@@ -161,7 +166,7 @@ const ReservationsPage: React.FC = () => {
         if (res.success && res.data) {
             setReservations((res.data as any).data ?? res.data);
         } else {
-            addNotification({ type: 'error', message: 'Errore nel caricamento prenotazioni' });
+            addNotification({ type: 'error', message: t('Errore nel caricamento prenotazioni', 'Error loading reservations') });
         }
         setLoading(false);
     };
@@ -172,7 +177,7 @@ const ReservationsPage: React.FC = () => {
         if (res.success) {
             setReservations(prev => prev.map(r => r.id === id ? { ...r, status } : r));
         } else {
-            addNotification({ type: 'error', message: 'Impossibile aggiornare lo stato' });
+            addNotification({ type: 'error', message: t('Impossibile aggiornare lo stato', 'Could not update the status') });
         }
         setActionLoading(false);
     };
@@ -180,17 +185,17 @@ const ReservationsPage: React.FC = () => {
     const handleSaved = (saved: ReservationDto, isNew: boolean) => {
         setReservations(prev => isNew ? [saved, ...prev] : prev.map(r => r.id === saved.id ? saved : r));
         setEditing(null);
-        addNotification({ type: 'success', message: isNew ? 'Prenotazione inserita' : 'Prenotazione aggiornata' });
+        addNotification({ type: 'success', message: isNew ? t('Prenotazione inserita', 'Reservation added') : t('Prenotazione aggiornata', 'Reservation updated') });
     };
 
     const handleDelete = async (id: number) => {
-        if (!window.confirm('Eliminare questa prenotazione?')) return;
+        if (!window.confirm(t('Eliminare questa prenotazione?', 'Delete this reservation?'))) return;
         setActionLoading(true);
         const res = await deleteReservationApi(id);
         if (res.success) {
             setReservations(prev => prev.filter(r => r.id !== id));
         } else {
-            addNotification({ type: 'error', message: 'Impossibile eliminare la prenotazione' });
+            addNotification({ type: 'error', message: t('Impossibile eliminare la prenotazione', 'Could not delete the reservation') });
         }
         setActionLoading(false);
     };
@@ -222,7 +227,7 @@ const ReservationsPage: React.FC = () => {
 
             {/* Page header */}
             <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-6 gap-4">
-                <h1 className="text-3xl font-bold text-gray-800">Prenotazioni</h1>
+                <h1 className="text-3xl font-bold text-gray-800">{t('Prenotazioni', 'Reservations')}</h1>
                 <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                     {/* View toggle */}
                     <div className="flex bg-gray-100 rounded-xl p-1 gap-1">
@@ -230,28 +235,28 @@ const ReservationsPage: React.FC = () => {
                             onClick={() => setView('list')}
                             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold transition-all ${view === 'list' ? 'bg-white shadow text-gray-900' : 'text-gray-500'}`}
                         >
-                            <ListBulletIcon className="w-4 h-4" /> Lista
+                            <ListBulletIcon className="w-4 h-4" /> {t('Lista', 'List')}
                         </button>
                         <button
                             onClick={() => setView('calendar')}
                             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold transition-all ${view === 'calendar' ? 'bg-white shadow text-gray-900' : 'text-gray-500'}`}
                         >
-                            <CalendarDaysIcon className="w-4 h-4" /> Calendario
+                            <CalendarDaysIcon className="w-4 h-4" /> {t('Calendario', 'Calendar')}
                         </button>
                     </div>
                     <button
                         onClick={load}
-                        aria-label="Aggiorna"
+                        aria-label={t('Aggiorna', 'Refresh')}
                         className="flex items-center gap-1.5 bg-white border border-gray-300 text-gray-700 px-3 sm:px-5 py-2.5 rounded-lg shadow-sm hover:bg-gray-50 font-semibold text-sm"
                     >
                         <ArrowPathIcon className="w-4 h-4 sm:hidden" />
-                        <span className="hidden sm:inline">Aggiorna</span>
+                        <span className="hidden sm:inline">{t('Aggiorna', 'Refresh')}</span>
                     </button>
                     <button
                         onClick={() => setEditing('new')}
                         className="w-full sm:w-auto flex items-center justify-center gap-1.5 bg-primary text-white px-5 py-2.5 rounded-lg shadow-md hover:opacity-90 font-semibold text-sm whitespace-nowrap"
                     >
-                        <PlusIcon className="w-4 h-4" /> Nuova prenotazione
+                        <PlusIcon className="w-4 h-4" /> {t('Nuova prenotazione', 'New reservation')}
                     </button>
                 </div>
             </div>
@@ -259,11 +264,11 @@ const ReservationsPage: React.FC = () => {
             {/* Stats */}
             <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
                 {[
-                    { key: 'ALL',       label: 'Totali',     color: 'bg-blue-50 text-blue-700' },
-                    { key: 'PENDING',   label: 'In attesa',  color: 'bg-yellow-50 text-yellow-700' },
-                    { key: 'CONFIRMED', label: 'Confermate', color: 'bg-green-50 text-green-700' },
-                    { key: 'ARRIVED',   label: 'Arrivati',   color: 'bg-blue-50 text-blue-700' },
-                    { key: 'CANCELLED', label: 'Annullate',  color: 'bg-red-50 text-red-700' },
+                    { key: 'ALL',       label: t('Totali', 'Total'),     color: 'bg-blue-50 text-blue-700' },
+                    { key: 'PENDING',   label: t('In attesa', 'Pending'),  color: 'bg-yellow-50 text-yellow-700' },
+                    { key: 'CONFIRMED', label: t('Confermate', 'Confirmed'), color: 'bg-green-50 text-green-700' },
+                    { key: 'ARRIVED',   label: t('Arrivati', 'Arrived'),   color: 'bg-blue-50 text-blue-700' },
+                    { key: 'CANCELLED', label: t('Annullate', 'Cancelled'),  color: 'bg-red-50 text-red-700' },
                 ].map(({ key, label, color }) => (
                     <button
                         key={key}
@@ -291,8 +296,8 @@ const ReservationsPage: React.FC = () => {
             {selectedDay && (
                 <div className="mb-4 flex items-center gap-3 bg-primary/10 text-primary px-4 py-2.5 rounded-xl text-sm font-semibold">
                     <CalendarDaysIcon className="w-5 h-5" />
-                    Filtro: {new Date(selectedDay + 'T00:00:00').toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' })}
-                    <button onClick={() => setSelectedDay(null)} className="ml-auto hover:opacity-70" aria-label="Rimuovi filtro data">
+                    {t('Filtro', 'Filter')}: {new Date(selectedDay + 'T00:00:00').toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' })}
+                    <button onClick={() => setSelectedDay(null)} className="ml-auto hover:opacity-70" aria-label={t('Rimuovi filtro data', 'Clear date filter')}>
                         <XMarkIcon className="w-4 h-4" />
                     </button>
                 </div>
@@ -304,7 +309,7 @@ const ReservationsPage: React.FC = () => {
                     <MagnifyingGlassIcon className="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
                         type="text"
-                        placeholder="Cerca per nome o telefono…"
+                        placeholder={t('Cerca per nome o telefono…', 'Search by name or phone…')}
                         value={search}
                         onChange={e => setSearch(e.target.value)}
                         className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-primary/50"
@@ -317,30 +322,30 @@ const ReservationsPage: React.FC = () => {
                 filtered.length === 0 ? (
                     <div className="text-center py-16 text-gray-400">
                         <CalendarDaysIcon className="w-12 h-12 mx-auto mb-3 opacity-30" />
-                        <p>Nessuna prenotazione trovata.</p>
+                        <p>{t('Nessuna prenotazione trovata.', 'No reservations found.')}</p>
                     </div>
                 ) : (
                     <div className="space-y-3">
                         {filtered.map(r => {
-                            const statusInfo = STATUS_LABELS[r.status] ?? { label: r.status, cls: 'bg-gray-100 text-gray-600' };
+                            const statusInfo = STATUS_LABELS[r.status] ?? { label: r.status, en: r.status, cls: 'bg-gray-100 text-gray-600' };
                             return (
                                 <div key={r.id} className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 md:p-5 flex flex-col md:flex-row md:items-center gap-4">
                                     <div className="flex-1 min-w-0">
                                         <div className="flex items-center gap-3 flex-wrap">
                                             <span className="font-bold text-gray-900 text-lg truncate">{r.customerName}</span>
-                                            <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${statusInfo.cls}`}>{statusInfo.label}</span>
+                                            <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${statusInfo.cls}`}>{t(statusInfo.label, statusInfo.en)}</span>
                                             {r.source === 'STAFF' && (
-                                                <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-gray-100 text-gray-500">Inserita dallo staff</span>
+                                                <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-gray-100 text-gray-500">{t('Inserita dallo staff', 'Added by staff')}</span>
                                             )}
                                         </div>
                                         <div className="flex flex-wrap gap-x-5 gap-y-1 mt-2 text-sm text-gray-500">
                                             <span className="flex items-center gap-1.5">
                                                 <CalendarDaysIcon className="w-4 h-4" />
-                                                {r.reservationDate} alle {r.reservationTime?.slice(0, 5)}
+                                                {r.reservationDate} {t('alle', 'at')} {r.reservationTime?.slice(0, 5)}
                                             </span>
                                             <span className="flex items-center gap-1.5">
                                                 <UserGroupIcon className="w-4 h-4" />
-                                                {r.partySize} {r.partySize === 1 ? 'persona' : 'persone'}
+                                                {r.partySize} {r.partySize === 1 ? t('persona', 'guest') : t('persone', 'guests')}
                                             </span>
                                             {r.customerPhone && (
                                                 <span className="flex items-center gap-1.5">
@@ -363,7 +368,7 @@ const ReservationsPage: React.FC = () => {
                                                 onClick={() => handleStatus(r.id, 'ARRIVED')}
                                                 className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 text-white rounded-lg text-xs font-bold hover:bg-blue-700 transition-colors"
                                             >
-                                                <ArrowRightEndOnRectangleIcon className="w-4 h-4" /> Segna arrivato
+                                                <ArrowRightEndOnRectangleIcon className="w-4 h-4" /> {t('Segna arrivato', 'Mark arrived')}
                                             </button>
                                         )}
                                         {r.status === 'PENDING' && (
@@ -372,13 +377,13 @@ const ReservationsPage: React.FC = () => {
                                                     onClick={() => handleStatus(r.id, 'CONFIRMED')}
                                                     className="flex items-center gap-1.5 px-3 py-1.5 bg-green-50 text-green-700 rounded-lg text-xs font-bold hover:bg-green-100 transition-colors"
                                                 >
-                                                    <CheckIcon className="w-4 h-4" /> Conferma
+                                                    <CheckIcon className="w-4 h-4" /> {t('Conferma', 'Confirm')}
                                                 </button>
                                                 <button
                                                     onClick={() => handleStatus(r.id, 'CANCELLED')}
                                                     className="flex items-center gap-1.5 px-3 py-1.5 bg-red-50 text-red-600 rounded-lg text-xs font-bold hover:bg-red-100 transition-colors"
                                                 >
-                                                    <XMarkIcon className="w-4 h-4" /> Rifiuta
+                                                    <XMarkIcon className="w-4 h-4" /> {t('Rifiuta', 'Decline')}
                                                 </button>
                                             </>
                                         )}
@@ -387,7 +392,7 @@ const ReservationsPage: React.FC = () => {
                                                 onClick={() => handleStatus(r.id, 'NO_SHOW')}
                                                 className="px-3 py-1.5 bg-gray-50 text-gray-600 rounded-lg text-xs font-bold hover:bg-gray-100 transition-colors"
                                             >
-                                                Non presentato
+                                                {t('Non presentato', 'No-show')}
                                             </button>
                                         )}
                                         {r.status === 'ARRIVED' && (
@@ -395,13 +400,13 @@ const ReservationsPage: React.FC = () => {
                                                 onClick={() => handleStatus(r.id, 'CONFIRMED')}
                                                 className="px-3 py-1.5 bg-gray-50 text-gray-600 rounded-lg text-xs font-bold hover:bg-gray-100 transition-colors"
                                             >
-                                                Annulla arrivo
+                                                {t('Annulla arrivo', 'Undo arrival')}
                                             </button>
                                         )}
                                         <button
                                             onClick={() => setEditing(r)}
-                                            title="Modifica"
-                                            aria-label="Modifica prenotazione"
+                                            title={t('Modifica', 'Edit')}
+                                            aria-label={t('Modifica prenotazione', 'Edit reservation')}
                                             className="p-2 text-gray-400 hover:text-primary hover:bg-primary/10 rounded-lg transition-colors"
                                         >
                                             <PencilSquareIcon className="w-4 h-4" />
@@ -446,6 +451,7 @@ interface FormProps {
 }
 
 const ReservationFormModal: React.FC<FormProps> = ({ reservation, defaultDate, onClose, onSaved }) => {
+    const t = useT();
     const isNew = reservation == null;
     const [name, setName]     = useState(reservation?.customerName ?? '');
     const [phone, setPhone]   = useState(reservation?.customerPhone ?? '');
@@ -468,9 +474,9 @@ const ReservationFormModal: React.FC<FormProps> = ({ reservation, defaultDate, o
     const submit = async (e: React.FormEvent) => {
         e.preventDefault();
         setError(null);
-        if (!name.trim()) { setError('Inserisci il nome del cliente'); return; }
-        if (!people || people < 1) { setError('Numero di persone non valido'); return; }
-        if (!date || !/^\d{2}:\d{2}/.test(time)) { setError('Data e ora obbligatorie'); return; }
+        if (!name.trim()) { setError(t('Inserisci il nome del cliente', "Enter the customer's name")); return; }
+        if (!people || people < 1) { setError(t('Numero di persone non valido', 'Invalid number of guests')); return; }
+        if (!date || !/^\d{2}:\d{2}/.test(time)) { setError(t('Data e ora obbligatorie', 'Date and time are required')); return; }
         setSaving(true);
         const body: StaffReservationRequest = {
             customerName: name.trim(),
@@ -491,9 +497,9 @@ const ReservationFormModal: React.FC<FormProps> = ({ reservation, defaultDate, o
         } else if (res.status === 400) {
             setError(res.message && !res.message.startsWith('Request failed')
                 ? res.message
-                : 'Dati non validi: controlla data (non nel passato), ora e persone.');
+                : t('Dati non validi: controlla data (non nel passato), ora e persone.', 'Invalid data: check the date (not in the past), time and guests.'));
         } else {
-            setError('Salvataggio non riuscito, riprova.');
+            setError(t('Salvataggio non riuscito, riprova.', 'Save failed, please try again.'));
         }
     };
 
@@ -505,8 +511,8 @@ const ReservationFormModal: React.FC<FormProps> = ({ reservation, defaultDate, o
             <form onSubmit={submit} onClick={e => e.stopPropagation()}
                   className="w-full max-w-lg max-h-[92vh] overflow-y-auto bg-white rounded-2xl shadow-2xl">
                 <div className="sticky top-0 bg-white border-b border-gray-100 px-5 py-4 flex items-center justify-between">
-                    <h2 className="text-xl font-bold text-gray-900">{isNew ? 'Nuova prenotazione' : 'Modifica prenotazione'}</h2>
-                    <button type="button" onClick={onClose} className="p-1 text-gray-400 hover:text-gray-600" aria-label="Chiudi">
+                    <h2 className="text-xl font-bold text-gray-900">{isNew ? t('Nuova prenotazione', 'New reservation') : t('Modifica prenotazione', 'Edit reservation')}</h2>
+                    <button type="button" onClick={onClose} className="p-1 text-gray-400 hover:text-gray-600" aria-label={t('Chiudi', 'Close')}>
                         <XMarkIcon className="w-6 h-6" />
                     </button>
                 </div>
@@ -516,18 +522,18 @@ const ReservationFormModal: React.FC<FormProps> = ({ reservation, defaultDate, o
                         <label className="flex items-center gap-3 rounded-xl bg-blue-50 px-4 py-3 cursor-pointer">
                             <input type="checkbox" checked={walkIn} onChange={e => toggleWalkIn(e.target.checked)} className="w-4 h-4" />
                             <span className="text-sm text-blue-800">
-                                <span className="font-bold">Cliente al tavolo adesso</span> (walk-in: oggi, ora attuale, segnato come arrivato)
+                                <span className="font-bold">{t('Cliente al tavolo adesso', 'Guest at the table now')}</span> {t('(walk-in: oggi, ora attuale, segnato come arrivato)', '(walk-in: today, current time, marked as arrived)')}
                             </span>
                         </label>
                     )}
 
                     <div>
-                        <label className={label}>Nome *</label>
+                        <label className={label}>{t('Nome', 'Name')} *</label>
                         <input className={input} value={name} onChange={e => setName(e.target.value)} autoFocus maxLength={120} />
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <label className={label}>Telefono</label>
+                            <label className={label}>{t('Telefono', 'Phone')}</label>
                             <input className={input} type="tel" value={phone} onChange={e => setPhone(e.target.value)} maxLength={40} />
                         </div>
                         <div>
@@ -537,40 +543,40 @@ const ReservationFormModal: React.FC<FormProps> = ({ reservation, defaultDate, o
                     </div>
 
                     <div>
-                        <label className={label}>Persone *</label>
+                        <label className={label}>{t('Persone', 'Guests')} *</label>
                         <div className="flex items-center gap-3">
                             <button type="button" onClick={() => setPeople(p => Math.max(1, p - 1))}
-                                    className="w-10 h-10 rounded-lg border border-gray-300 text-xl font-bold hover:bg-gray-50" aria-label="Una persona in meno">−</button>
+                                    className="w-10 h-10 rounded-lg border border-gray-300 text-xl font-bold hover:bg-gray-50" aria-label={t('Una persona in meno', 'One guest fewer')}>−</button>
                             <input className={`${input} w-20 text-center`} type="number" min={1} max={500} value={people}
                                    onChange={e => setPeople(parseInt(e.target.value, 10) || 0)} />
                             <button type="button" onClick={() => setPeople(p => Math.min(500, p + 1))}
-                                    className="w-10 h-10 rounded-lg border border-gray-300 text-xl font-bold hover:bg-gray-50" aria-label="Una persona in più">+</button>
+                                    className="w-10 h-10 rounded-lg border border-gray-300 text-xl font-bold hover:bg-gray-50" aria-label={t('Una persona in più', 'One guest more')}>+</button>
                         </div>
                     </div>
 
                     <div className="grid grid-cols-2 gap-4">
                         <div>
-                            <label className={label}>Data *</label>
+                            <label className={label}>{t('Data', 'Date')} *</label>
                             <input className={input} type="date" value={date} min={isNew ? todayIso() : undefined}
                                    onChange={e => setDate(e.target.value)} disabled={walkIn} />
                         </div>
                         <div>
-                            <label className={label}>Ora *</label>
+                            <label className={label}>{t('Ora', 'Time')} *</label>
                             <input className={input} type="time" value={time} onChange={e => setTime(e.target.value)} disabled={walkIn} />
                         </div>
                     </div>
 
                     <div>
-                        <label className={label}>Note</label>
+                        <label className={label}>{t('Note', 'Notes')}</label>
                         <textarea className={input} rows={2} value={notes} onChange={e => setNotes(e.target.value)} maxLength={1000}
-                                  placeholder="Allergie, seggiolone, tavolo preferito…" />
+                                  placeholder={t('Allergie, seggiolone, tavolo preferito…', 'Allergies, high chair, preferred table…')} />
                     </div>
 
                     {!walkIn && (
                         <label className={`flex items-center gap-3 text-sm ${phone.trim() ? 'text-gray-700' : 'text-gray-400'}`}>
                             <input type="checkbox" className="w-4 h-4" checked={notify && !!phone.trim()} disabled={!phone.trim()}
                                    onChange={e => setNotify(e.target.checked)} />
-                            Invia SMS di conferma al cliente
+                            {t('Invia SMS di conferma al cliente', 'Send a confirmation SMS to the customer')}
                         </label>
                     )}
 
@@ -580,11 +586,11 @@ const ReservationFormModal: React.FC<FormProps> = ({ reservation, defaultDate, o
                 <div className="sticky bottom-0 bg-white border-t border-gray-100 px-5 py-4 flex justify-end gap-3">
                     <button type="button" onClick={onClose}
                             className="px-5 py-2.5 rounded-lg border border-gray-300 text-gray-700 font-semibold text-sm hover:bg-gray-50">
-                        Annulla
+                        {t('Annulla', 'Cancel')}
                     </button>
                     <button type="submit" disabled={saving}
                             className="px-5 py-2.5 rounded-lg bg-primary text-white font-semibold text-sm shadow-md hover:opacity-90 disabled:opacity-50">
-                        {saving ? 'Salvataggio…' : isNew ? 'Inserisci' : 'Salva'}
+                        {saving ? t('Salvataggio…', 'Saving…') : isNew ? t('Inserisci', 'Add') : t('Salva', 'Save')}
                     </button>
                 </div>
             </form>

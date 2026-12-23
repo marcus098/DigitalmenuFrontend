@@ -13,18 +13,21 @@ import {
     isAppleDevice, mapsLinks, paymentLabel, PAYMENT_METHOD_LABEL, STAGE_META, telHref,
 } from '../../Components/Dashboard/delivery/deliveryUtils';
 import {PaymentChip} from '../../Components/Dashboard/delivery/DeliveryInfo';
+import {tr, useT, useUiLocale} from '../../uiLang';
 
 const POLL_MS = 30_000
 
-const KITCHEN_LABEL: Record<string, string> = {
-    AWAIT: 'Nuovo', PENDING: 'In attesa', PROGRESS: 'In cucina', COMPLETED: 'Pronto', AWAIT_APPROVAL: 'Da approvare',
-    AWAIT_PAYMENT: 'Attende pagamento', DELETED: 'Annullato',
-}
+type T = (it: string, en: string) => string
 
-const TABS: { stage: DeliveryStage, label: string }[] = [
-    {stage: 'PREPARING', label: 'Da preparare'},
-    {stage: 'OUT_FOR_DELIVERY', label: 'In consegna'},
-    {stage: 'DELIVERED', label: 'Consegnate'},
+const kitchenLabels = (t: T): Record<string, string> => ({
+    AWAIT: t('Nuovo', 'New'), PENDING: t('In attesa', 'Pending'), PROGRESS: t('In cucina', 'In the kitchen'), COMPLETED: t('Pronto', 'Ready'), AWAIT_APPROVAL: t('Da approvare', 'Awaiting approval'),
+    AWAIT_PAYMENT: t('Attende pagamento', 'Awaiting payment'), DELETED: t('Annullato', 'Cancelled'),
+})
+
+const tabsOf = (t: T): { stage: DeliveryStage, label: string }[] => [
+    {stage: 'PREPARING', label: t('Da preparare', 'To prepare')},
+    {stage: 'OUT_FOR_DELIVERY', label: t('In consegna', 'Out for delivery')},
+    {stage: 'DELIVERED', label: t('Consegnate', 'Delivered')},
 ]
 
 const stageOf = (c: DeliveryComand): DeliveryStage => getDelivery(c)?.stage || 'PREPARING'
@@ -51,6 +54,8 @@ const BigButton: React.FC<React.AnchorHTMLAttributes<HTMLAnchorElement> & React.
     }
 
 const DeliveryCard: React.FC<CardProps> = ({c, busy, onStage, stop}) => {
+    const t = useT()
+    const locale = useUiLocale()
     const d = getDelivery(c)!
     const stage = stageOf(c)
     const [open, setOpen] = useState(false)
@@ -62,12 +67,12 @@ const DeliveryCard: React.FC<CardProps> = ({c, busy, onStage, stop}) => {
     const tel = telHref(c.phone)
     const total = deliveryTotalCents(c)
     const payOnDelivery = d.paymentChoice !== 'ONLINE' && !c.paid
-    const extra = [d.intercom && `Citofono ${d.intercom}`, d.floor && `Piano ${d.floor}`].filter(Boolean).join(' · ')
+    const extra = [d.intercom && t(`Citofono ${d.intercom}`, `Intercom ${d.intercom}`), d.floor && t(`Piano ${d.floor}`, `Floor ${d.floor}`)].filter(Boolean).join(' · ')
     const meta = STAGE_META[stage]
 
     const confirmDelivered = () => {
         if (payOnDelivery && !collected) {
-            const ok = window.confirm(`Non hai segnato l'incasso di ${formatEurCents(total)}. Confermi la consegna senza incasso?`)
+            const ok = window.confirm(t(`Non hai segnato l'incasso di ${formatEurCents(total)}. Confermi la consegna senza incasso?`, `You haven't marked ${formatEurCents(total)} as collected. Confirm delivery without payment?`))
             if (!ok) return
         }
         onStage(c, 'DELIVERED', payOnDelivery ? collected : undefined)
@@ -81,7 +86,7 @@ const DeliveryCard: React.FC<CardProps> = ({c, busy, onStage, stop}) => {
             <div className="flex items-center justify-between gap-3 px-4 pt-4">
                 <div className="flex items-center gap-2">
                     {stop !== undefined && (
-                        <span aria-label={`Tappa ${stop}`}
+                        <span aria-label={t(`Tappa ${stop}`, `Stop ${stop}`)}
                               className="min-w-8 h-8 px-1.5 rounded-full bg-primary-500 text-white text-base font-black tabular-nums inline-flex items-center justify-center">
                             {stop}
                         </span>
@@ -94,7 +99,7 @@ const DeliveryCard: React.FC<CardProps> = ({c, busy, onStage, stop}) => {
                         <span className={`w-1.5 h-1.5 rounded-full ${meta.dot}`}/>{meta.label}
                     </span>
                     {stage === 'PREPARING' && (
-                        <span className="text-[11px] font-semibold text-gray-500">Cucina: {KITCHEN_LABEL[c.status] ?? c.status}</span>
+                        <span className="text-[11px] font-semibold text-gray-500">{t('Cucina', 'Kitchen')}: {kitchenLabels(t)[c.status] ?? c.status}</span>
                     )}
                 </div>
             </div>
@@ -119,7 +124,7 @@ const DeliveryCard: React.FC<CardProps> = ({c, busy, onStage, stop}) => {
                     <PaymentChip delivery={d} paid={c.paid} totalCents={total} large/>
                     <button type="button" onClick={() => setOpen(v => !v)} aria-expanded={open}
                             className="inline-flex items-center gap-1 text-sm font-semibold text-gray-500 py-1">
-                        {itemsCount(c)} articoli <ChevronDown className={`w-4 h-4 transition-transform ${open ? 'rotate-180' : ''}`}/>
+                        {itemsCount(c)} {t('articoli', 'items')} <ChevronDown className={`w-4 h-4 transition-transform ${open ? 'rotate-180' : ''}`}/>
                     </button>
                 </div>
                 <AnimatePresence initial={false}>
@@ -148,7 +153,7 @@ const DeliveryCard: React.FC<CardProps> = ({c, busy, onStage, stop}) => {
                     <input type="checkbox" className="w-6 h-6 accent-emerald-600" checked={collected} onChange={e => setCollected(e.target.checked)}/>
                     {d.paymentChoice === 'CARD' ? <CreditCard className="w-5 h-5 text-gray-700"/> : <Banknote className="w-5 h-5 text-gray-700"/>}
                     <span className="text-base font-bold text-gray-900">
-                        Incassato {formatEurCents(total)} {PAYMENT_METHOD_LABEL[d.paymentChoice as 'CASH' | 'CARD']}
+                        {t('Incassato', 'Collected')} {formatEurCents(total)} {PAYMENT_METHOD_LABEL[d.paymentChoice as 'CASH' | 'CARD']}
                     </span>
                 </label>
             )}
@@ -159,36 +164,36 @@ const DeliveryCard: React.FC<CardProps> = ({c, busy, onStage, stop}) => {
                     <div className="flex gap-2">
                         <BigButton as="a" href={apple ? links.apple : links.google} target="_blank" rel="noopener noreferrer"
                                    tone="bg-gray-900 text-white hover:bg-gray-800">
-                            <Navigation className="w-5 h-5"/> Naviga
+                            <Navigation className="w-5 h-5"/> {t('Naviga', 'Navigate')}
                         </BigButton>
                         {tel && (
                             <BigButton as="a" href={tel} tone="bg-white text-gray-900 border-2 border-gray-200 hover:bg-gray-50">
-                                <Phone className="w-5 h-5"/> Chiama
+                                <Phone className="w-5 h-5"/> {t('Chiama', 'Call')}
                             </BigButton>
                         )}
                     </div>
                     <p className="text-center text-xs text-gray-400">
-                        Apri con{' '}
+                        {t('Apri con', 'Open with')}{' '}
                         <a href={links.google} target="_blank" rel="noopener noreferrer" className="font-semibold text-gray-600 underline">Google Maps</a>
-                        {' '}o{' '}
+                        {' '}{t('o', 'or')}{' '}
                         <a href={links.apple} target="_blank" rel="noopener noreferrer" className="font-semibold text-gray-600 underline">Apple Maps</a>
                     </p>
                     {stage === 'PREPARING' ? (
                         <BigButton tone="w-full bg-sky-600 text-white hover:bg-sky-700 shadow-lg shadow-sky-600/20" disabled={busy}
                                    onClick={() => onStage(c, 'OUT_FOR_DELIVERY')}>
-                            <Bike className="w-6 h-6"/> {busy ? 'Un attimo…' : 'Parto'}
+                            <Bike className="w-6 h-6"/> {busy ? t('Un attimo…', 'One moment…') : t('Parto', 'Leaving now')}
                         </BigButton>
                     ) : (
                         <BigButton tone="w-full bg-emerald-600 text-white hover:bg-emerald-700 shadow-lg shadow-emerald-600/20" disabled={busy}
                                    onClick={confirmDelivered}>
-                            <PackageCheck className="w-6 h-6"/> {busy ? 'Un attimo…' : 'Consegnato'}
+                            <PackageCheck className="w-6 h-6"/> {busy ? t('Un attimo…', 'One moment…') : t('Consegnato', 'Delivered')}
                         </BigButton>
                     )}
                 </div>
             ) : (
                 <div className="px-4 pb-4 flex items-center gap-2 text-sm font-semibold text-emerald-700">
-                    <CheckCircle2 className="w-5 h-5"/> Consegnato{pay.collected ? ' · incassato' : ''}
-                    {c.updatedAt && <span className="text-gray-400 font-normal">alle {new Date(c.updatedAt).toLocaleTimeString('it-IT', {hour: '2-digit', minute: '2-digit'})}</span>}
+                    <CheckCircle2 className="w-5 h-5"/> {t('Consegnato', 'Delivered')}{pay.collected ? t(' · incassato', ' · collected') : ''}
+                    {c.updatedAt && <span className="text-gray-400 font-normal">{t('alle', 'at')} {new Date(c.updatedAt).toLocaleTimeString(locale, {hour: '2-digit', minute: '2-digit'})}</span>}
                 </div>
             )}
         </motion.article>
@@ -198,33 +203,38 @@ const DeliveryCard: React.FC<CardProps> = ({c, busy, onStage, stop}) => {
 // ─── Giro delle consegne ───────────────────────────────────────────────────────
 
 /** Riquadro sopra le consegne in uscita: ordine pianificato e apertura del giro completo in Google Maps. */
-const TripCard: React.FC<{ urls: string[], stops: number }> = ({urls, stops}) => (
+const TripCard: React.FC<{ urls: string[], stops: number }> = ({urls, stops}) => {
+    const t = useT()
+    return (
     <div className="bg-white rounded-3xl shadow-sm border border-gray-100 p-4 space-y-2" data-testid="rider-trip">
         <p className="flex items-center gap-2 text-base font-bold text-gray-900">
-            <Route className="w-5 h-5 text-primary-600"/> Giro di {stops} {stops === 1 ? 'consegna' : 'consegne'}
+            <Route className="w-5 h-5 text-primary-600"/> {t(`Giro di ${stops} ${stops === 1 ? 'consegna' : 'consegne'}`, `Round of ${stops} ${stops === 1 ? 'delivery' : 'deliveries'}`)}
         </p>
         <p className="text-sm text-gray-500">
-            Ordinate dalla più vicina al locale. Le consegne senza posizione sulla mappa sono in fondo.
+            {t('Ordinate dalla più vicina al locale. Le consegne senza posizione sulla mappa sono in fondo.', 'Sorted from the closest to the venue. Deliveries without a map location are at the bottom.')}
         </p>
         {urls.length > 1 && (
             <p className="text-sm font-semibold text-amber-700">
-                Google Maps accetta {MAX_WAYPOINTS + 1} tappe per volta: il giro è diviso in {urls.length} tratte.
+                {t(`Google Maps accetta ${MAX_WAYPOINTS + 1} tappe per volta: il giro è diviso in ${urls.length} tratte.`, `Google Maps accepts ${MAX_WAYPOINTS + 1} stops at a time: the round is split into ${urls.length} legs.`)}
             </p>
         )}
         <div className="space-y-2 pt-1">
             {urls.map((u, i) => (
                 <BigButton key={u} as="a" href={u} target="_blank" rel="noopener noreferrer"
                            tone={`w-full ${i === 0 ? 'bg-gray-900 text-white hover:bg-gray-800' : 'bg-white text-gray-900 border-2 border-gray-200 hover:bg-gray-50'}`}>
-                    <Navigation className="w-5 h-5"/> {urls.length > 1 ? `Avvia giro · tratta ${i + 1}` : 'Avvia giro'}
+                    <Navigation className="w-5 h-5"/> {urls.length > 1 ? t(`Avvia giro · tratta ${i + 1}`, `Start round · leg ${i + 1}`) : t('Avvia giro', 'Start round')}
                 </BigButton>
             ))}
         </div>
     </div>
-)
+    )
+}
 
 // ─── Page ────────────────────────────────────────────────────────────────────
 
 const RiderPage: React.FC = () => {
+    const t = useT()
+    const locale = useUiLocale()
     const {orderEventTick} = useData()
     const {addNotification} = useNotification()
     const [list, setList] = useState<DeliveryComand[] | null>(null)
@@ -248,7 +258,7 @@ const RiderPage: React.FC = () => {
             setList((r.data as DeliveryComand[]).filter(c => !!getDelivery(c) && c.status !== 'DELETED' && c.status !== 'AWAIT_PAYMENT'))
             setError(null)
         } else {
-            setError(r.status === 403 ? 'Non hai i permessi per vedere le consegne.' : (r.message || 'Impossibile caricare le consegne.'))
+            setError(r.status === 403 ? tr('Non hai i permessi per vedere le consegne.', "You don't have permission to view deliveries.") : (r.message || tr('Impossibile caricare le consegne.', 'Could not load deliveries.')))
             setList(l => l ?? [])
         }
     }, [])
@@ -303,10 +313,10 @@ const RiderPage: React.FC = () => {
                 updatedAt: new Date().toISOString(),
                 delivery: {...getDelivery(x)!, stage, ...(cashCollected !== undefined ? {cashCollected} : {})},
             }))
-            addNotification({message: stage === 'OUT_FOR_DELIVERY' ? 'Buona consegna!' : 'Consegna completata', type: 'success'})
+            addNotification({message: stage === 'OUT_FOR_DELIVERY' ? t('Buona consegna!', 'Safe trip!') : t('Consegna completata', 'Delivery completed'), type: 'success'})
             load()
         } else {
-            addNotification({message: r.message || 'Errore: riprova', type: 'error'})
+            addNotification({message: r.message || t('Errore: riprova', 'Error: please try again'), type: 'error'})
         }
     }
 
@@ -314,13 +324,13 @@ const RiderPage: React.FC = () => {
         <div className="max-w-xl mx-auto pb-10" data-testid="rider-page">
             <div className="flex items-end justify-between gap-3 mb-4">
                 <div>
-                    <h1 className="text-2xl font-black text-gray-900 tracking-tight">Consegne di oggi</h1>
+                    <h1 className="text-2xl font-black text-gray-900 tracking-tight">{t('Consegne di oggi', "Today's deliveries")}</h1>
                     <p className="text-sm text-gray-500">
-                        {new Date().toLocaleDateString('it-IT', {weekday: 'long', day: 'numeric', month: 'long'})}
-                        {list && ` · ${sorted.length} ${sorted.length === 1 ? 'consegna' : 'consegne'}`}
+                        {new Date().toLocaleDateString(locale, {weekday: 'long', day: 'numeric', month: 'long'})}
+                        {list && t(` · ${sorted.length} ${sorted.length === 1 ? 'consegna' : 'consegne'}`, ` · ${sorted.length} ${sorted.length === 1 ? 'delivery' : 'deliveries'}`)}
                     </p>
                 </div>
-                <button type="button" onClick={() => load(true)} aria-label="Aggiorna"
+                <button type="button" onClick={() => load(true)} aria-label={t('Aggiorna', 'Refresh')}
                         className="w-11 h-11 rounded-2xl bg-white border border-gray-200 flex items-center justify-center text-gray-600 active:scale-95">
                     <RefreshCw className={`w-5 h-5 ${refreshing ? 'animate-spin' : ''}`}/>
                 </button>
@@ -329,14 +339,14 @@ const RiderPage: React.FC = () => {
             {/* Filtri */}
             <div className="sticky top-14 z-20 -mx-3 px-3 py-2 bg-slate-100/95 backdrop-blur">
                 <div className="grid grid-cols-3 gap-1 p-1 rounded-2xl bg-white border border-gray-200" role="tablist">
-                    {TABS.map(t => {
-                        const active = activeTab === t.stage
+                    {tabsOf(t).map(tb => {
+                        const active = activeTab === tb.stage
                         return (
-                            <button key={t.stage} type="button" role="tab" aria-selected={active} onClick={() => setTab(t.stage)}
+                            <button key={tb.stage} type="button" role="tab" aria-selected={active} onClick={() => setTab(tb.stage)}
                                     className={`relative py-2.5 rounded-xl text-sm font-bold transition-colors ${active ? 'text-white' : 'text-gray-600'}`}>
                                 {active && <motion.span layoutId="rider-tab" className="absolute inset-0 rounded-xl bg-gray-900" transition={{type: 'spring', stiffness: 500, damping: 40}}/>}
-                                <span className="relative">{t.label}
-                                    <span className={`ml-1 tabular-nums ${active ? 'text-white/70' : 'text-gray-400'}`}>{counts[t.stage]}</span>
+                                <span className="relative">{tb.label}
+                                    <span className={`ml-1 tabular-nums ${active ? 'text-white/70' : 'text-gray-400'}`}>{counts[tb.stage]}</span>
                                 </span>
                             </button>
                         )
@@ -354,9 +364,9 @@ const RiderPage: React.FC = () => {
                 <div className="mt-10 text-center text-gray-400">
                     <Bike className="w-12 h-12 mx-auto mb-2 opacity-40"/>
                     <p className="font-semibold">
-                        {activeTab === 'PREPARING' ? 'Nessuna consegna da preparare' : activeTab === 'OUT_FOR_DELIVERY' ? 'Nessuna consegna in corso' : 'Ancora nessuna consegna completata'}
+                        {activeTab === 'PREPARING' ? t('Nessuna consegna da preparare', 'No deliveries to prepare') : activeTab === 'OUT_FOR_DELIVERY' ? t('Nessuna consegna in corso', 'No deliveries in progress') : t('Ancora nessuna consegna completata', 'No deliveries completed yet')}
                     </p>
-                    <p className="text-sm mt-1">La lista si aggiorna da sola quando arriva un ordine.</p>
+                    <p className="text-sm mt-1">{t('La lista si aggiorna da sola quando arriva un ordine.', 'The list updates automatically when an order comes in.')}</p>
                 </div>
             ) : (
                 <motion.div layout className="mt-3 space-y-3">

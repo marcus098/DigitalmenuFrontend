@@ -45,6 +45,7 @@ import {
 import {serializeVariantGroups} from "../Components/Dashboard/variantUtils";
 import {useParams} from "react-router";
 import {allergens} from "../Utilities/Utilities";
+import {tr} from "../uiLang";
 import {Comand} from "../ComandType";
 import {useNotification} from "./NotificationContext";
 import {OrderItem, Orders} from "../Dashboard/Pages/OrderPage";
@@ -52,13 +53,13 @@ import {LoginContext} from "./LoginContext";
 import {getMenuLanguagesApi, getMenuTranslationApi, MenuLanguage, PublicMenuTranslation} from "../Utilities/translationApi";
 
 // Lista canonica dei 14 allergeni (Reg. UE 1169/2011): stessi id salvati nel database
-const allergensMap = new Map(allergens.map(a => [a.id, { id: a.id, name: a.name }]));
+const allergensMap = new Map(allergens.map(a => [a.id, { id: a.id, get name() { return tr(a.name, a.nameEn) } }]));
 
 const tagsMap = new Map([
-    [1, { id: 1, name: "Vegetariano" }],
-    [2, { id: 2, name: "Senza Glutine" }],
+    [1, { id: 1, get name() { return tr("Vegetariano", "Vegetarian") } }],
+    [2, { id: 2, get name() { return tr("Senza Glutine", "Gluten-free") } }],
     [3, { id: 3, name: "Spicy" }],
-    [4, { id: 4, name: "Classico" }],
+    [4, { id: 4, get name() { return tr("Classico", "Classic") } }],
 ]);
 
 
@@ -245,7 +246,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode, dashboard: bool
                     if (newApprovals > 0) {
                         playAlertSound();
                         addNotification({
-                            message: newApprovals === 1 ? "Nuovo ordine da approvare" : `${newApprovals} ordini da approvare`,
+                            message: newApprovals === 1 ? tr("Nuovo ordine da approvare", "New order to approve") : tr(`${newApprovals} ordini da approvare`, `${newApprovals} orders to approve`),
                             type: "warning"
                         })
                     }
@@ -363,7 +364,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode, dashboard: bool
         if (unknown) scheduleComandsRefetch();
         if (newOrders > 0) {
             addNotification({
-                message: newOrders === 1 ? "Nuovo ordine ricevuto" : `${newOrders} nuovi ordini ricevuti`,
+                message: newOrders === 1 ? tr("Nuovo ordine ricevuto", "New order received") : tr(`${newOrders} nuovi ordini ricevuti`, `${newOrders} new orders received`),
                 type: "info"
             })
         }
@@ -785,10 +786,10 @@ export const DataProvider: React.FC<{ children: React.ReactNode, dashboard: bool
         const response = await approveComandApi(idComand)
         if (response.success) {
             setComandList(prev => prev.map(c => c.id === idComand ? { ...c, status: 'PENDING' as Comand['status'] } : c))
-            addNotification({message: "Ordine accettato", type: "success"})
+            addNotification({message: tr("Ordine accettato", "Order accepted"), type: "success"})
             return true
         }
-        addNotification({message: response.message || "Impossibile accettare l'ordine", type: "error"})
+        addNotification({message: response.message || tr("Impossibile accettare l'ordine", "Could not accept the order"), type: "error"})
         scheduleComandsRefetch()
         return false
     }
@@ -798,10 +799,10 @@ export const DataProvider: React.FC<{ children: React.ReactNode, dashboard: bool
         const response = await rejectComandApi(idComand, reason)
         if (response.success) {
             setComandList(prev => prev.filter(c => c.id !== idComand))
-            addNotification({message: "Ordine rifiutato", type: "success"})
+            addNotification({message: tr("Ordine rifiutato", "Order rejected"), type: "success"})
             return true
         }
-        addNotification({message: response.message || "Impossibile rifiutare l'ordine", type: "error"})
+        addNotification({message: response.message || tr("Impossibile rifiutare l'ordine", "Could not reject the order"), type: "error"})
         scheduleComandsRefetch()
         return false
     }
@@ -840,9 +841,9 @@ export const DataProvider: React.FC<{ children: React.ReactNode, dashboard: bool
             setComandList(comands.filter(c => c.id !== idComand))
             return response.data
         }
-        const msg = response.status === 409 ? "Conto già chiuso o comanda non chiudibile in questo stato"
+        const msg = response.status === 409 ? tr("Conto già chiuso o comanda non chiudibile in questo stato", "Bill already closed, or the ticket cannot be closed in this state")
             : response.message && !response.message.startsWith('Request failed') ? response.message
-            : "Errore nella chiusura del conto"
+            : tr("Errore nella chiusura del conto", "Error closing the bill")
         addNotification({message: msg, type: "error"})
         return null
     }

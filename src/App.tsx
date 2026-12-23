@@ -29,6 +29,8 @@ import SiteAccessGate from "./Client/SiteAccessGate";
 const LandingPage       = lazy(() => import("./Landing/LandingPage"));
 const FounderInvitePage = lazy(() => import("./Landing/FounderInvitePage"));
 const SeoPage           = lazy(() => import("./Landing/SeoPage"));
+import { PAGE_PAIRS, isGuidePath, isLegalPath } from "./Landing/lang";
+const GuidePage         = lazy(() => import("./Landing/GuidePage"));
 
 // Legal — lazy loaded
 const PrivacyPolicyPage = lazy(() => import("./GeneralPages/PrivacyPolicyPage"));
@@ -251,9 +253,13 @@ function App() {
               <Route path={"/cookie-policy"} element={<Suspense fallback={<PageLoader />}><CookiePolicyPage /></Suspense>} />
               <Route path={"/elimina-account"} element={<Suspense fallback={<PageLoader />}><DeleteAccountPage /></Suspense>} />
               <Route path={"/invito/:code"} element={<Suspense fallback={<PageLoader />}><FounderInvitePage /></Suspense>} />
-              <Route path={"/menu-digitale"} element={<Suspense fallback={<PageLoader />}><SeoPage /></Suspense>} />
-              <Route path={"/ordini-al-tavolo"} element={<Suspense fallback={<PageLoader />}><SeoPage /></Suspense>} />
-              <Route path={"/gestionale-ristorante"} element={<Suspense fallback={<PageLoader />}><SeoPage /></Suspense>} />
+              <Route path={"/en"} element={<Suspense fallback={<PageLoader />}><LandingPage /></Suspense>} />
+              {/* Pagine dedicate in italiano e in inglese: elenco in Landing/lang.ts (PAGE_PAIRS) */}
+              {PAGE_PAIRS.flat().filter(p => p !== "/" && p !== "/en" && !isLegalPath(p)).map(p => (
+                <Route key={p} path={p} element={<Suspense fallback={<PageLoader />}>{isGuidePath(p) ? <GuidePage /> : <SeoPage />}</Suspense>} />
+              ))}
+              <Route path={"/en/privacy"} element={<Suspense fallback={<PageLoader />}><PrivacyPolicyPage /></Suspense>} />
+              <Route path={"/en/cookie-policy"} element={<Suspense fallback={<PageLoader />}><CookiePolicyPage /></Suspense>} />
               <Route path={"/superadmin/*"} element={<SuperadminRoutes />} />
               <Route path={"/:localname/Dashboard/*"} element={<DashboardRoutes />} />
               <Route path={"/Waiters/:localname/*"} element={<WaiterRoutes />} />

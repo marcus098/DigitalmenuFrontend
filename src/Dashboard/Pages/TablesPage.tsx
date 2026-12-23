@@ -19,6 +19,7 @@ import TableInfo from "../Popup/TableInfo";
 import GroupSessionModal from "../../Components/Dashboard/GroupSessionModal";
 import CloseTableModal from "../../Components/Dashboard/CloseTableModal";
 import {TableDto} from "../../types";
+import {useT} from "../../uiLang";
 
 
 const ResponsiveGridLayout = WidthProvider(Responsive);
@@ -41,6 +42,7 @@ const TablesPage: React.FC = () => {
     // STATI COMPLETI
     const { loading, tablesMap, setBusyTable, forceFreeTableContext, addTableFunc, updateTablesFunc, updateSingleTableFunc, deleteTable, forceDeleteTable, refreshTables } = useData();
     const { addNotification } = useNotification();
+    const t = useT();
     // Modifica della sala (aggiungi/modifica tavoli, sposta/ridimensiona) solo per il titolare
     const { checkVariable } = useLoginContext();
     const isAdmin = checkVariable(IS_ADMIN);
@@ -184,10 +186,10 @@ const TablesPage: React.FC = () => {
 
             const response = await updateTablesFunc(updated)
             if(response) {
-                addNotification({message: "Salvato!", type: "success"})
+                addNotification({message: t("Salvato!", "Saved!"), type: "success"})
                 setIsModified(false)
             }else{
-                addNotification({message: "Errore", type: "error"})
+                addNotification({message: t("Errore", "Error"), type: "error"})
             }
         }
     };
@@ -203,22 +205,22 @@ const TablesPage: React.FC = () => {
         const response = await deleteTable(Number(selectedTable.id))
         switch(response){
             case "SUCCESS":
-                addNotification({message: "Tavolo eliminato!", type: "success"})
+                addNotification({message: t("Tavolo eliminato!", "Table deleted!"), type: "success"})
                 setIsDeletePopupOpen(false)
                 break;
             case "ERROR":
-                addNotification({message: "Errore!", type: "error"})
+                addNotification({message: t("Errore!", "Error!"), type: "error"})
                 break;
             case "TABLE_NOT_FOUND":
                 setIsDeletePopupOpen(false)
-                addNotification({message: "Tavolo non trovato!", type: "error"})
+                addNotification({message: t("Tavolo non trovato!", "Table not found!"), type: "error"})
                 break;
             case "NOT_EMPTY":
                 setIsDeletePopupOpen(false)
                 setIsForceDeletePopupOpen(true)
                 break;
             case "NOT_AUTHORIZED":
-                addNotification({message: "Non autorizzato!", type: "error"})
+                addNotification({message: t("Non autorizzato!", "Not authorised!"), type: "error"})
                 setIsDeletePopupOpen(false)
                 break;
         }
@@ -228,10 +230,10 @@ const TablesPage: React.FC = () => {
         if(!selectedTable) return
         const response = await forceDeleteTable(Number(selectedTable.id))
         if(response){
-            addNotification({message: "Tavolo eliminato!", type: "success"})
+            addNotification({message: t("Tavolo eliminato!", "Table deleted!"), type: "success"})
             setIsForceDeletePopupOpen(false)
         }else{
-            addNotification({message: "Errore!", type: "error"})
+            addNotification({message: t("Errore!", "Error!"), type: "error"})
         }
     }
 
@@ -241,7 +243,7 @@ const TablesPage: React.FC = () => {
     const closeTable = async (id: number): Promise<boolean> => {
         const ok = await forceFreeTableContext(id)   // in caso di errore la notifica la mostra già il contesto
         if (ok) {
-            addNotification({message: "Tavolo chiuso!", type: "success"})
+            addNotification({message: t("Tavolo chiuso!", "Table closed!"), type: "success"})
             refreshTables()
         }
         return ok
@@ -253,14 +255,14 @@ const TablesPage: React.FC = () => {
         const name = tablesMap.get(id)?.name || ""
         switch (response.result) {
             case "SUCCESS":
-                addNotification({message: response.code ? `Tavolo aperto! Codice per i clienti: ${response.code}` : "Tavolo aperto!", type: "success"})
+                addNotification({message: response.code ? t(`Tavolo aperto! Codice per i clienti: ${response.code}`, `Table opened! Code for customers: ${response.code}`) : t("Tavolo aperto!", "Table opened!"), type: "success"})
                 setOpenedTable({ id, name })
                 break
             case "ALREADY_OPEN":
-                addNotification({message: `${name || "Il tavolo"} è già aperto: aggiorno la sala.`, type: "warning"})
+                addNotification({message: t(`${name || "Il tavolo"} è già aperto: aggiorno la sala.`, `${name || "The table"} is already open: refreshing the floor.`), type: "warning"})
                 break
             default:
-                addNotification({message: "Impossibile aprire il tavolo, riprova.", type: "error"})
+                addNotification({message: t("Impossibile aprire il tavolo, riprova.", "Could not open the table, please try again."), type: "error"})
         }
     };
 
@@ -276,10 +278,10 @@ const TablesPage: React.FC = () => {
         }
         const response = await addTableFunc(addTable)
         if(response){
-            addNotification({message: "Tavolo aggiunto!", type: "success"})
+            addNotification({message: t("Tavolo aggiunto!", "Table added!"), type: "success"})
             setIsAddModalOpen(false)
         }else{
-            addNotification({message: "Errore!", type: "error"})
+            addNotification({message: t("Errore!", "Error!"), type: "error"})
         }
     }
 
@@ -297,10 +299,10 @@ const TablesPage: React.FC = () => {
                 location: selectedTable.location
             })
             if(response){
-                addNotification({message: "Tavolo modificato!", type: "success"})
+                addNotification({message: t("Tavolo modificato!", "Table updated!"), type: "success"})
                 setIsEditModalOpen(false)
             }else{
-                addNotification({message: "Errore", type: "error"})
+                addNotification({message: t("Errore", "Error"), type: "error"})
             }
         }
     }
@@ -310,7 +312,7 @@ const TablesPage: React.FC = () => {
             {/* HEADER */}
             <header className="p-4 bg-white border-b border-gray-200">
                 <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                    <h1 className="text-3xl font-bold text-gray-800">Gestione Sala</h1>
+                    <h1 className="text-3xl font-bold text-gray-800">{t("Gestione Sala", "Floor Management")}</h1>
                     <div className="flex items-center gap-2 overflow-x-auto pb-2">
                         {rooms.map(room => (
                             <button key={room.id} onClick={() => handleRoomChange(room)}
@@ -354,7 +356,7 @@ const TablesPage: React.FC = () => {
                         ))}
                     </ResponsiveGridLayout>
                 ) : (
-                    <div className="flex items-center justify-center h-full"><p className="text-gray-500">Seleziona una sala</p></div>
+                    <div className="flex items-center justify-center h-full"><p className="text-gray-500">{t("Seleziona una sala", "Select a room")}</p></div>
                 )}
             </main>
 
@@ -362,12 +364,12 @@ const TablesPage: React.FC = () => {
             {isAdmin && (
                 <div className="fixed bottom-6 right-6 flex flex-col items-center gap-3 z-30">
                     {isModified && canEditLayout && (
-                        <button onClick={handleSaveLayout} aria-label="Salva disposizione tavoli" title="Salva disposizione"
+                        <button onClick={handleSaveLayout} aria-label={t("Salva disposizione tavoli", "Save table layout")} title={t("Salva disposizione", "Save layout")}
                                 className="bg-primary text-white p-4 rounded-full shadow-lg hover:opacity-90">
                             <Check className="w-6 h-6"/>
                         </button>
                     )}
-                    <button onClick={() => setIsAddModalOpen(true)} aria-label="Aggiungi tavolo" title="Aggiungi tavolo"
+                    <button onClick={() => setIsAddModalOpen(true)} aria-label={t("Aggiungi tavolo", "Add table")} title={t("Aggiungi tavolo", "Add table")}
                             className="bg-primary text-white p-4 rounded-full shadow-lg hover:opacity-90">
                         <Plus className="w-6 h-6" />
                     </button>

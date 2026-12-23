@@ -4,13 +4,24 @@ import { useCookieConsent } from '../../Context/CookieConsentContext';
 
 const AnimatePresence = AnimatePresenceRaw as React.FC<React.PropsWithChildren<{ initial?: boolean; mode?: 'sync' | 'wait' | 'popLayout' }>>;
 
-type Props = { dark: boolean };
+type Props = { dark: boolean; en?: boolean };
 
 type CategoryDef = {
     key: 'necessary' | 'functional' | 'analytics' | 'marketing';
     title: string;
     description: string;
     required?: boolean;
+};
+
+const CATEGORIES_EN: Record<string, { title: string; description: string }> = {
+    necessary: {
+        title: 'Strictly necessary',
+        description: 'Essential for the service to work: login, cart, table, language, security (reCAPTCHA) and remembering your cookie choice. They cannot be switched off.',
+    },
+    analytics: {
+        title: 'Analytics',
+        description: 'Google Analytics 4: aggregate statistics on the pages visited, without Google Signals or personalised advertising. With this consent Sentry also records performance and, in masked form, sessions with errors.',
+    },
 };
 
 const CATEGORIES: CategoryDef[] = [
@@ -30,7 +41,8 @@ const CATEGORIES: CategoryDef[] = [
 ];
 // Categorie "funzionali" e "marketing": oggi non ci sono cookie di questo tipo, quindi non si chiede il consenso
 
-const CookiePreferencesModal: React.FC<Props> = ({ dark }) => {
+const CookiePreferencesModal: React.FC<Props> = ({ dark, en = false }) => {
+    const t = (it: string, eng: string) => (en ? eng : it);
     const { preferencesOpen, closePreferences, savePreferences, acceptAll, rejectAll, state } = useCookieConsent();
 
     const [functional, setFunctional] = useState(state.functional);
@@ -94,16 +106,16 @@ const CookiePreferencesModal: React.FC<Props> = ({ dark }) => {
                                 <h2 id="cookie-prefs-title" className={`text-lg font-semibold ${
                                     dark ? 'text-[#c9a84c]' : 'text-slate-900'
                                 }`}>
-                                    Preferenze cookie
+                                    {t('Preferenze cookie', 'Cookie preferences')}
                                 </h2>
                                 <p className={`mt-1 text-sm ${dark ? 'text-[#bdb29a]' : 'text-slate-500'}`}>
-                                    Scegli quali categorie autorizzare. La tua scelta viene salvata su questo dispositivo.
+                                    {t('Scegli quali categorie autorizzare. La tua scelta viene salvata su questo dispositivo.', 'Choose which categories to allow. Your choice is saved on this device.')}
                                 </p>
                             </div>
                             <button
                                 type="button"
                                 onClick={closePreferences}
-                                aria-label="Chiudi"
+                                aria-label={t('Chiudi', 'Close')}
                                 className={`ml-4 rounded-lg p-1.5 text-xl leading-none transition ${
                                     dark ? 'text-[#bdb29a] hover:bg-[#25211a]' : 'text-slate-400 hover:bg-slate-100'
                                 }`}
@@ -128,12 +140,12 @@ const CookiePreferencesModal: React.FC<Props> = ({ dark }) => {
                                                     <h3 className={`text-sm font-semibold ${
                                                         dark ? 'text-[#ede8da]' : 'text-slate-900'
                                                     }`}>
-                                                        {cat.title}
+                                                        {en ? CATEGORIES_EN[cat.key].title : cat.title}
                                                     </h3>
                                                     <p className={`mt-1 text-xs leading-relaxed ${
                                                         dark ? 'text-[#bdb29a]' : 'text-slate-600'
                                                     }`}>
-                                                        {cat.description}
+                                                        {en ? CATEGORIES_EN[cat.key].description : cat.description}
                                                     </p>
                                                 </div>
                                                 <Toggle
@@ -141,7 +153,7 @@ const CookiePreferencesModal: React.FC<Props> = ({ dark }) => {
                                                     disabled={cat.required}
                                                     onChange={(next) => setValue(cat.key, next)}
                                                     dark={dark}
-                                                    label={cat.title}
+                                                    label={en ? CATEGORIES_EN[cat.key].title : cat.title}
                                                 />
                                             </div>
                                         </li>
@@ -163,7 +175,7 @@ const CookiePreferencesModal: React.FC<Props> = ({ dark }) => {
                                             : 'border-slate-300 text-slate-700 hover:bg-slate-50'
                                     }`}
                                 >
-                                    Rifiuta tutti
+                                    {t('Rifiuta tutti', 'Reject all')}
                                 </button>
                                 <button
                                     type="button"
@@ -174,7 +186,7 @@ const CookiePreferencesModal: React.FC<Props> = ({ dark }) => {
                                             : 'border-slate-300 text-slate-700 hover:bg-slate-50'
                                     }`}
                                 >
-                                    Accetta tutti
+                                    {t('Accetta tutti', 'Accept all')}
                                 </button>
                             </div>
                             <button
@@ -186,7 +198,7 @@ const CookiePreferencesModal: React.FC<Props> = ({ dark }) => {
                                         : 'bg-orange-500 text-white hover:bg-orange-600'
                                 }`}
                             >
-                                Salva preferenze
+                                {t('Salva preferenze', 'Save preferences')}
                             </button>
                         </div>
                     </motion.div>

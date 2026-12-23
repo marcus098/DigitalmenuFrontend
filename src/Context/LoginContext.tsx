@@ -1,5 +1,6 @@
  import React, { createContext, useState, ReactNode, useContext, useEffect } from 'react';
 import {deleteCookie, setCookie} from "../Utilities/Utilities";
+import {tr} from "../uiLang";
 import {changePassword, check, getToken, login, logout as logoutApi, updateProfileApi} from "../Utilities/api";
 import {useNavigate, useParams} from "react-router";
 import {User, LoginResponse, LoginContextType, IS_SUPERADMIN} from "../types";
@@ -208,7 +209,7 @@ export const LoginProvider: React.FC<LoginProviderProps> = ({ children, skipInit
             if (response && !response.data && (response.status === 403 || response.status === 429)) {
                 deleteCookie("rf_token")
                 setTransparentLoading(false)
-                return response.message || "Accesso temporaneamente bloccato. Riprova tra qualche minuto."
+                return response.message || tr("Accesso temporaneamente bloccato. Riprova tra qualche minuto.", "Sign-in temporarily blocked. Please try again in a few minutes.")
             }
             if(response && response.data){
                 if (loginWithAuthResponse(response.data)) {

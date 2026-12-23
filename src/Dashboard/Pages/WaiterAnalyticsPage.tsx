@@ -8,17 +8,18 @@ import { lineUnitPrice } from '../../Components/Dashboard/variantUtils';
 import {
     CurrencyEuroIcon, ShoppingBagIcon, UserGroupIcon, ChartBarIcon, ClockIcon,
 } from '@heroicons/react/24/outline';
+import { useT, useUiLocale } from '../../uiLang';
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 
 type Period = 'oggi' | '7g' | '30g';
 const PERIOD_DAYS: Record<Period, number> = { oggi: 1, '7g': 7, '30g': 30 };
-const PERIOD_LABELS: Record<Period, string> = { oggi: 'Oggi', '7g': 'Ultimi 7 giorni', '30g': 'Ultimi 30 giorni' };
+const PERIOD_LABELS: Record<Period, [string, string]> = { oggi: ['Oggi', 'Today'], '7g': ['Ultimi 7 giorni', 'Last 7 days'], '30g': ['Ultimi 30 giorni', 'Last 30 days'] };
 
 type SortKey = 'revenue' | 'orders' | 'avgRevenue' | 'avgTimeMin' | 'items';
 
-const formatEur = (n: number) =>
-    new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' }).format(n);
+const formatEurIn = (locale: string, n: number) =>
+    new Intl.NumberFormat(locale, { style: 'currency', currency: 'EUR' }).format(n);
 
 const formatMin = (min: number): string => {
     if (!isFinite(min) || isNaN(min) || min <= 0) return '—';
@@ -107,6 +108,9 @@ const WaiterAnalyticsPage: React.FC = () => {
     const [loadingData, setLoadingData] = useState(true);
     const [sortKey, setSortKey]         = useState<SortKey>('revenue');
     const [sortAsc, setSortAsc]         = useState(false);
+    const t = useT();
+    const locale = useUiLocale();
+    const formatEur = (n: number) => formatEurIn(locale, n);
 
     // Fetch waiter list once
     useEffect(() => {
@@ -186,8 +190,8 @@ const WaiterAnalyticsPage: React.FC = () => {
     );
 
     const sortLabel: Record<SortKey, string> = {
-        revenue: 'revenue', orders: 'ordini', avgRevenue: 'scontrino medio',
-        avgTimeMin: 'velocità', items: 'prodotti',
+        revenue: 'revenue', orders: t('ordini', 'orders'), avgRevenue: t('scontrino medio', 'average bill'),
+        avgTimeMin: t('velocità', 'speed'), items: t('prodotti', 'items'),
     };
 
     if (loadingData) return <CustomLoading isFullPage />;
@@ -198,9 +202,9 @@ const WaiterAnalyticsPage: React.FC = () => {
             {/* ── Header ─────────────────────────────────────────────── */}
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
                 <div>
-                    <h1 className="text-3xl font-black text-gray-900">Report Camerieri</h1>
+                    <h1 className="text-3xl font-black text-gray-900">{t('Report Camerieri', 'Waiter reports')}</h1>
                     <p className="text-gray-400 text-sm mt-0.5">
-                        {PERIOD_LABELS[period]} · {totals.activeWaiters} attivi su {waiters.length} registrati
+                        {t(...PERIOD_LABELS[period])} · {t(`${totals.activeWaiters} attivi su ${waiters.length} registrati`, `${totals.activeWaiters} active out of ${waiters.length} registered`)}
                     </p>
                 </div>
                 <div className="flex gap-1 bg-white border border-gray-200 rounded-xl p-1 shadow-sm self-start">
@@ -212,7 +216,7 @@ const WaiterAnalyticsPage: React.FC = () => {
                                 period === p ? 'bg-primary text-white shadow' : 'text-gray-500 hover:text-gray-700'
                             }`}
                         >
-                            {PERIOD_LABELS[p]}
+                            {t(...PERIOD_LABELS[p])}
                         </button>
                     ))}
                 </div>
@@ -221,10 +225,10 @@ const WaiterAnalyticsPage: React.FC = () => {
             {/* ── KPI Cards ──────────────────────────────────────────── */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
                 {[
-                    { label: 'Revenue Staff',    value: formatEur(totals.revenue), icon: CurrencyEuroIcon, color: 'bg-emerald-500' },
-                    { label: 'Ordini Totali',    value: totals.orders,             icon: ShoppingBagIcon,  color: 'bg-amber-500'  },
-                    { label: 'Prodotti Serviti', value: totals.items,              icon: ChartBarIcon,     color: 'bg-blue-500'   },
-                    { label: 'Camerieri Attivi', value: totals.activeWaiters,      icon: UserGroupIcon,    color: 'bg-violet-500' },
+                    { label: t('Revenue Staff', 'Staff revenue'),    value: formatEur(totals.revenue), icon: CurrencyEuroIcon, color: 'bg-emerald-500' },
+                    { label: t('Ordini Totali', 'Total orders'),    value: totals.orders,             icon: ShoppingBagIcon,  color: 'bg-amber-500'  },
+                    { label: t('Prodotti Serviti', 'Items served'), value: totals.items,              icon: ChartBarIcon,     color: 'bg-blue-500'   },
+                    { label: t('Camerieri Attivi', 'Active waiters'), value: totals.activeWaiters,      icon: UserGroupIcon,    color: 'bg-violet-500' },
                 ].map(({ label, value, icon: Icon, color }) => (
                     <div key={label} className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex items-center gap-3">
                         <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${color}`}>
@@ -242,15 +246,15 @@ const WaiterAnalyticsPage: React.FC = () => {
             {stats.length === 0 ? (
                 <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-16 text-center">
                     <UserGroupIcon className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-                    <p className="text-gray-500 font-semibold">Nessun ordine cameriere nel periodo selezionato</p>
-                    <p className="text-gray-400 text-sm mt-1">Prova a selezionare un periodo più ampio</p>
+                    <p className="text-gray-500 font-semibold">{t('Nessun ordine cameriere nel periodo selezionato', 'No waiter orders in the selected period')}</p>
+                    <p className="text-gray-400 text-sm mt-1">{t('Prova a selezionare un periodo più ampio', 'Try selecting a longer period')}</p>
                 </div>
             ) : (
                 <>
                     {/* ── Top 3 Podium ───────────────────────────────── */}
                     <div className="mb-6">
                         <h2 className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-3">
-                            Top 3 · ordinati per {sortLabel[sortKey]}
+                            Top 3 · {t('ordinati per', 'sorted by')} {sortLabel[sortKey]}
                         </h2>
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                             {sorted.slice(0, 3).map((s, i) => {
@@ -271,10 +275,10 @@ const WaiterAnalyticsPage: React.FC = () => {
                                             </div>
                                         </div>
                                         <div className="grid grid-cols-2 gap-2">
-                                            <StatCell label="Ordini"         value={String(s.orders)} />
+                                            <StatCell label={t('Ordini', 'Orders')} value={String(s.orders)} />
                                             <StatCell label="Revenue"        value={formatEur(s.revenue)} />
-                                            <StatCell label="Scontrino med." value={formatEur(s.avgRevenue)} />
-                                            <StatCell label="Tempo medio"    value={formatMin(s.avgTimeMin)} />
+                                            <StatCell label={t('Scontrino med.', 'Avg. bill')} value={formatEur(s.avgRevenue)} />
+                                            <StatCell label={t('Tempo medio', 'Avg. time')} value={formatMin(s.avgTimeMin)} />
                                         </div>
                                     </div>
                                 );
@@ -285,19 +289,19 @@ const WaiterAnalyticsPage: React.FC = () => {
                     {/* ── Bar Charts ─────────────────────────────────── */}
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
                         <BarChart
-                            title="Ordini per Cameriere"
+                            title={t('Ordini per Cameriere', 'Orders per waiter')}
                             items={[...stats]
                                 .sort((a, b) => b.orders - a.orders)
                                 .map(s => ({
                                     label:   `${s.waiter.name} ${s.waiter.surname}`,
                                     value:   s.orders,
                                     max:     maxOrders,
-                                    display: `${s.orders} ordini`,
+                                    display: t(`${s.orders} ordini`, `${s.orders} orders`),
                                     color:   'bg-amber-400',
                                 }))}
                         />
                         <BarChart
-                            title="Revenue per Cameriere"
+                            title={t('Revenue per Cameriere', 'Revenue per waiter')}
                             items={[...stats]
                                 .sort((a, b) => b.revenue - a.revenue)
                                 .map(s => ({
@@ -314,7 +318,7 @@ const WaiterAnalyticsPage: React.FC = () => {
                     <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
                         <div className="px-5 py-4 border-b border-gray-100">
                             <h2 className="text-xs font-bold uppercase tracking-widest text-gray-400">
-                                Classifica Completa
+                                {t('Classifica Completa', 'Full ranking')}
                             </h2>
                         </div>
                         <div className="overflow-x-auto">
@@ -322,12 +326,12 @@ const WaiterAnalyticsPage: React.FC = () => {
                                 <thead>
                                     <tr className="border-b border-gray-100 text-xs text-gray-400 uppercase tracking-wider">
                                         <th className="px-4 py-3 text-left font-semibold w-10">#</th>
-                                        <th className="px-4 py-3 text-left font-semibold">Cameriere</th>
+                                        <th className="px-4 py-3 text-left font-semibold">{t('Cameriere', 'Waiter')}</th>
                                         <th
                                             className="px-4 py-3 text-right font-semibold cursor-pointer hover:text-gray-700 select-none"
                                             onClick={() => handleSort('orders')}
                                         >
-                                            Ordini <SortIcon col="orders" />
+                                            {t('Ordini', 'Orders')} <SortIcon col="orders" />
                                         </th>
                                         <th
                                             className="px-4 py-3 text-right font-semibold cursor-pointer hover:text-gray-700 select-none"
@@ -339,19 +343,19 @@ const WaiterAnalyticsPage: React.FC = () => {
                                             className="px-4 py-3 text-right font-semibold cursor-pointer hover:text-gray-700 select-none hidden sm:table-cell"
                                             onClick={() => handleSort('avgRevenue')}
                                         >
-                                            Scontrino medio <SortIcon col="avgRevenue" />
+                                            {t('Scontrino medio', 'Average bill')} <SortIcon col="avgRevenue" />
                                         </th>
                                         <th
                                             className="px-4 py-3 text-right font-semibold cursor-pointer hover:text-gray-700 select-none hidden md:table-cell"
                                             onClick={() => handleSort('avgTimeMin')}
                                         >
-                                            Tempo medio <SortIcon col="avgTimeMin" />
+                                            {t('Tempo medio', 'Average time')} <SortIcon col="avgTimeMin" />
                                         </th>
                                         <th
                                             className="px-4 py-3 text-right font-semibold cursor-pointer hover:text-gray-700 select-none hidden lg:table-cell"
                                             onClick={() => handleSort('items')}
                                         >
-                                            Prodotti <SortIcon col="items" />
+                                            {t('Prodotti', 'Items')} <SortIcon col="items" />
                                         </th>
                                     </tr>
                                 </thead>

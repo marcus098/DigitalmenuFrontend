@@ -10,6 +10,7 @@ import { getMenuTokens, tokensToCssVars, TEMPLATE_FONT_KEY } from '../../Client/
 import { LandingConfig, SECTION_META } from '../../Client/landing/landingConfig';
 import { ruleHasGlyph } from '../Client/MenuPrimitives';
 import { applyPreset, LANDING_PRESETS, LandingPreset } from '../../Client/landing/landingPresets';
+import { useT } from '../../uiLang';
 
 /**
  * Libreria template (Dashboard → Personalizza Aspetto → Template).
@@ -192,6 +193,7 @@ interface TemplateLibraryProps {
 }
 
 const TemplateLibrary: React.FC<TemplateLibraryProps> = ({ draftTheme, updateThemeValue, updateLanding }) => {
+    const t = useT();
     const [filter, setFilter] = useState<VenueTag | 'all'>('all');
     const [applyPalette, setApplyPalette] = useState(true);
     const [pdfOpen, setPdfOpen] = useState(false);
@@ -237,7 +239,7 @@ const TemplateLibrary: React.FC<TemplateLibraryProps> = ({ draftTheme, updateThe
     // nelle sezioni dello stesso tipo.
     const applySite = (preset: LandingPreset) => {
         if (!updateLanding) return;
-        if (!window.confirm(`Applicare il modello "${preset.label}"?\n\nSezioni, ordine e stile del sito verranno sostituiti. Foto e testi già inseriti restano nelle sezioni dello stesso tipo. Puoi annullare non salvando.`)) return;
+        if (!window.confirm(t(`Applicare il modello "${preset.label}"?\n\nSezioni, ordine e stile del sito verranno sostituiti. Foto e testi già inseriti restano nelle sezioni dello stesso tipo. Puoi annullare non salvando.`, `Apply the "${preset.label}" model?\n\nThe site's sections, order and style will be replaced. Photos and texts you already added stay in sections of the same type. You can undo by not saving.`))) return;
         const def = MENU_TEMPLATES.find(t => t.key === preset.templateKey);
         if (def) choose(def);
         updateLanding(cfg => applyPreset(preset, cfg));
@@ -247,11 +249,11 @@ const TemplateLibrary: React.FC<TemplateLibraryProps> = ({ draftTheme, updateThe
         <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-50 p-3 rounded-lg border">
                 <div className="min-w-0">
-                    <p className="text-sm font-semibold text-gray-700">Menu stampabile</p>
-                    <p className="text-xs text-gray-500 mt-0.5">Tutto il menu in A4, nello stile del template che scegli.</p>
+                    <p className="text-sm font-semibold text-gray-700">{t('Menu stampabile', 'Printable menu')}</p>
+                    <p className="text-xs text-gray-500 mt-0.5">{t('Tutto il menu in A4, nello stile del template che scegli.', 'The whole menu in A4, in the style of the template you choose.')}</p>
                 </div>
                 <button type="button" onClick={() => setPdfOpen(true)} className="btn-primary text-sm flex items-center gap-1.5 flex-shrink-0 whitespace-nowrap">
-                    <FileDown className="w-4 h-4" /> Scarica menu in PDF
+                    <FileDown className="w-4 h-4" /> {t('Scarica menu in PDF', 'Download menu as PDF')}
                 </button>
             </div>
             {pdfOpen && (
@@ -263,9 +265,9 @@ const TemplateLibrary: React.FC<TemplateLibraryProps> = ({ draftTheme, updateThe
             {updateLanding && (
                 <div className="space-y-3">
                     <div>
-                        <p className="text-sm font-semibold text-gray-700 mb-1 flex items-center gap-1.5"><Sparkles className="w-4 h-4" /> Siti completi</p>
+                        <p className="text-sm font-semibold text-gray-700 mb-1 flex items-center gap-1.5"><Sparkles className="w-4 h-4" /> {t('Siti completi', 'Complete websites')}</p>
                         <p className="text-xs text-gray-500 leading-relaxed">
-                            Un modello pronto per tipo di locale: sezioni, animazioni e template grafico. Poi personalizzi tutto dal tab Sezioni.
+                            {t('Un modello pronto per tipo di locale: sezioni, animazioni e template grafico. Poi personalizzi tutto dal tab Sezioni.', 'A ready-made model for each type of venue: sections, animations and visual template. Then customise everything from the Sections tab.')}
                         </p>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-3">
@@ -279,14 +281,14 @@ const TemplateLibrary: React.FC<TemplateLibraryProps> = ({ draftTheme, updateThe
                                         <p className="font-bold text-sm text-gray-900">
                                             {preset.label}
                                             {preset.isNew && (
-                                                <span className="ml-1.5 align-middle inline-block px-1.5 py-px rounded text-[10px] font-semibold bg-amber-100 text-amber-900">Nuovo</span>
+                                                <span className="ml-1.5 align-middle inline-block px-1.5 py-px rounded text-[10px] font-semibold bg-amber-100 text-amber-900">{t('Nuovo', 'New')}</span>
                                             )}
                                         </p>
                                         <p className="text-xs text-gray-600 mt-1 leading-relaxed">{preset.description}</p>
                                         <p className="text-[11px] text-gray-400 mt-1.5 leading-snug">{types.join(' · ')}</p>
                                     </div>
                                     <button type="button" onClick={() => applySite(preset)} className="btn-secondary text-sm w-full justify-center mt-2">
-                                        Usa questo modello
+                                        {t('Usa questo modello', 'Use this model')}
                                     </button>
                                 </div>
                             );
@@ -297,9 +299,9 @@ const TemplateLibrary: React.FC<TemplateLibraryProps> = ({ draftTheme, updateThe
             )}
 
             <div>
-                <p className="text-sm font-semibold text-gray-700 mb-1">Libreria template</p>
+                <p className="text-sm font-semibold text-gray-700 mb-1">{t('Libreria template', 'Template library')}</p>
                 <p className="text-xs text-gray-500 leading-relaxed">
-                    Il template decide tipografia, impaginazione del menu e sito vetrina. Testi, foto e piatti restano gli stessi.
+                    {t('Il template decide tipografia, impaginazione del menu e sito vetrina. Testi, foto e piatti restano gli stessi.', 'The template sets the typography, menu layout and showcase website. Texts, photos and dishes stay the same.')}
                 </p>
             </div>
 
@@ -311,14 +313,14 @@ const TemplateLibrary: React.FC<TemplateLibraryProps> = ({ draftTheme, updateThe
                     className="mt-0.5 w-4 h-4 accent-primary"
                 />
                 <span>
-                    <span className="block text-sm font-semibold text-gray-700">Usa anche colori e font del template</span>
+                    <span className="block text-sm font-semibold text-gray-700">{t('Usa anche colori e font del template', "Also use the template's colours and fonts")}</span>
                     <span className="block text-xs text-gray-500 mt-0.5">
-                        Sostituisce i colori del tab "Colori" con quelli del template. Toglilo per tenere i tuoi colori.
+                        {t('Sostituisce i colori del tab "Colori" con quelli del template. Toglilo per tenere i tuoi colori.', 'Replaces the colours in the "Colours" tab with the template\'s. Untick it to keep your colours.')}
                     </span>
                 </span>
             </label>
 
-            <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filtra per tipo di locale">
+            <div className="flex flex-wrap gap-1.5" role="group" aria-label={t('Filtra per tipo di locale', 'Filter by venue type')}>
                 {VENUE_FILTERS.map(v => {
                     const active = filter === v.key;
                     return (
@@ -356,12 +358,12 @@ const TemplateLibrary: React.FC<TemplateLibraryProps> = ({ draftTheme, updateThe
                                     <p className="font-bold text-sm text-gray-900">
                                         {def.label}
                                         {def.isNew && (
-                                            <span className="ml-1.5 align-middle inline-block px-1.5 py-px rounded text-[10px] font-semibold bg-amber-100 text-amber-900">Nuovo</span>
+                                            <span className="ml-1.5 align-middle inline-block px-1.5 py-px rounded text-[10px] font-semibold bg-amber-100 text-amber-900">{t('Nuovo', 'New')}</span>
                                         )}
                                     </p>
                                     {selected && (
                                         <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-gray-900">
-                                            <Check className="w-3.5 h-3.5" /> In uso
+                                            <Check className="w-3.5 h-3.5" /> {t('In uso', 'In use')}
                                         </span>
                                     )}
                                 </div>
@@ -369,7 +371,7 @@ const TemplateLibrary: React.FC<TemplateLibraryProps> = ({ draftTheme, updateThe
                                     {def.venues.map(v => VENUE_LABEL[v]).join(' · ')}
                                 </p>
                                 <p className="text-xs text-gray-600 mt-1.5 leading-relaxed">{def.description}</p>
-                                <p className="text-[11px] text-gray-500 mt-1.5 leading-snug italic">Ispirato a: {def.inspiration.charAt(0).toLowerCase() + def.inspiration.slice(1)}</p>
+                                <p className="text-[11px] text-gray-500 mt-1.5 leading-snug italic">{t('Ispirato a', 'Inspired by')}: {def.inspiration.charAt(0).toLowerCase() + def.inspiration.slice(1)}</p>
                             </div>
                         </button>
                     );

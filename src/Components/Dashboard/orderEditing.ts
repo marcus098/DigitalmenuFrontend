@@ -3,17 +3,21 @@ import {AddComandOrder, IngredientDto, ProductDto} from "../../types";
 import {Orders} from "../../Dashboard/Pages/OrderPage";
 import {completeSelection, lineVariantLabels, VariantSelection, variantsSupplement} from "../../Utilities/variants";
 import {getToken} from "../../Utilities/api";
+import {tr} from "../../uiLang";
 
-/** Etichette italiane degli stati (card, modifica, storico). */
-export const STATUS_LABEL: Record<string, string> = {
-    AWAIT: "Nuovo",
-    PENDING: "In attesa",
-    PROGRESS: "In cucina",
-    COMPLETED: "Completato",
-    DELETED: "Cancellato",
-    AWAIT_APPROVAL: "Da approvare",
-    AWAIT_PAYMENT: "In attesa di pagamento",
+/** Etichette degli stati (card, modifica, storico), nella lingua dell'interfaccia al momento della lettura. */
+const STATUS_LABEL_IT_EN: Record<string, [string, string]> = {
+    AWAIT: ["Nuovo", "New"],
+    PENDING: ["In attesa", "Waiting"],
+    PROGRESS: ["In cucina", "In the kitchen"],
+    COMPLETED: ["Completato", "Completed"],
+    DELETED: ["Cancellato", "Deleted"],
+    AWAIT_APPROVAL: ["Da approvare", "To approve"],
+    AWAIT_PAYMENT: ["In attesa di pagamento", "Awaiting payment"],
 };
+export const STATUS_LABEL: Record<string, string> = new Proxy({} as Record<string, string>, {
+    get: (_t, k: string) => (STATUS_LABEL_IT_EN[k] ? tr(...STATUS_LABEL_IT_EN[k]) : undefined),
+});
 
 const EDITABLE_STATUSES = ['AWAIT', 'PENDING', 'PROGRESS', 'AWAIT_APPROVAL'];
 
@@ -158,7 +162,7 @@ const descriptionDiff = (oldDesc?: string | null, newDesc?: string | null): stri
 };
 
 const changeText = (c: ComandItemChange): string => {
-    const name = c.productName || 'Prodotto';
+    const name = c.productName || tr('Prodotto', 'Item');
     // Variante o nota cambiata insieme alla quantità: "Margherita 2→3: ..."
     const qty = c.oldQty != null && c.newQty != null && c.oldQty !== c.newQty ? ` ${c.oldQty}→${c.newQty}` : '';
     switch (c.type) {
@@ -166,7 +170,7 @@ const changeText = (c: ComandItemChange): string => {
         case 'REMOVED': return `−${c.oldQty ?? 1} ${name}`;
         case 'QTY_CHANGED': return `${name} ${c.oldQty ?? '?'}→${c.newQty ?? '?'}`;
         case 'VARIANT_CHANGED': return `${name}${qty}: ${descriptionDiff(c.oldDescription, c.newDescription)}`;
-        case 'NOTE_CHANGED': return c.newNote ? `${name}${qty}: nota “${c.newNote}”` : `${name}${qty}: nota tolta`;
+        case 'NOTE_CHANGED': return c.newNote ? `${name}${qty}: ${tr('nota', 'note')} “${c.newNote}”` : `${name}${qty}: ${tr('nota tolta', 'note removed')}`;
         default: return name;
     }
 };
@@ -174,16 +178,16 @@ const changeText = (c: ComandItemChange): string => {
 /** Testo di una voce dello storico, es. "Modificato: +1 Birra, Margherita 2→3". */
 export const historyText = (e: ComandHistoryEntry): string => {
     switch (e.action) {
-        case 'CREATED': return 'Ordine creato';
+        case 'CREATED': return tr('Ordine creato', 'Order created');
         case 'EDITED': {
             const changes = (e.changes || []).map(changeText);
-            return changes.length ? `Modificato: ${changes.join(', ')}` : 'Modificato';
+            return changes.length ? `${tr('Modificato', 'Edited')}: ${changes.join(', ')}` : tr('Modificato', 'Edited');
         }
         case 'STATUS': {
             const label = (s?: string | null) => (s && STATUS_LABEL[s]) || s || '—';
-            return `Stato: ${label(e.from)} → ${label(e.to)}`;
+            return `${tr('Stato', 'Status')}: ${label(e.from)} → ${label(e.to)}`;
         }
-        case 'CHECKOUT': return 'Conto chiuso';
+        case 'CHECKOUT': return tr('Conto chiuso', 'Bill closed');
         default: return String(e.action);
     }
 };

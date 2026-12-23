@@ -12,30 +12,33 @@ import {
 } from '../../Utilities/printApi';
 import { isAndroid, printCached, printWhenReady, hasCached, RAWBT_PLAY_URL, type FetchOutcome } from '../../Utilities/rawbt';
 import { invalidateTabletStatus } from '../../Hooks/useTabletPrinting';
+import { useT, useUiLocale } from '../../uiLang';
+
+type T = (it: string, en: string) => string;
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
-const TYPE_LABEL: Record<PrinterType, string> = {
+const TYPE_LABEL = (t: T): Record<PrinterType, string> => ({
     STAR_CLOUDPRNT: 'Star CloudPRNT',
     ESCPOS_BRIDGE: 'ESC/POS (bridge)',
-    TABLET_RAWBT: 'Tablet Android (RawBT)',
-};
+    TABLET_RAWBT: t('Tablet Android (RawBT)', 'Android tablet (RawBT)'),
+});
 
 const testKey = (printerId: string) => `test:${printerId}`;
 
-const PRINT_ON_LABEL: Record<PrintOn, string> = {
-    CREATED: 'Alla creazione della comanda',
-    ACCEPTED: "Quando la comanda è accettata (in preparazione)",
+const PRINT_ON_LABEL = (t: T): Record<PrintOn, string> => ({
+    CREATED: t('Alla creazione della comanda', 'When the order is created'),
+    ACCEPTED: t("Quando la comanda è accettata (in preparazione)", 'When the order is accepted (in preparation)'),
+});
+
+const JOB_STATUS: Record<PrintJobStatus, { label: string; en: string; cls: string }> = {
+    PENDING: { label: 'In coda',   en: 'Queued',  cls: 'bg-gray-100 text-gray-700' },
+    SENT:    { label: 'Inviato',   en: 'Sent',    cls: 'bg-amber-100 text-amber-700' },
+    PRINTED: { label: 'Stampato',  en: 'Printed', cls: 'bg-emerald-100 text-emerald-700' },
+    FAILED:  { label: 'Fallito',   en: 'Failed',  cls: 'bg-red-100 text-red-700' },
 };
 
-const JOB_STATUS: Record<PrintJobStatus, { label: string; cls: string }> = {
-    PENDING: { label: 'In coda',   cls: 'bg-gray-100 text-gray-700' },
-    SENT:    { label: 'Inviato',   cls: 'bg-amber-100 text-amber-700' },
-    PRINTED: { label: 'Stampato',  cls: 'bg-emerald-100 text-emerald-700' },
-    FAILED:  { label: 'Fallito',   cls: 'bg-red-100 text-red-700' },
-};
-
-const JOB_KIND: Record<string, string> = { NEW_ORDER: 'Comanda', REPRINT: 'Ristampa', TEST: 'Test' };
+const JOB_KIND = (t: T): Record<string, string> => ({ NEW_ORDER: t('Comanda', 'Order'), REPRINT: t('Ristampa', 'Reprint'), TEST: 'Test' });
 
 const emptyForm = (): PrinterRequest => ({
     name: '',
@@ -48,14 +51,16 @@ const emptyForm = (): PrinterRequest => ({
     enabled: true,
 });
 
-const fmtDateTime = (iso?: string) =>
-    iso ? new Date(iso).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '—';
+const fmtDateTime = (iso?: string, locale: string = 'it-IT') =>
+    iso ? new Date(iso).toLocaleString(locale, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '—';
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 const PrintersPage: React.FC = () => {
     const { addNotification } = useNotification();
     const { categoriesMap } = useData();
+    const t = useT();
+    const locale = useUiLocale();
 
     const [printers, setPrinters] = useState<PrinterDto[]>([]);
     const [loading, setLoading] = useState(true);
@@ -87,16 +92,16 @@ const PrintersPage: React.FC = () => {
     const refresh = useCallback(async () => {
         const res = await getPrintersApi();
         if (res.success && res.data) setPrinters(res.data);
-        else addNotification({ message: 'Errore caricamento stampanti', type: 'error' });
+        else addNotification({ message: t('Errore caricamento stampanti', 'Error loading printers'), type: 'error' });
         setLoading(false);
-    }, [addNotification]);
+    }, [addNotification, t]);
 
     useEffect(() => { refresh(); }, [refresh]);
 
     // stato online/ultimo contatto aggiornato periodicamente
     useEffect(() => {
-        const t = setInterval(refresh, 30000);
-        return () => clearInterval(t);
+        const timer = setInterval(refresh, 30000);
+        return () => clearInterval(timer);
     }, [refresh]);
 
     const refreshJobs = useCallback(async (p: PrinterDto, silent = false) => {
@@ -109,8 +114,8 @@ const PrintersPage: React.FC = () => {
     useEffect(() => {
         if (!jobsFor) return;
         refreshJobs(jobsFor);
-        const t = setInterval(() => refreshJobs(jobsFor, true), 5000);
-        return () => clearInterval(t);
+        const timer = setInterval(() => refreshJobs(jobsFor, true), 5000);
+        return () => clearInterval(timer);
     }, [jobsFor, refreshJobs]);
 
     // ── Form ──
@@ -144,7 +149,7 @@ const PrintersPage: React.FC = () => {
 
     const handleSave = async () => {
         if (!form.name.trim()) {
-            addNotification({ message: 'Inserisci un nome per la stampante', type: 'error' });
+            addNotification({ message: t('Inserisci un nome per la stampante', 'Enter a name for the printer'), type: 'error' });
             return;
         }
         setSaving(true);
@@ -155,41 +160,41 @@ const PrintersPage: React.FC = () => {
             setFormOpen(false);
             invalidateTabletStatus();
             if (!editing && res.data.type !== 'TABLET_RAWBT') setRevealed(res.data); // token mostrato una sola volta
-            addNotification({ message: editing ? 'Stampante aggiornata' : 'Stampante creata', type: 'success' });
+            addNotification({ message: editing ? t('Stampante aggiornata', 'Printer updated') : t('Stampante creata', 'Printer created'), type: 'success' });
             refresh();
         } else {
-            addNotification({ message: res.status === 400 ? 'Dati non validi (controlla il MAC address)' : 'Errore salvataggio stampante', type: 'error' });
+            addNotification({ message: res.status === 400 ? t('Dati non validi (controlla il MAC address)', 'Invalid data (check the MAC address)') : t('Errore salvataggio stampante', 'Error saving the printer'), type: 'error' });
         }
     };
 
     // ── Azioni ──
     const handleDelete = async (p: PrinterDto) => {
-        if (!window.confirm(`Eliminare la stampante "${p.name}"? I job in coda verranno persi.`)) return;
+        if (!window.confirm(t(`Eliminare la stampante "${p.name}"? I job in coda verranno persi.`, `Delete the printer "${p.name}"? Queued jobs will be lost.`))) return;
         const res = await deletePrinterApi(p.id);
         if (res.success) {
             if (jobsFor?.id === p.id) setJobsFor(null);
             invalidateTabletStatus();
-            addNotification({ message: 'Stampante eliminata', type: 'success' });
+            addNotification({ message: t('Stampante eliminata', 'Printer deleted'), type: 'success' });
             refresh();
-        } else addNotification({ message: 'Errore eliminazione stampante', type: 'error' });
+        } else addNotification({ message: t('Errore eliminazione stampante', 'Error deleting the printer'), type: 'error' });
     };
 
     const handleRegenerate = async (p: PrinterDto) => {
-        if (!window.confirm(`Generare un nuovo token per "${p.name}"? Il vecchio token smetterà di funzionare e andrà aggiornata la configurazione della stampante/bridge.`)) return;
+        if (!window.confirm(t(`Generare un nuovo token per "${p.name}"? Il vecchio token smetterà di funzionare e andrà aggiornata la configurazione della stampante/bridge.`, `Generate a new token for "${p.name}"? The old token will stop working and the printer/bridge configuration must be updated.`))) return;
         const res = await regeneratePrinterTokenApi(p.id);
         if (res.success && res.data) {
             setRevealed(res.data);
             refresh();
-        } else addNotification({ message: 'Errore rigenerazione token', type: 'error' });
+        } else addNotification({ message: t('Errore rigenerazione token', 'Error regenerating the token'), type: 'error' });
     };
 
     const handleTest = async (p: PrinterDto) => {
         const res = await testPrinterApi(p.id);
         if (res.success) {
-            addNotification({ message: `Stampa di prova inviata a "${p.name}"`, type: 'success' });
+            addNotification({ message: t(`Stampa di prova inviata a "${p.name}"`, `Test print sent to "${p.name}"`), type: 'success' });
             setJobsFor(p);
             refreshJobs(p, true);
-        } else addNotification({ message: 'Errore invio stampa di prova', type: 'error' });
+        } else addNotification({ message: t('Errore invio stampa di prova', 'Error sending the test print'), type: 'error' });
     };
 
     /** Prova tablet: scarica l'ESC/POS e apre RawBT entro la finestra del tocco (altrimenti "Tocca per stampare"). */
@@ -204,13 +209,13 @@ const PrintersPage: React.FC = () => {
         const ticket: Promise<FetchOutcome> = getTabletTestApi(p.id).then((res): FetchOutcome =>
             res.success && res.data?.escposBase64
                 ? { kind: 'ok', b64: res.data.escposBase64, tickets: 1 }
-                : { kind: 'error', message: 'Errore preparazione stampa di prova' });
+                : { kind: 'error', message: t('Errore preparazione stampa di prova', 'Error preparing the test print') });
         const r = await printWhenReady(key, ticket, tapAt);
         if (r.outcome === 'deferred') {
             setTestPending(p.id);
-            addNotification({ message: 'Stampa pronta: tocca "Tocca per stampare"', type: 'warning' });
+            addNotification({ message: t('Stampa pronta: tocca "Tocca per stampare"', 'Print ready: tap "Tap to print"'), type: 'warning' });
         } else if (r.outcome === 'error') {
-            addNotification({ message: r.message || 'Errore stampa di prova', type: 'error' });
+            addNotification({ message: r.message || t('Errore stampa di prova', 'Test print error'), type: 'error' });
         } else {
             setTestPending(null);
             if (jobsFor?.id === p.id) refreshJobs(p, true);
@@ -223,18 +228,18 @@ const PrintersPage: React.FC = () => {
         <div className="p-4 md:p-6 bg-slate-50 min-h-screen">
             <div className="flex items-start justify-between gap-4 mb-6 flex-wrap">
                 <div>
-                    <h1 className="text-3xl font-bold text-gray-800">Stampanti comande</h1>
+                    <h1 className="text-3xl font-bold text-gray-800">{t('Stampanti comande', 'Ticket printers')}</h1>
                     <p className="text-gray-500 mt-1 text-sm max-w-xl">
-                        Stampa automatica delle comande in cucina/bar (non fiscale). Le stampanti Star CloudPRNT si collegano
-                        direttamente al server; le stampanti ESC/POS di rete usano il piccolo programma "print bridge" sul PC cassa.
+                        {t('Stampa automatica delle comande in cucina/bar (non fiscale). Le stampanti Star CloudPRNT si collegano direttamente al server; le stampanti ESC/POS di rete usano il piccolo programma "print bridge" sul PC cassa.',
+                           'Automatic printing of tickets in the kitchen/bar (non-fiscal). Star CloudPRNT printers connect directly to the server; network ESC/POS printers use the small "print bridge" program on the till PC.')}
                     </p>
                     <p className="text-gray-500 mt-1 text-sm max-w-xl">
-                        Con <b>Tablet Android (RawBT)</b> invece non stampa nulla in automatico: la comanda esce quando sul tablet
-                        si tocca <b>"Accetta e stampa"</b> o <b>"Ristampa"</b> nella pagina Ordini.
+                        {t('Con', 'With')} <b>{t('Tablet Android (RawBT)', 'Android tablet (RawBT)')}</b> {t('invece non stampa nulla in automatico: la comanda esce quando sul tablet si tocca', 'nothing prints automatically: the ticket prints when you tap')}{' '}
+                        <b>{t('"Accetta e stampa"', '"Accept and print"')}</b> {t('o', 'or')} <b>{t('"Ristampa"', '"Reprint"')}</b> {t('nella pagina Ordini.', 'on the tablet in the Orders page.')}
                     </p>
                 </div>
                 <button onClick={openCreate} className="btn-primary flex items-center gap-2">
-                    <Plus className="w-5 h-5" /> Aggiungi stampante
+                    <Plus className="w-5 h-5" /> {t('Aggiungi stampante', 'Add printer')}
                 </button>
             </div>
 
@@ -244,8 +249,8 @@ const PrintersPage: React.FC = () => {
                     {printers.length === 0 ? (
                         <div className="bg-white rounded-xl shadow-sm p-10 text-center">
                             <Printer className="w-10 h-10 text-gray-300 mx-auto mb-3" />
-                            <p className="text-sm text-gray-600 font-semibold">Nessuna stampante configurata</p>
-                            <p className="text-xs text-gray-400 mt-1">Aggiungi la stampante della cucina per ricevere le comande su carta.</p>
+                            <p className="text-sm text-gray-600 font-semibold">{t('Nessuna stampante configurata', 'No printers configured')}</p>
+                            <p className="text-xs text-gray-400 mt-1">{t('Aggiungi la stampante della cucina per ricevere le comande su carta.', 'Add the kitchen printer to receive tickets on paper.')}</p>
                         </div>
                     ) : printers.map(p => (
                         <div key={p.id} className={`bg-white rounded-xl shadow-sm p-5 border ${jobsFor?.id === p.id ? 'border-primary' : 'border-transparent'}`}>
@@ -257,19 +262,19 @@ const PrintersPage: React.FC = () => {
                                     <div className="min-w-0">
                                         <h2 className="text-lg font-bold text-gray-800 truncate">{p.name}</h2>
                                         <div className="flex flex-wrap items-center gap-2 mt-0.5">
-                                            <span className="text-[11px] font-semibold bg-gray-100 text-gray-600 px-2 py-0.5 rounded">{TYPE_LABEL[p.type]}</span>
+                                            <span className="text-[11px] font-semibold bg-gray-100 text-gray-600 px-2 py-0.5 rounded">{TYPE_LABEL(t)[p.type]}</span>
                                             <span className="text-[11px] text-gray-500">{p.paperWidth} mm</span>
-                                            {!p.enabled && <span className="text-[11px] font-semibold bg-red-50 text-red-600 px-2 py-0.5 rounded">Disattivata</span>}
+                                            {!p.enabled && <span className="text-[11px] font-semibold bg-red-50 text-red-600 px-2 py-0.5 rounded">{t('Disattivata', 'Disabled')}</span>}
                                         </div>
                                     </div>
                                 </div>
                                 {p.type === 'TABLET_RAWBT' ? (
                                     <span className="inline-flex items-center gap-1.5 text-xs font-semibold shrink-0 text-gray-500">
-                                        <Tablet className="w-4 h-4" /> Dal tablet
+                                        <Tablet className="w-4 h-4" /> {t('Dal tablet', 'From tablet')}
                                     </span>
                                 ) : (
                                 <span className={`inline-flex items-center gap-1.5 text-xs font-semibold shrink-0 ${p.online ? 'text-emerald-600' : 'text-gray-400'}`}
-                                      title={p.lastSeenAt ? `Ultimo contatto: ${fmtDateTime(p.lastSeenAt)}` : 'Mai collegata'}>
+                                      title={p.lastSeenAt ? t(`Ultimo contatto: ${fmtDateTime(p.lastSeenAt, locale)}`, `Last seen: ${fmtDateTime(p.lastSeenAt, locale)}`) : t('Mai collegata', 'Never connected')}>
                                     {p.online ? <Wifi className="w-4 h-4" /> : <WifiOff className="w-4 h-4" />}
                                     {p.online ? 'Online' : 'Offline'}
                                 </span>
@@ -277,38 +282,38 @@ const PrintersPage: React.FC = () => {
                             </div>
 
                             <div className="mt-4 text-xs text-gray-600 space-y-1">
-                                <div>Stampa: <span className="font-semibold">
-                                    {p.type === 'TABLET_RAWBT' ? 'Solo dal tablet ("Accetta e stampa" / "Ristampa")' : PRINT_ON_LABEL[p.printOn]}
+                                <div>{t('Stampa', 'Prints')}: <span className="font-semibold">
+                                    {p.type === 'TABLET_RAWBT' ? t('Solo dal tablet ("Accetta e stampa" / "Ristampa")', 'From the tablet only ("Accept and print" / "Reprint")') : PRINT_ON_LABEL(t)[p.printOn]}
                                 </span></div>
-                                <div>Copie: <span className="font-semibold">{p.copies}</span></div>
+                                <div>{t('Copie', 'Copies')}: <span className="font-semibold">{p.copies}</span></div>
                                 <div>
-                                    Categorie:{' '}
+                                    {t('Categorie', 'Categories')}:{' '}
                                     <span className="font-semibold">
-                                        {p.categoryFilter?.length ? p.categoryFilter.map(categoryName).join(', ') : 'Tutte'}
+                                        {p.categoryFilter?.length ? p.categoryFilter.map(categoryName).join(', ') : t('Tutte', 'All')}
                                     </span>
                                 </div>
-                                {p.type !== 'TABLET_RAWBT' && <div>Ultimo contatto: <span className="font-semibold">{fmtDateTime(p.lastSeenAt)}</span></div>}
+                                {p.type !== 'TABLET_RAWBT' && <div>{t('Ultimo contatto', 'Last seen')}: <span className="font-semibold">{fmtDateTime(p.lastSeenAt, locale)}</span></div>}
                                 {p.tokenHint && <div>Token: <span className="font-mono">••••{p.tokenHint}</span></div>}
                             </div>
 
                             <div className="flex flex-wrap gap-2 mt-4">
                                 {p.type === 'TABLET_RAWBT' ? (
                                     <ActionButton onClick={() => handleTabletTest(p)} icon={<Send className="w-3.5 h-3.5" />}
-                                                  label={testPending === p.id ? 'Tocca per stampare' : 'Stampa di prova'}
+                                                  label={testPending === p.id ? t('Tocca per stampare', 'Tap to print') : t('Stampa di prova', 'Test print')}
                                                   disabled={!android}
-                                                  title={android ? undefined : 'Disponibile solo dal tablet Android con RawBT'} />
+                                                  title={android ? undefined : t('Disponibile solo dal tablet Android con RawBT', 'Only available from the Android tablet with RawBT')} />
                                 ) : (
-                                    <ActionButton onClick={() => handleTest(p)} icon={<Send className="w-3.5 h-3.5" />} label="Stampa di prova" />
+                                    <ActionButton onClick={() => handleTest(p)} icon={<Send className="w-3.5 h-3.5" />} label={t('Stampa di prova', 'Test print')} />
                                 )}
-                                <ActionButton onClick={() => setJobsFor(p)} icon={<ListChecks className="w-3.5 h-3.5" />} label="Ultimi job" />
-                                <ActionButton onClick={() => openEdit(p)} icon={<Pencil className="w-3.5 h-3.5" />} label="Modifica" />
+                                <ActionButton onClick={() => setJobsFor(p)} icon={<ListChecks className="w-3.5 h-3.5" />} label={t('Ultimi job', 'Recent jobs')} />
+                                <ActionButton onClick={() => openEdit(p)} icon={<Pencil className="w-3.5 h-3.5" />} label={t('Modifica', 'Edit')} />
                                 {p.type !== 'TABLET_RAWBT' && (
-                                    <ActionButton onClick={() => handleRegenerate(p)} icon={<KeyRound className="w-3.5 h-3.5" />} label="Rigenera token" />
+                                    <ActionButton onClick={() => handleRegenerate(p)} icon={<KeyRound className="w-3.5 h-3.5" />} label={t('Rigenera token', 'Regenerate token')} />
                                 )}
-                                <ActionButton onClick={() => handleDelete(p)} icon={<Trash2 className="w-3.5 h-3.5" />} label="Elimina" danger />
+                                <ActionButton onClick={() => handleDelete(p)} icon={<Trash2 className="w-3.5 h-3.5" />} label={t('Elimina', 'Delete')} danger />
                             </div>
                             {p.type === 'TABLET_RAWBT' && !android && (
-                                <p className="text-[11px] text-gray-400 mt-2">La stampa di prova funziona aprendo questa pagina in Chrome sul tablet Android con RawBT.</p>
+                                <p className="text-[11px] text-gray-400 mt-2">{t('La stampa di prova funziona aprendo questa pagina in Chrome sul tablet Android con RawBT.', 'The test print works by opening this page in Chrome on the Android tablet with RawBT.')}</p>
                             )}
                         </div>
                     ))}
@@ -320,11 +325,11 @@ const PrintersPage: React.FC = () => {
                         <div className="flex items-center gap-2">
                             <ListChecks className="w-5 h-5 text-primary" />
                             <h2 className="text-lg font-bold text-gray-800">
-                                Ultimi job{jobsFor ? ` — ${jobsFor.name}` : ''}
+                                {t('Ultimi job', 'Recent jobs')}{jobsFor ? ` — ${jobsFor.name}` : ''}
                             </h2>
                         </div>
                         {jobsFor && (
-                            <button onClick={() => refreshJobs(jobsFor)} className="p-1.5 text-gray-500 hover:text-primary hover:bg-primary/5 rounded" title="Aggiorna">
+                            <button onClick={() => refreshJobs(jobsFor)} className="p-1.5 text-gray-500 hover:text-primary hover:bg-primary/5 rounded" title={t('Aggiorna', 'Refresh')}>
                                 <RefreshCw className="w-4 h-4" />
                             </button>
                         )}
@@ -333,12 +338,12 @@ const PrintersPage: React.FC = () => {
                     {!jobsFor ? (
                         <div className="py-12 text-center">
                             <AlertCircle className="w-8 h-8 text-gray-300 mx-auto mb-2" />
-                            <p className="text-sm text-gray-500">Seleziona "Ultimi job" su una stampante.</p>
+                            <p className="text-sm text-gray-500">{t('Seleziona "Ultimi job" su una stampante.', 'Select "Recent jobs" on a printer.')}</p>
                         </div>
                     ) : loadingJobs ? (
-                        <div className="py-12 text-center text-gray-400 text-sm">Caricamento…</div>
+                        <div className="py-12 text-center text-gray-400 text-sm">{t('Caricamento…', 'Loading…')}</div>
                     ) : jobs.length === 0 ? (
-                        <div className="py-12 text-center text-gray-400 text-sm">Nessun job per questa stampante.</div>
+                        <div className="py-12 text-center text-gray-400 text-sm">{t('Nessun job per questa stampante.', 'No jobs for this printer.')}</div>
                     ) : (
                         <div className="space-y-2 max-h-[640px] overflow-y-auto pr-1">
                             {jobs.map(j => (
@@ -346,14 +351,14 @@ const PrintersPage: React.FC = () => {
                                     <summary className="flex items-center justify-between gap-2 cursor-pointer list-none">
                                         <div className="flex items-center gap-2 min-w-0">
                                             <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded ${JOB_STATUS[j.status].cls}`}>
-                                                {JOB_STATUS[j.status].label}
+                                                {t(JOB_STATUS[j.status].label, JOB_STATUS[j.status].en)}
                                             </span>
-                                            <span className="text-xs font-semibold text-gray-700">{JOB_KIND[j.kind] || j.kind}</span>
-                                            {j.attempts > 1 && <span className="text-[10px] text-amber-600">{j.attempts} tentativi</span>}
+                                            <span className="text-xs font-semibold text-gray-700">{JOB_KIND(t)[j.kind] || j.kind}</span>
+                                            {j.attempts > 1 && <span className="text-[10px] text-amber-600">{j.attempts} {t('tentativi', 'attempts')}</span>}
                                         </div>
-                                        <span className="text-xs text-gray-500 shrink-0">{fmtDateTime(j.createdAt)}</span>
+                                        <span className="text-xs text-gray-500 shrink-0">{fmtDateTime(j.createdAt, locale)}</span>
                                     </summary>
-                                    {j.lastError && <p className="text-xs text-red-600 mt-2">Errore: {j.lastError}</p>}
+                                    {j.lastError && <p className="text-xs text-red-600 mt-2">{t('Errore', 'Error')}: {j.lastError}</p>}
                                     {j.preview && (
                                         <pre className="mt-2 text-[11px] leading-tight bg-gray-50 border border-gray-100 rounded p-2 overflow-x-auto font-mono text-gray-700">
                                             {j.preview}
@@ -367,21 +372,21 @@ const PrintersPage: React.FC = () => {
             </div>
 
             {formOpen && (
-                <Modal title={editing ? 'Modifica stampante' : 'Nuova stampante'} onClose={() => setFormOpen(false)}>
+                <Modal title={editing ? t('Modifica stampante', 'Edit printer') : t('Nuova stampante', 'New printer')} onClose={() => setFormOpen(false)}>
                     <div className="space-y-4">
                         <div>
-                            <label className="label-style text-xs">Nome</label>
-                            <input className="input-style mt-1" value={form.name} maxLength={60} placeholder="es. Cucina, Pizzeria, Bar"
+                            <label className="label-style text-xs">{t('Nome', 'Name')}</label>
+                            <input className="input-style mt-1" value={form.name} maxLength={60} placeholder={t('es. Cucina, Pizzeria, Bar', 'e.g. Kitchen, Pizzeria, Bar')}
                                    onChange={e => setForm({ ...form, name: e.target.value })} />
                         </div>
 
                         <div>
-                            <label className="label-style text-xs">Tipo di stampante</label>
+                            <label className="label-style text-xs">{t('Tipo di stampante', 'Printer type')}</label>
                             <select className="input-style mt-1" value={form.type}
                                     onChange={e => setForm({ ...form, type: e.target.value as PrinterType })}>
-                                <option value="ESCPOS_BRIDGE">ESC/POS di rete tramite bridge (Rongta, Xprinter, …)</option>
+                                <option value="ESCPOS_BRIDGE">{t('ESC/POS di rete tramite bridge (Rongta, Xprinter, …)', 'Network ESC/POS via bridge (Rongta, Xprinter, …)')}</option>
                                 <option value="STAR_CLOUDPRNT">Star CloudPRNT (mC-Print2/3, TSP143IV)</option>
-                                <option value="TABLET_RAWBT">Tablet Android (RawBT) — Bluetooth, USB o WiFi</option>
+                                <option value="TABLET_RAWBT">{t('Tablet Android (RawBT) — Bluetooth, USB o WiFi', 'Android tablet (RawBT) — Bluetooth, USB or WiFi')}</option>
                             </select>
                         </div>
 
@@ -389,48 +394,48 @@ const PrintersPage: React.FC = () => {
 
                         {form.type === 'STAR_CLOUDPRNT' && (
                             <div>
-                                <label className="label-style text-xs">MAC address (facoltativo)</label>
+                                <label className="label-style text-xs">{t('MAC address (facoltativo)', 'MAC address (optional)')}</label>
                                 <input className="input-style mt-1 font-mono" value={form.macAddress || ''} placeholder="00:11:62:AA:BB:CC"
                                        onChange={e => setForm({ ...form, macAddress: e.target.value })} />
-                                <p className="text-[11px] text-gray-400 mt-1">Se vuoto viene memorizzato al primo collegamento della stampante.</p>
+                                <p className="text-[11px] text-gray-400 mt-1">{t('Se vuoto viene memorizzato al primo collegamento della stampante.', 'If empty, it is stored when the printer first connects.')}</p>
                             </div>
                         )}
 
                         <div className="grid grid-cols-2 gap-3">
                             <div>
-                                <label className="label-style text-xs">Larghezza carta</label>
+                                <label className="label-style text-xs">{t('Larghezza carta', 'Paper width')}</label>
                                 <select className="input-style mt-1" value={form.paperWidth}
                                         onChange={e => setForm({ ...form, paperWidth: parseInt(e.target.value, 10) })}>
-                                    <option value={80}>80 mm (48 caratteri)</option>
-                                    <option value={58}>58 mm (32 caratteri)</option>
+                                    <option value={80}>{t('80 mm (48 caratteri)', '80 mm (48 characters)')}</option>
+                                    <option value={58}>{t('58 mm (32 caratteri)', '58 mm (32 characters)')}</option>
                                 </select>
                             </div>
                             <div>
-                                <label className="label-style text-xs">Copie</label>
+                                <label className="label-style text-xs">{t('Copie', 'Copies')}</label>
                                 <input type="number" min={1} max={5} className="input-style mt-1" value={form.copies}
                                        onChange={e => setForm({ ...form, copies: Math.max(1, Math.min(5, parseInt(e.target.value, 10) || 1)) })} />
                             </div>
                         </div>
 
                         {form.type !== 'TABLET_RAWBT' && <div>
-                            <label className="label-style text-xs">Quando stampare</label>
+                            <label className="label-style text-xs">{t('Quando stampare', 'When to print')}</label>
                             <select className="input-style mt-1" value={form.printOn}
                                     onChange={e => setForm({ ...form, printOn: e.target.value as PrintOn })}>
-                                <option value="CREATED">{PRINT_ON_LABEL.CREATED}</option>
-                                <option value="ACCEPTED">{PRINT_ON_LABEL.ACCEPTED}</option>
+                                <option value="CREATED">{PRINT_ON_LABEL(t).CREATED}</option>
+                                <option value="ACCEPTED">{PRINT_ON_LABEL(t).ACCEPTED}</option>
                             </select>
                         </div>}
 
                         <div>
                             <div className="flex items-center justify-between">
-                                <label className="label-style text-xs">Categorie da stampare</label>
+                                <label className="label-style text-xs">{t('Categorie da stampare', 'Categories to print')}</label>
                                 {form.categoryFilter.length > 0 && (
                                     <button className="text-[11px] font-semibold text-primary" onClick={() => setForm({ ...form, categoryFilter: [] })}>
-                                        Tutte
+                                        {t('Tutte', 'All')}
                                     </button>
                                 )}
                             </div>
-                            <p className="text-[11px] text-gray-400 mb-2">Nessuna selezione = tutte le categorie. Es. "Pizze" sulla stampante pizzeria, "Bevande" sul bar.</p>
+                            <p className="text-[11px] text-gray-400 mb-2">{t('Nessuna selezione = tutte le categorie. Es. "Pizze" sulla stampante pizzeria, "Bevande" sul bar.', 'No selection = all categories. E.g. "Pizzas" on the pizzeria printer, "Drinks" on the bar one.')}</p>
                             <div className="flex flex-wrap gap-2 max-h-40 overflow-y-auto">
                                 {categories.map(c => {
                                     const id = String(c.id);
@@ -444,19 +449,19 @@ const PrintersPage: React.FC = () => {
                                         </button>
                                     );
                                 })}
-                                {categories.length === 0 && <span className="text-xs text-gray-400">Nessuna categoria nel menu.</span>}
+                                {categories.length === 0 && <span className="text-xs text-gray-400">{t('Nessuna categoria nel menu.', 'No categories in the menu.')}</span>}
                             </div>
                         </div>
 
                         <label className="flex items-center gap-2 text-sm text-gray-700">
                             <input type="checkbox" checked={form.enabled} onChange={e => setForm({ ...form, enabled: e.target.checked })} />
-                            Stampante attiva
+                            {t('Stampante attiva', 'Printer enabled')}
                         </label>
 
                         <div className="flex justify-end gap-2 pt-2">
-                            <button className="btn-secondary text-sm" onClick={() => setFormOpen(false)}>Annulla</button>
+                            <button className="btn-secondary text-sm" onClick={() => setFormOpen(false)}>{t('Annulla', 'Cancel')}</button>
                             <button className="btn-primary text-sm disabled:opacity-50" disabled={saving} onClick={handleSave}>
-                                {saving ? 'Salvataggio…' : 'Salva'}
+                                {saving ? t('Salvataggio…', 'Saving…') : t('Salva', 'Save')}
                             </button>
                         </div>
                     </div>
@@ -464,28 +469,28 @@ const PrintersPage: React.FC = () => {
             )}
 
             {revealed && (
-                <Modal title={`Configurazione "${revealed.name}"`} onClose={() => setRevealed(null)}>
+                <Modal title={t(`Configurazione "${revealed.name}"`, `Setup "${revealed.name}"`)} onClose={() => setRevealed(null)}>
                     <div className="space-y-4">
                         <div className="flex items-start gap-2 bg-amber-50 text-amber-800 text-xs rounded-lg p-3">
                             <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-                            <span>Il token viene mostrato <b>una sola volta</b>. Copialo ora: se lo perdi dovrai rigenerarlo.</span>
+                            <span>{t('Il token viene mostrato', 'The token is shown')} <b>{t('una sola volta', 'only once')}</b>. {t('Copialo ora: se lo perdi dovrai rigenerarlo.', 'Copy it now: if you lose it you will have to regenerate it.')}</span>
                         </div>
 
                         {revealed.type === 'STAR_CLOUDPRNT' ? (
                             <>
-                                <CopyField label="URL CloudPRNT (Server URL)" value={revealed.setupUrl || ''} />
+                                <CopyField label={t('URL CloudPRNT (Server URL)', 'CloudPRNT URL (Server URL)')} value={revealed.setupUrl || ''} />
                                 <ol className="text-xs text-gray-600 list-decimal pl-5 space-y-1">
-                                    <li>Apri la pagina web della stampante (indirizzo IP stampato nell'autotest) ed effettua il login.</li>
-                                    <li>Vai in <b>CloudPRNT</b>, abilita il servizio e incolla l'URL qui sopra come <b>Server URL</b>.</li>
-                                    <li>Imposta un intervallo di poll di 3-5 secondi, salva e riavvia la stampante.</li>
-                                    <li>Torna qui e premi "Stampa di prova".</li>
+                                    <li>{t("Apri la pagina web della stampante (indirizzo IP stampato nell'autotest) ed effettua il login.", "Open the printer's web page (IP address printed on the self-test) and log in.")}</li>
+                                    <li>{t('Vai in', 'Go to')} <b>CloudPRNT</b>, {t("abilita il servizio e incolla l'URL qui sopra come", 'enable the service and paste the URL above as')} <b>Server URL</b>.</li>
+                                    <li>{t('Imposta un intervallo di poll di 3-5 secondi, salva e riavvia la stampante.', 'Set a poll interval of 3-5 seconds, save and restart the printer.')}</li>
+                                    <li>{t('Torna qui e premi "Stampa di prova".', 'Come back here and press "Test print".')}</li>
                                 </ol>
                             </>
                         ) : (
                             <>
                                 <CopyField label="Device token" value={revealed.deviceToken || ''} />
                                 <CopyField
-                                    label="config.json del print bridge"
+                                    label={t('config.json del print bridge', 'print bridge config.json')}
                                     multiline
                                     value={JSON.stringify({
                                         serverUrl: revealed.setupUrl || '',
@@ -495,14 +500,14 @@ const PrintersPage: React.FC = () => {
                                     }, null, 2)}
                                 />
                                 <p className="text-xs text-gray-600">
-                                    Sostituisci <span className="font-mono">host</span> con l'IP della stampante, salva il file accanto a
-                                    <span className="font-mono"> bridge.js</span> sul PC cassa e avvia il bridge (vedi README del print bridge).
+                                    {t('Sostituisci', 'Replace')} <span className="font-mono">host</span> {t("con l'IP della stampante, salva il file accanto a", "with the printer's IP, save the file next to")}
+                                    <span className="font-mono"> bridge.js</span> {t('sul PC cassa e avvia il bridge (vedi README del print bridge).', 'on the till PC and start the bridge (see the print bridge README).')}
                                 </p>
                             </>
                         )}
 
                         <div className="flex justify-end">
-                            <button className="btn-primary text-sm" onClick={() => setRevealed(null)}>Ho copiato i dati</button>
+                            <button className="btn-primary text-sm" onClick={() => setRevealed(null)}>{t('Ho copiato i dati', "I've copied the details")}</button>
                         </div>
                     </div>
                 </Modal>
@@ -513,29 +518,32 @@ const PrintersPage: React.FC = () => {
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
 
-const TabletSetupBox: React.FC = () => (
+const TabletSetupBox: React.FC = () => {
+    const t = useT();
+    return (
     <div className="bg-sky-50 border border-sky-100 text-sky-900 text-xs rounded-lg p-3 space-y-2">
-        <p className="font-semibold flex items-center gap-1.5"><Tablet className="w-4 h-4" /> Stampa dal tablet Android</p>
+        <p className="font-semibold flex items-center gap-1.5"><Tablet className="w-4 h-4" /> {t('Stampa dal tablet Android', 'Printing from an Android tablet')}</p>
         <ol className="list-decimal pl-5 space-y-1">
             <li>
-                Installa <b>RawBT</b> dal Play Store sul tablet:{' '}
+                {t('Installa', 'Install')} <b>RawBT</b> {t('dal Play Store sul tablet:', 'from the Play Store on the tablet:')}{' '}
                 <a href={RAWBT_PLAY_URL} target="_blank" rel="noopener noreferrer" className="underline font-semibold inline-flex items-center gap-0.5">
-                    apri Play Store <ExternalLink className="w-3 h-3" />
+                    {t('apri Play Store', 'open Play Store')} <ExternalLink className="w-3 h-3" />
                 </a>
             </li>
             <li>
-                Nelle impostazioni di RawBT scegli la stampante (<b>Bluetooth</b>, <b>WiFi</b> IP:9100 o <b>USB</b>),
-                il driver <b>ESC/POS</b> e la stessa larghezza carta impostata qui.
+                {t('Nelle impostazioni di RawBT scegli la stampante', 'In the RawBT settings choose the printer')} (<b>Bluetooth</b>, <b>WiFi</b> IP:9100 {t('o', 'or')} <b>USB</b>),
+                {t('il driver', 'the')} <b>ESC/POS</b> {t('e la stessa larghezza carta impostata qui.', 'driver and the same paper width set here.')}
             </li>
-            <li>Apri questa dashboard in <b>Chrome</b> sullo stesso tablet.</li>
-            <li>Salva e premi <b>"Stampa di prova"</b> dal tablet.</li>
+            <li>{t('Apri questa dashboard in', 'Open this dashboard in')} <b>Chrome</b> {t('sullo stesso tablet.', 'on the same tablet.')}</li>
+            <li>{t('Salva e premi', 'Save and press')} <b>{t('"Stampa di prova"', '"Test print"')}</b> {t('dal tablet.', 'from the tablet.')}</li>
         </ol>
         <p className="text-sky-800">
-            Non stampa nulla in automatico: le comande escono toccando "Accetta e stampa" o "Ristampa" nella pagina Ordini.
-            Più stampanti tablet (es. cucina e bar con categorie diverse) escono come scontrini separati sulla stampante di RawBT.
+            {t('Non stampa nulla in automatico: le comande escono toccando "Accetta e stampa" o "Ristampa" nella pagina Ordini.', 'Nothing prints automatically: tickets print when you tap "Accept and print" or "Reprint" in the Orders page.')}
+            {' '}{t('Più stampanti tablet (es. cucina e bar con categorie diverse) escono come scontrini separati sulla stampante di RawBT.', 'Several tablet printers (e.g. kitchen and bar with different categories) print as separate tickets on the RawBT printer.')}
         </p>
     </div>
-);
+    );
+};
 
 const ActionButton: React.FC<{ onClick: () => void; icon: React.ReactNode; label: string; danger?: boolean; disabled?: boolean; title?: string }> =
     ({ onClick, icon, label, danger, disabled, title }) => (
@@ -548,6 +556,7 @@ const ActionButton: React.FC<{ onClick: () => void; icon: React.ReactNode; label
 );
 
 const CopyField: React.FC<{ label: string; value: string; multiline?: boolean }> = ({ label, value, multiline }) => {
+    const t = useT();
     const [copied, setCopied] = useState(false);
     const copy = async () => {
         try {
@@ -555,7 +564,7 @@ const CopyField: React.FC<{ label: string; value: string; multiline?: boolean }>
             setCopied(true);
             setTimeout(() => setCopied(false), 2000);
         } catch {
-            window.prompt('Copia manualmente:', value);
+            window.prompt(t('Copia manualmente:', 'Copy manually:'), value);
         }
     };
     return (
@@ -569,25 +578,28 @@ const CopyField: React.FC<{ label: string; value: string; multiline?: boolean }>
                 )}
                 <button onClick={copy} className="btn-secondary text-xs inline-flex items-center gap-1 shrink-0">
                     {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                    {copied ? 'Copiato' : 'Copia'}
+                    {copied ? t('Copiato', 'Copied') : t('Copia', 'Copy')}
                 </button>
             </div>
         </div>
     );
 };
 
-const Modal: React.FC<{ title: string; onClose: () => void; children: React.ReactNode }> = ({ title, onClose, children }) => (
+const Modal: React.FC<{ title: string; onClose: () => void; children: React.ReactNode }> = ({ title, onClose, children }) => {
+    const t = useT();
+    return (
     <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4" onClick={onClose}>
         <div className="bg-white rounded-xl shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-6" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-5">
                 <h2 className="text-lg font-bold text-gray-800">{title}</h2>
-                <button onClick={onClose} aria-label="Chiudi" className="p-1.5 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded">
+                <button onClick={onClose} aria-label={t('Chiudi', 'Close')} className="p-1.5 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded">
                     <X className="w-5 h-5" />
                 </button>
             </div>
             {children}
         </div>
     </div>
-);
+    );
+};
 
 export default PrintersPage;

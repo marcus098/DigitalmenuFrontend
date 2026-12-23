@@ -4,6 +4,7 @@ import {useLoginContext} from "../Context/LoginContext";
 import CustomLoading from "../Components/CustomLoading";
 import {ssoExchange} from "../Utilities/api";
 import {safeReturnPath} from "../Utilities/sso";
+import {useT} from "../uiLang";
 
 /**
  * Ritorno da Account Axiom (/sso/callback?code=…&from=…): scambia il codice monouso con la sessione e
@@ -12,6 +13,7 @@ import {safeReturnPath} from "../Utilities/sso";
 const SsoCallbackPage: React.FC = () => {
     const navigate = useNavigate();
     const {loginWithAuthResponse} = useLoginContext();
+    const t = useT();
     // Il codice vale una volta sola: in StrictMode l'effetto parte due volte, lo scambio no
     const started = useRef(false);
 
@@ -37,7 +39,7 @@ const SsoCallbackPage: React.FC = () => {
             .catch(fail);
     }, []);
 
-    return <CustomLoading isTransparent={false} message={"Accesso con SSO in corso..."} isFullPage={true} />;
+    return <CustomLoading isTransparent={false} message={t('Accesso con SSO in corso...', 'Signing in with SSO...')} isFullPage={true} />;
 };
 
 export default SsoCallbackPage;

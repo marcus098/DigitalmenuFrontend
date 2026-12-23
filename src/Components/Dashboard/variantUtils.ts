@@ -1,3 +1,4 @@
+import { tr } from "../../uiLang";
 // Utility per i gruppi di varianti del prodotto (vedi docs/VARIANTI_PRODOTTO.md nel backend).
 import { VariantChoice, VariantGroup } from "../../types";
 import { Product, SelectedVariant } from "../../ComandType";
@@ -89,25 +90,25 @@ export const normalizeVariantGroups = (groups?: VariantGroup[] | null): VariantG
 /** Stessa validazione del backend: restituisce i messaggi d'errore (vuoto = ok). */
 export const validateVariantGroups = (groups: VariantGroup[]): string[] => {
     const errors: string[] = [];
-    if (groups.length > MAX_VARIANT_GROUPS) errors.push(`Massimo ${MAX_VARIANT_GROUPS} gruppi di varianti`);
+    if (groups.length > MAX_VARIANT_GROUPS) errors.push(tr(`Massimo ${MAX_VARIANT_GROUPS} gruppi di varianti`, `Maximum ${MAX_VARIANT_GROUPS} variant groups`));
     const groupIds = new Set<string>();
     groups.forEach((g, gi) => {
-        const label = g.name.trim() || `Gruppo ${gi + 1}`;
-        if (!g.name.trim()) errors.push(`Gruppo ${gi + 1}: manca il nome`);
-        if (!g.id || groupIds.has(g.id)) errors.push(`${label}: id duplicato o mancante`);
+        const label = g.name.trim() || tr(`Gruppo ${gi + 1}`, `Group ${gi + 1}`);
+        if (!g.name.trim()) errors.push(tr(`Gruppo ${gi + 1}: manca il nome`, `Group ${gi + 1}: name missing`));
+        if (!g.id || groupIds.has(g.id)) errors.push(tr(`${label}: id duplicato o mancante`, `${label}: duplicate or missing id`));
         groupIds.add(g.id);
-        if (g.choices.length < 2) errors.push(`${label}: servono almeno 2 scelte`);
-        if (g.choices.length > MAX_VARIANT_CHOICES) errors.push(`${label}: massimo ${MAX_VARIANT_CHOICES} scelte`);
+        if (g.choices.length < 2) errors.push(tr(`${label}: servono almeno 2 scelte`, `${label}: at least 2 choices needed`));
+        if (g.choices.length > MAX_VARIANT_CHOICES) errors.push(tr(`${label}: massimo ${MAX_VARIANT_CHOICES} scelte`, `${label}: maximum ${MAX_VARIANT_CHOICES} choices`));
         const defaults = g.choices.filter(c => c.isDefault).length;
-        if (defaults !== 1) errors.push(`${label}: indica esattamente una scelta predefinita`);
+        if (defaults !== 1) errors.push(tr(`${label}: indica esattamente una scelta predefinita`, `${label}: set exactly one default choice`));
         const choiceIds = new Set<string>();
         g.choices.forEach((c, ci) => {
-            if (!c.name.trim()) errors.push(`${label}: la scelta ${ci + 1} non ha nome`);
-            if (!c.id || choiceIds.has(c.id)) errors.push(`${label}: id scelta duplicato o mancante`);
+            if (!c.name.trim()) errors.push(tr(`${label}: la scelta ${ci + 1} non ha nome`, `${label}: choice ${ci + 1} has no name`));
+            if (!c.id || choiceIds.has(c.id)) errors.push(tr(`${label}: id scelta duplicato o mancante`, `${label}: duplicate or missing choice id`));
             choiceIds.add(c.id);
             const all = [...(c.removesAllergens || []), ...(c.addsAllergens || [])];
-            if (all.some(a => !Number.isInteger(a) || a < 1 || a > 14)) errors.push(`${label} / ${c.name || ci + 1}: allergene non valido`);
-            if (!Number.isFinite(c.priceDelta)) errors.push(`${label} / ${c.name || ci + 1}: supplemento non valido`);
+            if (all.some(a => !Number.isInteger(a) || a < 1 || a > 14)) errors.push(tr(`${label} / ${c.name || ci + 1}: allergene non valido`, `${label} / ${c.name || ci + 1}: invalid allergen`));
+            if (!Number.isFinite(c.priceDelta)) errors.push(tr(`${label} / ${c.name || ci + 1}: supplemento non valido`, `${label} / ${c.name || ci + 1}: invalid surcharge`));
         });
     });
     return errors;

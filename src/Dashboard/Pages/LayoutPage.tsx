@@ -16,6 +16,7 @@ import { ColorInput, ToggleInput } from "../../Components/Dashboard/landing/Edit
 import {
     buildInitialConfig, cleanConfigForSave, configByteSize, LANDING_MAX_BYTES, parseLandingConfig,
 } from "../../Client/landing/landingConfig";
+import { useT } from "../../uiLang";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -29,6 +30,7 @@ const DEFAULT_FEATURES: FeatureCard[] = [
 // ─── Reusable sub-components ──────────────────────────────────────────────────
 
 const ImageUploader: React.FC<{ label: string; imageUrl: string | null; onImageChange: (f: File) => void; onImageRemove?: () => void }> = ({ label, imageUrl, onImageChange, onImageRemove }) => {
+    const t = useT();
     const uid = `file-upload-${label.replace(/\s+/g, '-')}`;
     return (
         <div>
@@ -37,11 +39,11 @@ const ImageUploader: React.FC<{ label: string; imageUrl: string | null; onImageC
                 <div onClick={() => document.getElementById(uid)?.click()} className="w-full h-full cursor-pointer flex items-center justify-center">
                     <input type="file" id={uid} accept="image/*" onChange={e => e.target.files?.[0] && onImageChange(e.target.files[0])} className="hidden" />
                     {imageUrl ? (
-                        <img src={imageUrl} alt="Anteprima" className="w-full h-full object-cover" />
+                        <img src={imageUrl} alt={t('Anteprima', 'Preview')} className="w-full h-full object-cover" />
                     ) : (
                         <div className="text-center text-gray-500">
                             <Image className="w-10 h-10 mx-auto text-gray-400" />
-                            <p className="mt-1 text-xs font-semibold">Carica Immagine</p>
+                            <p className="mt-1 text-xs font-semibold">{t('Carica Immagine', 'Upload image')}</p>
                         </div>
                     )}
                 </div>
@@ -104,6 +106,7 @@ const ControlPanel: React.FC<{
     handleLogoSelect, handleHeroSelect, removeLogo, removeHero,
     updateFeature, updateLanding,
 }) => {
+    const t = useT();
     const features: FeatureCard[] = draftTheme.features?.length ? draftTheme.features : DEFAULT_FEATURES;
 
     const logoPreview = draftTheme.logoUrl
@@ -114,9 +117,9 @@ const ControlPanel: React.FC<{
         : null;
 
     const tabs: { key: ActiveTab; label: string; icon: React.FC<any> }[] = [
-        { key: 'sections', label: 'Sezioni',   icon: Layers },
-        { key: 'colors',   label: 'Colori',    icon: Paintbrush },
-        { key: 'content',  label: 'Contenuti', icon: FileText },
+        { key: 'sections', label: t('Sezioni', 'Sections'),   icon: Layers },
+        { key: 'colors',   label: t('Colori', 'Colours'),    icon: Paintbrush },
+        { key: 'content',  label: t('Contenuti', 'Content'), icon: FileText },
         { key: 'layout',   label: 'Layout',    icon: Settings },
         { key: 'template', label: 'Template',  icon: Layout },
     ];
@@ -149,28 +152,28 @@ const ControlPanel: React.FC<{
             {activeTab === 'colors' && (
                 <div className="space-y-4">
                     <div>
-                        <label className="label-style">Colori Sfondo (Gradiente)</label>
+                        <label className="label-style">{t('Colori Sfondo (Gradiente)', 'Background colours (gradient)')}</label>
                         <div className="space-y-2 mt-1 p-3 bg-slate-50 rounded-lg border">
                             {draftTheme.backgroundGradient.map((color, i) => (
-                                <ColorInput key={i} label={`Colore ${i + 1}`} value={color}
+                                <ColorInput key={i} label={t(`Colore ${i + 1}`, `Colour ${i + 1}`)} value={color}
                                     onChange={v => handleBgColorChange(i, v)}
                                     onRemove={() => removeBgColor(i)} />
                             ))}
                             {draftTheme.backgroundGradient.length < 3 && (
-                                <button onClick={addBgColor} className="btn-secondary text-sm w-full justify-center items-center">Aggiungi Colore</button>
+                                <button onClick={addBgColor} className="btn-secondary text-sm w-full justify-center items-center">{t('Aggiungi Colore', 'Add colour')}</button>
                             )}
                         </div>
                     </div>
                     <hr />
-                    <ColorInput label="Colore Primario (CTA principali)" value={draftTheme.primary} onChange={v => updateThemeValue('primary', v)} />
-                    <ColorInput label="Testo su Primario" value={draftTheme.textOnPrimary} onChange={v => updateThemeValue('textOnPrimary', v)} />
-                    <ColorInput label="Colore Secondario (bottoni Prenota / Asporto)" value={(draftTheme as any).secondaryColor || '#0e0e0e'} onChange={v => updateThemeValue('secondaryColor', v)} />
-                    <ColorInput label="Testo su Secondario" value={(draftTheme as any).secondaryTextColor || '#ffffff'} onChange={v => updateThemeValue('secondaryTextColor', v)} />
-                    <ColorInput label="Sfondo Card" value={draftTheme.cardBackground} onChange={v => updateThemeValue('cardBackground', v)} />
-                    <ColorInput label="Testo Titoli" value={draftTheme.textTitle} onChange={v => updateThemeValue('textTitle', v)} />
-                    <ColorInput label="Testo Corpo" value={draftTheme.textBody} onChange={v => updateThemeValue('textBody', v)} />
+                    <ColorInput label={t('Colore Primario (CTA principali)', 'Primary colour (main CTAs)')} value={draftTheme.primary} onChange={v => updateThemeValue('primary', v)} />
+                    <ColorInput label={t('Testo su Primario', 'Text on primary')} value={draftTheme.textOnPrimary} onChange={v => updateThemeValue('textOnPrimary', v)} />
+                    <ColorInput label={t('Colore Secondario (bottoni Prenota / Asporto)', 'Secondary colour (Book / Takeaway buttons)')} value={(draftTheme as any).secondaryColor || '#0e0e0e'} onChange={v => updateThemeValue('secondaryColor', v)} />
+                    <ColorInput label={t('Testo su Secondario', 'Text on secondary')} value={(draftTheme as any).secondaryTextColor || '#ffffff'} onChange={v => updateThemeValue('secondaryTextColor', v)} />
+                    <ColorInput label={t('Sfondo Card', 'Card background')} value={draftTheme.cardBackground} onChange={v => updateThemeValue('cardBackground', v)} />
+                    <ColorInput label={t('Testo Titoli', 'Heading text')} value={draftTheme.textTitle} onChange={v => updateThemeValue('textTitle', v)} />
+                    <ColorInput label={t('Testo Corpo', 'Body text')} value={draftTheme.textBody} onChange={v => updateThemeValue('textBody', v)} />
                     <hr />
-                    <p className="text-xs font-bold uppercase tracking-widest text-gray-400">Tipografia</p>
+                    <p className="text-xs font-bold uppercase tracking-widest text-gray-400">{t('Tipografia', 'Typography')}</p>
                     <div>
                         <label className="label-style text-sm">Font</label>
                         <select
@@ -179,7 +182,7 @@ const ControlPanel: React.FC<{
                             className="input-style mt-1"
                             style={{ fontFamily: AVAILABLE_FONTS.find(f => f.key === (draftTheme.font || 'system'))?.family }}
                         >
-                            <option value="template">Abbinamento del template (consigliato)</option>
+                            <option value="template">{t('Abbinamento del template (consigliato)', 'Template pairing (recommended)')}</option>
                             {AVAILABLE_FONTS.filter(f => !f.legacy || f.key === draftTheme.font).map(f => (
                                 <option key={f.key} value={f.key} style={{ fontFamily: f.family }}>
                                     {f.name}
@@ -187,20 +190,20 @@ const ControlPanel: React.FC<{
                             ))}
                         </select>
                         <p className="text-[11px] text-gray-400 mt-1">
-                            Ogni template ha già titoli e testo abbinati. Scegli un font solo se vuoi sostituirli entrambi.
+                            {t('Ogni template ha già titoli e testo abbinati. Scegli un font solo se vuoi sostituirli entrambi.', 'Each template already pairs heading and body fonts. Pick a font only if you want to replace both.')}
                         </p>
                     </div>
                     <hr />
-                    <p className="text-xs font-bold uppercase tracking-widest text-gray-400">Hero (intestazione)</p>
+                    <p className="text-xs font-bold uppercase tracking-widest text-gray-400">{t('Hero (intestazione)', 'Hero (header)')}</p>
                     <ColorInput
-                        label="Colore Hero"
+                        label={t('Colore Hero', 'Hero colour')}
                         value={(draftTheme as any).heroBgColor || '#0e0e0e'}
                         onChange={v => updateThemeValue('heroBgColor', v)}
                     />
                     <div>
                         <div className="flex items-center justify-between mb-1">
                             <label className="label-style text-sm">
-                                Opacità colore sopra immagine
+                                {t('Opacità colore sopra immagine', 'Colour opacity over image')}
                             </label>
                             <span className="text-xs font-mono text-gray-500">
                                 {Math.round(((draftTheme as any).heroOverlayOpacity ?? 0.6) * 100)}%
@@ -217,7 +220,7 @@ const ControlPanel: React.FC<{
                             style={{ accentColor: draftTheme.primary }}
                         />
                         <p className="text-xs text-gray-400 mt-1">
-                            0% = foto pulita · 100% = colore pieno (foto nascosta). Se non c'è immagine, l'hero usa il colore pieno.
+                            {t("0% = foto pulita · 100% = colore pieno (foto nascosta). Se non c'è immagine, l'hero usa il colore pieno.", '0% = clean photo · 100% = solid colour (photo hidden). With no image, the hero uses the solid colour.')}
                         </p>
                     </div>
                 </div>
@@ -226,70 +229,70 @@ const ControlPanel: React.FC<{
             {/* ── Content ── */}
             {activeTab === 'content' && (
                 <div className="space-y-4">
-                    <ImageUploader label="Logo Ristorante" imageUrl={logoPreview} onImageChange={handleLogoSelect} onImageRemove={removeLogo} />
-                    <ImageUploader label="Immagine Hero (Sito Vetrina)" imageUrl={heroPreview} onImageChange={handleHeroSelect} onImageRemove={removeHero} />
+                    <ImageUploader label={t('Logo Ristorante', 'Restaurant logo')} imageUrl={logoPreview} onImageChange={handleLogoSelect} onImageRemove={removeLogo} />
+                    <ImageUploader label={t('Immagine Hero (Sito Vetrina)', 'Hero image (website)')} imageUrl={heroPreview} onImageChange={handleHeroSelect} onImageRemove={removeHero} />
                     {parseLandingConfig((draftTheme as any).landingConfig) && (
-                        <p className="text-[11px] text-gray-500 -mt-2">Con il sito a sezioni le foto dell'intestazione si scelgono nel tab Sezioni → Intestazione.</p>
+                        <p className="text-[11px] text-gray-500 -mt-2">{t("Con il sito a sezioni le foto dell'intestazione si scelgono nel tab Sezioni → Intestazione.", 'With the section-based site, header photos are chosen in the Sections → Header tab.')}</p>
                     )}
                     <hr />
                     <div>
-                        <label className="label-style">Nome Ristorante</label>
+                        <label className="label-style">{t('Nome Ristorante', 'Restaurant name')}</label>
                         <input type="text" value={draftTheme.restaurantName} onChange={e => updateThemeValue('restaurantName', e.target.value)} className="input-style mt-1" />
                     </div>
                     <div>
-                        <label className="label-style">Tagline / Descrizione Breve</label>
-                        <input type="text" value={(draftTheme as any).description || ''} onChange={e => updateThemeValue('description', e.target.value)} className="input-style mt-1" placeholder="es. Il gusto che ti stravolge" />
+                        <label className="label-style">{t('Tagline / Descrizione Breve', 'Tagline / short description')}</label>
+                        <input type="text" value={(draftTheme as any).description || ''} onChange={e => updateThemeValue('description', e.target.value)} className="input-style mt-1" placeholder={t('es. Il gusto che ti stravolge', 'e.g. Taste that turns your world upside down')} />
                     </div>
                     <div>
-                        <label className="label-style">Indirizzo</label>
+                        <label className="label-style">{t('Indirizzo', 'Address')}</label>
                         <input type="text" value={draftTheme.address} onChange={e => updateThemeValue('address', e.target.value)} className="input-style mt-1" />
                     </div>
                     <div>
-                        <label className="label-style">Orari di Apertura</label>
-                        <input type="text" value={(draftTheme as any).openingHours || ''} onChange={e => updateThemeValue('openingHours', e.target.value)} className="input-style mt-1" placeholder="es. Tutti i giorni 18:00 – 23:00" />
+                        <label className="label-style">{t('Orari di Apertura', 'Opening hours')}</label>
+                        <input type="text" value={(draftTheme as any).openingHours || ''} onChange={e => updateThemeValue('openingHours', e.target.value)} className="input-style mt-1" placeholder={t('es. Tutti i giorni 18:00 – 23:00', 'e.g. Every day 18:00 – 23:00')} />
                     </div>
                     <div>
-                        <label className="label-style">Telefono</label>
+                        <label className="label-style">{t('Telefono', 'Phone')}</label>
                         <input type="text" value={draftTheme.phone} onChange={e => updateThemeValue('phone', e.target.value)} className="input-style mt-1" />
                     </div>
                     <div>
-                        <label className="label-style">WhatsApp (numero con prefisso)</label>
-                        <input type="text" value={(draftTheme as any).whatsapp || ''} onChange={e => updateThemeValue('whatsapp', e.target.value)} className="input-style mt-1" placeholder="es. +39 333 123 4567" />
+                        <label className="label-style">{t('WhatsApp (numero con prefisso)', 'WhatsApp (number with country code)')}</label>
+                        <input type="text" value={(draftTheme as any).whatsapp || ''} onChange={e => updateThemeValue('whatsapp', e.target.value)} className="input-style mt-1" placeholder={t('es. +39 333 123 4567', 'e.g. +39 333 123 4567')} />
                     </div>
                     <hr />
                     <div>
-                        <label className="label-style">Link Instagram</label>
+                        <label className="label-style">{t('Link Instagram', 'Instagram link')}</label>
                         <input type="text" value={draftTheme.instagramUrl} onChange={e => updateThemeValue('instagramUrl', e.target.value)} className="input-style mt-1" />
                     </div>
                     <div>
-                        <label className="label-style">Link Facebook</label>
+                        <label className="label-style">{t('Link Facebook', 'Facebook link')}</label>
                         <input type="text" value={draftTheme.facebookUrl} onChange={e => updateThemeValue('facebookUrl', e.target.value)} className="input-style mt-1" />
                     </div>
                     <div>
-                        <label className="label-style">Link TikTok</label>
+                        <label className="label-style">{t('Link TikTok', 'TikTok link')}</label>
                         <input type="text" value={(draftTheme as any).tiktokUrl || ''} onChange={e => updateThemeValue('tiktokUrl', e.target.value)} className="input-style mt-1" />
                     </div>
                     <hr />
                     <div>
-                        <label className="label-style">Ragione sociale</label>
-                        <input type="text" maxLength={150} value={draftTheme.legalName || ''} onChange={e => updateThemeValue('legalName', e.target.value)} className="input-style mt-1" placeholder="es. Sottosopra S.r.l." />
+                        <label className="label-style">{t('Ragione sociale', 'Company name')}</label>
+                        <input type="text" maxLength={150} value={draftTheme.legalName || ''} onChange={e => updateThemeValue('legalName', e.target.value)} className="input-style mt-1" placeholder={t('es. Sottosopra S.r.l.', 'e.g. Sottosopra S.r.l.')} />
                     </div>
                     <div>
-                        <label className="label-style">Partita IVA</label>
-                        <input type="text" maxLength={32} value={draftTheme.vatNumber || ''} onChange={e => updateThemeValue('vatNumber', e.target.value)} className="input-style mt-1" placeholder="es. 01234567890" />
-                        <p className="text-xs text-gray-400 mt-1">Compaiono nel piede del sito vetrina. Lasciali vuoti per non mostrarli.</p>
+                        <label className="label-style">{t('Partita IVA', 'VAT number')}</label>
+                        <input type="text" maxLength={32} value={draftTheme.vatNumber || ''} onChange={e => updateThemeValue('vatNumber', e.target.value)} className="input-style mt-1" placeholder={t('es. 01234567890', 'e.g. 01234567890')} />
+                        <p className="text-xs text-gray-400 mt-1">{t('Compaiono nel piede del sito vetrina. Lasciali vuoti per non mostrarli.', 'Shown in the website footer. Leave them empty to hide them.')}</p>
                     </div>
                     <hr />
                     {/* Feature cards editor */}
                     <div>
-                        <label className="label-style">Sezione "Perché Noi" — 4 card</label>
-                        <p className="text-xs text-gray-400 mt-0.5 mb-3">Personalizza le 4 card che appaiono nella sezione highlights della landing page.</p>
+                        <label className="label-style">{t('Sezione "Perché Noi" — 4 card', '"Why us" section — 4 cards')}</label>
+                        <p className="text-xs text-gray-400 mt-0.5 mb-3">{t('Personalizza le 4 card che appaiono nella sezione highlights della landing page.', 'Customise the 4 cards shown in the highlights section of the landing page.')}</p>
                         <div className="space-y-3">
                             {features.map((f, i) => (
                                 <div key={i} className="p-3 bg-slate-50 rounded-xl border border-gray-200 space-y-2">
                                     <p className="text-xs font-bold text-gray-500 uppercase tracking-wider">Card {i + 1}</p>
                                     <div>
-                                        <label className="label-style text-xs">Icona</label>
+                                        <label className="label-style text-xs">{t('Icona', 'Icon')}</label>
                                         <div className="grid grid-cols-8 gap-1 mt-1 p-2 bg-white border border-gray-200 rounded-lg max-h-44 overflow-y-auto">
                                             {FEATURE_ICONS.map(({ key, label, Cmp }) => {
                                                 const selected = f.icon === key;
@@ -312,16 +315,16 @@ const ControlPanel: React.FC<{
                                         {!FEATURE_ICONS.some(ic => ic.key === f.icon) && f.icon && (
                                             <p className="text-[11px] text-amber-600 mt-1 flex items-center gap-1">
                                                 <span>⚠</span>
-                                                Icona attuale "{f.icon}" non è in catalogo (verrà mostrata come testo). Scegli una delle icone qui sopra.
+                                                {t(`Icona attuale "${f.icon}" non è in catalogo (verrà mostrata come testo). Scegli una delle icone qui sopra.`, `Current icon "${f.icon}" is not in the catalogue (it will be shown as text). Pick one of the icons above.`)}
                                             </p>
                                         )}
                                     </div>
                                     <div>
-                                        <label className="label-style text-xs">Titolo</label>
+                                        <label className="label-style text-xs">{t('Titolo', 'Title')}</label>
                                         <input type="text" value={f.title} onChange={e => updateFeature(i, 'title', e.target.value)} className="input-style mt-0.5" />
                                     </div>
                                     <div>
-                                        <label className="label-style text-xs">Sottotitolo</label>
+                                        <label className="label-style text-xs">{t('Sottotitolo', 'Subtitle')}</label>
                                         <input type="text" value={f.sub} onChange={e => updateFeature(i, 'sub', e.target.value)} className="input-style mt-0.5" />
                                     </div>
                                 </div>
@@ -334,37 +337,37 @@ const ControlPanel: React.FC<{
             {/* ── Layout ── */}
             {activeTab === 'layout' && (
                 <div className="space-y-4">
-                    <ToggleInput label="Mostra Immagini nelle Card" checked={draftTheme.showImages} onChange={v => updateThemeValue('showImages', v)} />
+                    <ToggleInput label={t('Mostra Immagini nelle Card', 'Show images in cards')} checked={draftTheme.showImages} onChange={v => updateThemeValue('showImages', v)} />
                     <hr />
                     <LookCustomizer draftTheme={draftTheme} updateThemeValue={updateThemeValue} />
                     <hr />
                     {parseLandingConfig((draftTheme as any).landingConfig) && (
                         <p className="text-xs bg-sky-50 border border-sky-200 text-sky-900 rounded-lg p-2">
-                            Il sito usa le sezioni: visibilità e titoli qui sotto valgono solo per il sito classico. Modificali dal tab Sezioni.
+                            {t('Il sito usa le sezioni: visibilità e titoli qui sotto valgono solo per il sito classico. Modificali dal tab Sezioni.', 'The site uses sections: the visibility and titles below only apply to the classic site. Edit them from the Sections tab.')}
                         </p>
                     )}
-                    <p className="text-xs font-bold uppercase tracking-widest text-gray-400">Sezioni visibili</p>
-                    <ToggleInput label='Sezione "Perché noi"' checked={(draftTheme as any).showWhyUs ?? true} onChange={v => updateThemeValue('showWhyUs', v)} description="I 4 box highlights sotto la hero" />
-                    <ToggleInput label="Ticker colorato" checked={(draftTheme as any).showTicker ?? true} onChange={v => updateThemeValue('showTicker', v)} description="La barra animata con le categorie" />
-                    <ToggleInput label="Sezione Prenotazioni" checked={(draftTheme as any).showBooking ?? true} onChange={v => updateThemeValue('showBooking', v)} description="Form per prenotare il tavolo" />
+                    <p className="text-xs font-bold uppercase tracking-widest text-gray-400">{t('Sezioni visibili', 'Visible sections')}</p>
+                    <ToggleInput label={t('Sezione "Perché noi"', '"Why us" section')} checked={(draftTheme as any).showWhyUs ?? true} onChange={v => updateThemeValue('showWhyUs', v)} description={t('I 4 box highlights sotto la hero', 'The 4 highlight boxes below the hero')} />
+                    <ToggleInput label={t('Ticker colorato', 'Coloured ticker')} checked={(draftTheme as any).showTicker ?? true} onChange={v => updateThemeValue('showTicker', v)} description={t('La barra animata con le categorie', 'The animated bar with the categories')} />
+                    <ToggleInput label={t('Sezione Prenotazioni', 'Reservations section')} checked={(draftTheme as any).showBooking ?? true} onChange={v => updateThemeValue('showBooking', v)} description={t('Form per prenotare il tavolo', 'Form to book a table')} />
                     <hr />
-                    <p className="text-xs font-bold uppercase tracking-widest text-gray-400">Titoli sezioni</p>
+                    <p className="text-xs font-bold uppercase tracking-widest text-gray-400">{t('Titoli sezioni', 'Section titles')}</p>
                     <div>
-                        <label className="label-style">Titolo sezione Menu</label>
+                        <label className="label-style">{t('Titolo sezione Menu', 'Menu section title')}</label>
                         <input type="text" value={(draftTheme as any).sectionMenuTitle || ''} onChange={e => updateThemeValue('sectionMenuTitle', e.target.value)} className="input-style mt-1" placeholder="Il Nostro Menu" />
                     </div>
                     <div>
-                        <label className="label-style">Titolo sezione "Perché noi"</label>
-                        <input type="text" value={(draftTheme as any).sectionWhyTitle || ''} onChange={e => updateThemeValue('sectionWhyTitle', e.target.value)} className="input-style mt-1" placeholder="Lascia vuoto per nascondere il titolo" />
+                        <label className="label-style">{t('Titolo sezione "Perché noi"', '"Why us" section title')}</label>
+                        <input type="text" value={(draftTheme as any).sectionWhyTitle || ''} onChange={e => updateThemeValue('sectionWhyTitle', e.target.value)} className="input-style mt-1" placeholder={t('Lascia vuoto per nascondere il titolo', 'Leave empty to hide the title')} />
                     </div>
                     <div>
-                        <label className="label-style">Titolo sezione Prenotazioni</label>
+                        <label className="label-style">{t('Titolo sezione Prenotazioni', 'Reservations section title')}</label>
                         <input type="text" value={(draftTheme as any).sectionBookingTitle || ''} onChange={e => updateThemeValue('sectionBookingTitle', e.target.value)} className="input-style mt-1" placeholder="Prenota il tuo Tavolo" />
                     </div>
                     <hr />
                     {/* Salvata subito, indipendente dal pulsante "Salva" del layout */}
                     <SitePasswordControl
-                        hint="Chi apre il sito vede la schermata “Anteprima riservata” e deve inserire la password. Si salva subito, senza il pulsante Salva."
+                        hint={t('Chi apre il sito vede la schermata “Anteprima riservata” e deve inserire la password. Si salva subito, senza il pulsante Salva.', 'Visitors see the “Private preview” screen and must enter the password. Saved immediately, no need for the Save button.')}
                         load={async () => { const r = await getSitePasswordApi(); return { ok: r.success, protected: r.data?.protected, message: r.message }; }}
                         save={async pw => { const r = await setSitePasswordApi(pw); return { ok: r.success, protected: r.data?.protected, message: r.message }; }}
                         clear={async () => { const r = await clearSitePasswordApi(); return { ok: r.success, protected: r.data?.protected, message: r.message }; }}
@@ -387,6 +390,7 @@ const ControlPanel: React.FC<{
 // dover salvare. Le foto nuove (logo/hero) vengono mostrate via blob URL locali.
 
 const PreviewPanel: React.FC<{ draftTheme: StyleDto; localname: string }> = ({ draftTheme, localname }) => {
+    const t = useT();
     const iframeRef = useRef<HTMLIFrameElement>(null);
     const [ready, setReady] = useState(false);
     const [device, setDevice] = useState<'mobile' | 'desktop'>('mobile');
@@ -424,13 +428,13 @@ const PreviewPanel: React.FC<{ draftTheme: StyleDto; localname: string }> = ({ d
     // riceverà comunque lo stato corrente via il responder qui sopra.
     useEffect(() => {
         if (!iframeRef.current?.contentWindow) return;
-        const t = setTimeout(() => {
+        const timer = setTimeout(() => {
             iframeRef.current?.contentWindow?.postMessage(
                 { type: 'rf-layout-preview', payload: draftTheme },
                 window.location.origin,
             );
         }, 50);
-        return () => clearTimeout(t);
+        return () => clearTimeout(timer);
     }, [draftTheme, ready]);
 
     const frameClass = device === 'mobile'
@@ -465,18 +469,18 @@ const PreviewPanel: React.FC<{ draftTheme: StyleDto; localname: string }> = ({ d
                     <button
                         onClick={() => setReloadKey(k => k + 1)}
                         className="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold text-gray-500 hover:bg-white hover:text-gray-800 transition-colors"
-                        title="Ricarica anteprima"
+                        title={t('Ricarica anteprima', 'Reload preview')}
                     >
-                        <RefreshCw className="w-3.5 h-3.5" /> Ricarica
+                        <RefreshCw className="w-3.5 h-3.5" /> {t('Ricarica', 'Reload')}
                     </button>
                     <a
                         href={publicUrl}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold text-gray-500 hover:bg-white hover:text-gray-800 transition-colors"
-                        title="Apri il sito pubblico in una nuova scheda"
+                        title={t('Apri il sito pubblico in una nuova scheda', 'Open the public site in a new tab')}
                     >
-                        <ExternalLink className="w-3.5 h-3.5" /> Apri
+                        <ExternalLink className="w-3.5 h-3.5" /> {t('Apri', 'Open')}
                     </a>
                 </div>
             </div>
@@ -488,7 +492,7 @@ const PreviewPanel: React.FC<{ draftTheme: StyleDto; localname: string }> = ({ d
                         key={reloadKey}
                         ref={iframeRef}
                         src={src}
-                        title="Anteprima sito vetrina"
+                        title={t('Anteprima sito vetrina', 'Website preview')}
                         className="w-full h-full border-0 bg-white"
                         loading="lazy"
                     />
@@ -496,7 +500,7 @@ const PreviewPanel: React.FC<{ draftTheme: StyleDto; localname: string }> = ({ d
             </div>
 
             <p className="text-[11px] text-gray-400 text-center mt-2">
-                Anteprima live — la navigazione è bloccata. Salva per pubblicare le modifiche.
+                {t('Anteprima live — la navigazione è bloccata. Salva per pubblicare le modifiche.', 'Live preview — navigation is disabled. Save to publish your changes.')}
             </p>
         </div>
     );
@@ -505,6 +509,7 @@ const PreviewPanel: React.FC<{ draftTheme: StyleDto; localname: string }> = ({ d
 // ─── Main page ─────────────────────────────────────────────────────────────────
 
 const LayoutPage: React.FC = () => {
+    const t = useT();
     const { updateStyle, styles, loading } = useData();
     const { localname } = useParams<{ localname: string }>();
     const [draftTheme, setDraftTheme] = useState<StyleDto>(styles || {
@@ -599,7 +604,7 @@ const LayoutPage: React.FC = () => {
         if (cfg) {
             const clean = cleanConfigForSave(cfg);
             if (configByteSize(clean) > LANDING_MAX_BYTES) {
-                addNotification({ message: "Il sito vetrina è troppo grande (massimo 200 KB): riduci testi o sezioni", type: "error" });
+                addNotification({ message: t("Il sito vetrina è troppo grande (massimo 200 KB): riduci testi o sezioni", "The website is too large (200 KB max): shorten texts or remove sections"), type: "error" });
                 return;
             }
             landingConfig = JSON.stringify(clean);
@@ -635,12 +640,12 @@ const LayoutPage: React.FC = () => {
         let serverMessage: string | null = null;
         const ok = await updateStyle(payload, logoFile, heroFile, m => { serverMessage = m; });
         if (ok) {
-            addNotification({ message: "Stile modificato", type: "success" });
+            addNotification({ message: t("Stile modificato", "Style updated"), type: "success" });
             setLogoFile(null);
             setHeroFile(null);
             setIsDirty(false);
         } else {
-            addNotification({ message: serverMessage || "Errore durante il salvataggio dello stile", type: "error" });
+            addNotification({ message: serverMessage || t("Errore durante il salvataggio dello stile", "Error while saving the style"), type: "error" });
         }
     };
 
@@ -659,22 +664,22 @@ const LayoutPage: React.FC = () => {
             {loading && <CustomLoading isFullPage />}
             <div className="flex justify-between items-center mb-6">
                 <div>
-                    <h1 className="text-3xl font-bold text-gray-800">Personalizza Aspetto</h1>
-                    <p className="text-gray-500 mt-1">Modifica l'aspetto del menu e della landing page.</p>
+                    <h1 className="text-3xl font-bold text-gray-800">{t('Personalizza Aspetto', 'Customise appearance')}</h1>
+                    <p className="text-gray-500 mt-1">{t("Modifica l'aspetto del menu e della landing page.", 'Edit the look of the menu and the landing page.')}</p>
                 </div>
                 <div className="flex items-center gap-3 flex-shrink-0">
                     {isDirty && (
                         <span className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-full px-2.5 py-1" role="status">
-                            <span className="w-1.5 h-1.5 rounded-full bg-amber-500" aria-hidden="true" /> Modifiche non salvate
+                            <span className="w-1.5 h-1.5 rounded-full bg-amber-500" aria-hidden="true" /> {t('Modifiche non salvate', 'Unsaved changes')}
                         </span>
                     )}
                     <button
                         onClick={handleSaveTheme}
                         disabled={!isDirty || loading}
                         className="btn-primary flex-shrink-0 flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
-                        title={isDirty ? 'Ci sono modifiche non salvate' : undefined}
+                        title={isDirty ? t('Ci sono modifiche non salvate', 'There are unsaved changes') : undefined}
                     >
-                        <Save className="w-5 h-5" /><span>Salva Modifiche{isDirty ? ' *' : ''}</span>
+                        <Save className="w-5 h-5" /><span>{t('Salva Modifiche', 'Save changes')}{isDirty ? ' *' : ''}</span>
                     </button>
                 </div>
             </div>
@@ -693,10 +698,10 @@ const LayoutPage: React.FC = () => {
 
             <div className="lg:hidden fixed bottom-0 left-0 right-0 bg-white shadow-[-2px_0_8px_rgba(0,0,0,0.1)] border-t z-40 flex justify-around">
                 <button onClick={() => setActiveMobileView('edit')} className={`flex-1 flex flex-col items-center p-3 text-sm font-semibold ${activeMobileView === 'edit' ? 'text-primary' : 'text-gray-500'}`}>
-                    <Pencil className="w-6 h-6" /><span>Modifica</span>
+                    <Pencil className="w-6 h-6" /><span>{t('Modifica', 'Edit')}</span>
                 </button>
                 <button onClick={() => setActiveMobileView('preview')} className={`flex-1 flex flex-col items-center p-3 text-sm font-semibold ${activeMobileView === 'preview' ? 'text-primary' : 'text-gray-500'}`}>
-                    <Eye className="w-6 h-6" /><span>Anteprima</span>
+                    <Eye className="w-6 h-6" /><span>{t('Anteprima', 'Preview')}</span>
                 </button>
             </div>
         </div>

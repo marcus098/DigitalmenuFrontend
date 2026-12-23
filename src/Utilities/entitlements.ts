@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router';
 import { clientInstance, instance } from './api';
+import { tr } from '../uiLang';
 
 /** Moduli vendibili (stessi nomi del backend, AppModule). */
 export type AppModule = 'SALA' | 'ONLINE' | 'LOYALTY' | 'AI';
@@ -8,25 +9,26 @@ export type PlanCode = 'FREE' | 'SALA' | 'COMPLETO' | 'CUSTOM';
 
 export const ALL_MODULES: AppModule[] = ['SALA', 'ONLINE', 'LOYALTY', 'AI'];
 
+// Getter: il testo segue la lingua dell'interfaccia al momento della lettura
 export const MODULE_LABELS: Record<AppModule, string> = {
-    SALA: 'Sala',
-    ONLINE: 'Online',
-    LOYALTY: 'Tessere fedeltà',
-    AI: 'AI',
+    get SALA() { return tr('Sala', 'Sala'); },
+    get ONLINE() { return tr('Online', 'Online'); },
+    get LOYALTY() { return tr('Tessere fedeltà', 'Loyalty cards'); },
+    get AI() { return tr('AI', 'AI'); },
 };
 
 export const MODULE_DESCRIPTIONS: Record<AppModule, string> = {
-    SALA: 'Tavoli, ordini al tavolo, cassa, camerieri, stampanti e app di sala.',
-    ONLINE: 'Pagamenti online, prenotazioni, asporto e consegne a domicilio.',
-    LOYALTY: 'Tessere fedeltà a punti per i tuoi clienti.',
-    AI: 'Riepiloghi, consigli sul menu e testi scritti dall’AI.',
+    get SALA() { return tr('Tavoli, ordini al tavolo, cassa, camerieri, stampanti e app di sala.', 'Tables, table ordering, till, waiters, printers and the floor app.'); },
+    get ONLINE() { return tr('Pagamenti online, prenotazioni, asporto e consegne a domicilio.', 'Online payments, reservations, takeaway and home delivery.'); },
+    get LOYALTY() { return tr('Tessere fedeltà a punti per i tuoi clienti.', 'Points-based loyalty cards for your customers.'); },
+    get AI() { return tr('Riepiloghi, consigli sul menu e testi scritti dall’AI.', 'Summaries, menu tips and AI-written copy.'); },
 };
 
 export const PLAN_LABELS: Record<PlanCode, string> = {
-    FREE: 'Gratuito',
-    SALA: 'Sala',
-    COMPLETO: 'Completo',
-    CUSTOM: 'Su misura',
+    get FREE() { return tr('Gratuito', 'Free'); },
+    get SALA() { return tr('Sala', 'Sala'); },
+    get COMPLETO() { return tr('Completo', 'Complete'); },
+    get CUSTOM() { return tr('Su misura', 'Custom'); },
 };
 
 export interface Entitlements {

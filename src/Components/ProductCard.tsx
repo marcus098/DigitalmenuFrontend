@@ -9,6 +9,7 @@ import { useParams } from "react-router";
 import PillToggle from "./Dashboard/PillToggle";
 import {useLoginContext} from "../Context/LoginContext";
 import VariantAvailabilityPanel from "./Dashboard/VariantAvailabilityPanel";
+import { useT } from "../uiLang";
 
 interface ProductCardProps {
     provided: DraggableProvided;
@@ -30,6 +31,7 @@ const ProductCard: React.FC<ProductCardProps> = ({
     const { ingredientsMap } = useData();
     const { checkVariable } = useLoginContext()
     const isAdmin = checkVariable(IS_ADMIN)
+    const t = useT();
 
     return (
         <div
@@ -64,23 +66,23 @@ const ProductCard: React.FC<ProductCardProps> = ({
             {/* Sezione 2: Azioni e Disponibilità */}
             <div className="px-4 pb-4 space-y-4 border-t border-gray-100 pt-4">
                 <PillToggle
-                    label="Disponibile"
+                    label={t("Disponibile", "Available")}
                     enabled={product.available}
                     onChange={(value) => handleToggleAvailability(product.id, value)}
                 />
                 {isAdmin && <div className="flex items-center justify-end space-x-2 pt-2">
                     <button
                         className="p-3 rounded-full text-gray-500 hover:bg-gray-100 hover:text-primary transition"
-                        title="Modifica"
-                        aria-label={`Modifica ${product.name}`}
+                        title={t("Modifica", "Edit")}
+                        aria-label={t(`Modifica ${product.name}`, `Edit ${product.name}`)}
                         onClick={() => navigateWithHistory((`/${localname}/Dashboard/product/${product.id}`) + (window.location.hash.replace('#', '').trim() !== "" ? window.location.hash : ""))}
                     >
                         <Pencil size={18} />
                     </button>
                     <button
                         className="p-3 rounded-full text-gray-500 hover:bg-red-50 hover:text-red-500 transition"
-                        title="Elimina"
-                        aria-label={`Elimina ${product.name}`}
+                        title={t("Elimina", "Delete")}
+                        aria-label={t(`Elimina ${product.name}`, `Delete ${product.name}`)}
                         onClick={() => deleteProduct(product.name, product.id)}
                     >
                         <Trash2 size={18} />

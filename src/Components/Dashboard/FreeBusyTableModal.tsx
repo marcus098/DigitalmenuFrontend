@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { XMarkIcon } from '@heroicons/react/24/solid';
 import {Table} from "../../Dashboard/Pages/TablesPage";
 import {tableLabel} from "../../Dashboard/tableLabel";
+import {useT} from "../../uiLang";
 
 interface FreeBusyTableModalProps {
     table: Table;
@@ -13,6 +14,7 @@ interface FreeBusyTableModalProps {
 const FreeBusyTableModal: React.FC<FreeBusyTableModalProps> = ({ table, onClose, onSave }) => {
     // State to manage the 'busy' status locally
     const [isBusy, setIsBusy] = useState<boolean>(table.busy);
+    const t = useT();
     // State to manage seats when marking a table as busy
     const [seatsToOccupy, setSeatsToOccupy] = useState<number>(table.seats && table.seats > 0 ? table.seats : 1); // Default to 1 seat if free
 
@@ -33,7 +35,7 @@ const FreeBusyTableModal: React.FC<FreeBusyTableModalProps> = ({ table, onClose,
             onClose();
         } else {
             // Optionally, add some user feedback here if seatsToOccupy is not valid
-            alert("Il numero di posti deve essere almeno 1.");
+            alert(t("Il numero di posti deve essere almeno 1.", "The number of seats must be at least 1."));
         }
     };
 
@@ -42,9 +44,9 @@ const FreeBusyTableModal: React.FC<FreeBusyTableModalProps> = ({ table, onClose,
             <div className="bg-white rounded-2xl shadow-2xl p-8 max-w-md w-full">
                 <div className="flex justify-between items-center mb-6">
                     <h2 className="text-2xl font-bold text-gray-800">
-                        {table.busy ? `Libera ${tableLabel(table.name)}` : `Occupa ${tableLabel(table.name)}`}
+                        {table.busy ? t(`Libera ${tableLabel(table.name)}`, `Free ${tableLabel(table.name)}`) : t(`Occupa ${tableLabel(table.name)}`, `Occupy ${tableLabel(table.name)}`)}
                     </h2>
-                    <button onClick={onClose} aria-label="Chiudi" className="text-gray-400 hover:text-gray-600">
+                    <button onClick={onClose} aria-label={t("Chiudi", "Close")} className="text-gray-400 hover:text-gray-600">
                         <XMarkIcon className="w-7 h-7" />
                     </button>
                 </div>
@@ -54,12 +56,12 @@ const FreeBusyTableModal: React.FC<FreeBusyTableModalProps> = ({ table, onClose,
                     // If the table is busy, show option to free it
                     <div>
                         <p className="text-lg text-gray-700 mb-6">
-                            Sei sicuro di voler liberare il tavolo <span className="font-semibold">{table.name}</span>?
+                            {t("Sei sicuro di voler liberare il tavolo", "Are you sure you want to free table")} <span className="font-semibold">{table.name}</span>?
                         </p>
                         <div className="flex justify-end gap-4">
-                            <button onClick={onClose} className="btn-secondary">Annulla</button>
+                            <button onClick={onClose} className="btn-secondary">{t("Annulla", "Cancel")}</button>
                             <button onClick={handleConfirmFreeTable} className="btn-primary-danger">
-                                Sì, Libera Tavolo
+                                {t("Sì, Libera Tavolo", "Yes, Free Table")}
                             </button>
                         </div>
                     </div>
@@ -68,7 +70,7 @@ const FreeBusyTableModal: React.FC<FreeBusyTableModalProps> = ({ table, onClose,
                     <div className="space-y-4">
                         <div>
                             <label htmlFor="seatsToOccupy" className="block text-sm font-medium text-gray-700 mb-1">
-                                Numero di Posti da Occupare
+                                {t("Numero di Posti da Occupare", "Number of Seats to Occupy")}
                             </label>
                             <input
                                 id="seatsToOccupy"
@@ -80,9 +82,9 @@ const FreeBusyTableModal: React.FC<FreeBusyTableModalProps> = ({ table, onClose,
                             />
                         </div>
                         <div className="flex justify-end gap-4 mt-8">
-                            <button onClick={onClose} className="btn-secondary">Annulla</button>
+                            <button onClick={onClose} className="btn-secondary">{t("Annulla", "Cancel")}</button>
                             <button onClick={handleOccupyTable} className="btn-primary">
-                                Occupa Tavolo
+                                {t("Occupa Tavolo", "Occupy Table")}
                             </button>
                         </div>
                     </div>

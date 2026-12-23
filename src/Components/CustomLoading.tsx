@@ -1,5 +1,6 @@
 import React from 'react';
 import { DotLottieReact } from '@lottiefiles/dotlottie-react';
+import { useT } from '../uiLang';
 
 interface CustomLoadingProps {
     isFullPage?: boolean; // Se true, il loading coprirà tutta la pagina
@@ -11,8 +12,9 @@ const CustomLoading: React.FC<CustomLoadingProps> = ({
                                                          isFullPage = false,
                                                          isTransparent = false,
                                                          //message = 'Cooking something delicious...',
-                                                        message = "Preparando qualcosa di delizioso..."
+                                                        message
                                                      }) => {
+    const t = useT();
     // Determina le classi per lo sfondo
     const containerClasses = `
         fixed inset-0 z-50
@@ -35,7 +37,7 @@ const CustomLoading: React.FC<CustomLoadingProps> = ({
                     autoplay
                     style={{ width: 150, height: 150 }}
                 />
-                <span className="mt-4 text-center">{message}</span>
+                <span className="mt-4 text-center">{message ?? t("Preparando qualcosa di delizioso...", "Cooking up something delicious...")}</span>
             </div>
         </div>
     );

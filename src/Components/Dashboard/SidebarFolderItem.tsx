@@ -2,7 +2,8 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import { FolderIcon, EllipsisVerticalIcon, PencilIcon, TrashIcon } from '@heroicons/react/24/solid';
-import { FolderDto } from "../../types"; // Assicurati che il percorso a types sia corretto
+import { FolderDto } from "../../types";
+import { useT } from "../../uiLang"; // Assicurati che il percorso a types sia corretto
 
 interface SidebarFolderItemProps {
     folder: FolderDto;
@@ -14,6 +15,7 @@ interface SidebarFolderItemProps {
 
 export const SidebarFolderItem: React.FC<SidebarFolderItemProps> = ({ folder, isActive, onSelect, onRename, onDelete }) => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
+    const t = useT();
     const [isRenaming, setIsRenaming] = useState(false);
     const [newName, setNewName] = useState(folder.name);
 
@@ -52,7 +54,7 @@ export const SidebarFolderItem: React.FC<SidebarFolderItemProps> = ({ folder, is
 
     const handleDeleteClick = (e: React.MouseEvent) => {
         e.stopPropagation();
-        if (window.confirm(`Sei sicuro di voler eliminare la cartella "${folder.name}"?`)) {
+        if (window.confirm(t(`Sei sicuro di voler eliminare la cartella "${folder.name}"?`, `Are you sure you want to delete the folder "${folder.name}"?`))) {
             onDelete(folder.id);
         }
         setIsMenuOpen(false);
@@ -108,7 +110,7 @@ export const SidebarFolderItem: React.FC<SidebarFolderItemProps> = ({ folder, is
             <div ref={menuRef} className="relative flex-shrink-0">
                 <button
                     onClick={handleMenuToggle}
-                    aria-label="Altre azioni"
+                    aria-label={t("Altre azioni", "More actions")}
                     className={`p-1 rounded-full text-gray-400 hover:bg-gray-200 hover:text-gray-700 ${!isMenuOpen && 'opacity-0 group-hover:opacity-100'}`}
                 >
                     <EllipsisVerticalIcon className="w-5 h-5" />
@@ -121,13 +123,13 @@ export const SidebarFolderItem: React.FC<SidebarFolderItemProps> = ({ folder, is
                             <li>
                                 <button onClick={handleRenameClick} className="w-full text-left flex items-center gap-3 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
                                     <PencilIcon className="w-4 h-4"/>
-                                    Rinomina
+                                    {t("Rinomina", "Rename")}
                                 </button>
                             </li>
                             <li>
                                 <button onClick={handleDeleteClick} className="w-full text-left flex items-center gap-3 px-4 py-2 text-sm text-red-600 hover:bg-red-50">
                                     <TrashIcon className="w-4 h-4"/>
-                                    Elimina
+                                    {t("Elimina", "Delete")}
                                 </button>
                             </li>
                         </ul>

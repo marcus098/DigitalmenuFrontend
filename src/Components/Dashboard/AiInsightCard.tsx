@@ -2,6 +2,7 @@ import React from "react";
 import { Sparkles, RefreshCw, TrendingUp, TrendingDown, Minus, Loader2, AlertCircle, Inbox } from "lucide-react";
 import { AiHighlight, AiInsight } from "../../types";
 import { localIsoDate, localIsoDatePlusDays } from "../../Utilities/dates";
+import { getUiLang, tr, useT } from "../../uiLang";
 
 interface AiInsightCardProps {
     title: string
@@ -28,20 +29,21 @@ const parseDate = (iso: string): Date => {
 export const formatAiPeriod = (from: string, to: string): string => {
     if (!from) return "";
     const f = parseDate(from);
+    const locale = getUiLang() === "en" ? "en-GB" : "it-IT";
     if (!to || from === to) {
-        const label = f.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" });
-        if (from === localIsoDatePlusDays(-1)) return `ieri, ${label}`;
-        if (from === localIsoDate()) return `oggi, ${label}`;
+        const label = f.toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" });
+        if (from === localIsoDatePlusDays(-1)) return tr(`ieri, ${label}`, `yesterday, ${label}`);
+        if (from === localIsoDate()) return tr(`oggi, ${label}`, `today, ${label}`);
         return label;
     }
     const t = parseDate(to);
     const sameYear = f.getFullYear() === t.getFullYear();
     const yearSuffix = t.getFullYear() !== new Date().getFullYear() ? ` ${t.getFullYear()}` : "";
     if (sameYear && f.getMonth() === t.getMonth()) {
-        return `${f.getDate()}–${t.getDate()} ${t.toLocaleDateString("it-IT", { month: "long" })}${yearSuffix}`;
+        return `${f.getDate()}–${t.getDate()} ${t.toLocaleDateString(locale, { month: "long" })}${yearSuffix}`;
     }
-    const fromLabel = f.toLocaleDateString("it-IT", sameYear ? { day: "numeric", month: "long" } : { day: "numeric", month: "long", year: "numeric" });
-    const toLabel = t.toLocaleDateString("it-IT", { day: "numeric", month: "long" });
+    const fromLabel = f.toLocaleDateString(locale, sameYear ? { day: "numeric", month: "long" } : { day: "numeric", month: "long", year: "numeric" });
+    const toLabel = t.toLocaleDateString(locale, { day: "numeric", month: "long" });
     return `${fromLabel} – ${toLabel}${sameYear ? yearSuffix : ` ${t.getFullYear()}`}`;
 };
 
@@ -98,6 +100,7 @@ const AiInsightCard: React.FC<AiInsightCardProps> = ({
     title, insight, loading, error, refreshing, pollTimedOut, onRefresh, onReload, className = "",
 }) => {
     const status = insight?.status;
+    const t = useT();
     const period = insight ? formatAiPeriod(insight.periodFrom, insight.periodTo) : "";
 
     const refreshButton = (label: string, primary = false) => (
@@ -116,46 +119,46 @@ const AiInsightCard: React.FC<AiInsightCardProps> = ({
     if (loading && !insight) {
         body = (
             <div className="flex items-center gap-2 text-sm text-gray-400 py-6 justify-center">
-                <Loader2 className="w-4 h-4 animate-spin" /> Caricamento…
+                <Loader2 className="w-4 h-4 animate-spin" /> {t("Caricamento…", "Loading…")}
             </div>
         );
     } else if (!insight) {
         body = (
             <div className="flex flex-col items-center text-center gap-3 py-6">
                 <Sparkles className="w-8 h-8 text-gray-300" />
-                <p className="text-sm text-gray-500">Il riepilogo sarà pronto domattina</p>
-                {refreshButton("Genera ora", true)}
+                <p className="text-sm text-gray-500">{t("Il riepilogo sarà pronto domattina", "The summary will be ready tomorrow morning")}</p>
+                {refreshButton(t("Genera ora", "Generate now"), true)}
             </div>
         );
     } else if (status === "PENDING") {
         body = pollTimedOut ? (
             <div className="flex flex-col items-center text-center gap-3 py-6">
-                <p className="text-sm text-gray-500">Ci sta mettendo più del previsto. Riprova tra qualche minuto.</p>
+                <p className="text-sm text-gray-500">{t("Ci sta mettendo più del previsto. Riprova tra qualche minuto.", "This is taking longer than expected. Try again in a few minutes.")}</p>
                 {onReload && (
                     <button type="button" onClick={onReload} className={`${smallBtn} text-gray-500 hover:text-gray-800 hover:bg-gray-100`}>
-                        <RefreshCw className="w-3.5 h-3.5" /> Ricarica
+                        <RefreshCw className="w-3.5 h-3.5" /> {t("Ricarica", "Reload")}
                     </button>
                 )}
             </div>
         ) : (
             <div className="flex items-center gap-2 text-sm text-gray-500 py-6 justify-center text-center">
                 <Loader2 className="w-4 h-4 animate-spin text-primary-500 shrink-0" />
-                AxiomAI sta preparando il riepilogo…
+                {t("AxiomAI sta preparando il riepilogo…", "AxiomAI is preparing the summary…")}
             </div>
         );
     } else if (status === "NO_DATA") {
         body = (
             <div className="flex flex-col items-center text-center gap-2 py-6">
                 <Inbox className="w-8 h-8 text-gray-300" />
-                <p className="text-sm text-gray-500">Nessun ordine completato nel periodo</p>
+                <p className="text-sm text-gray-500">{t("Nessun ordine completato nel periodo", "No completed orders in this period")}</p>
             </div>
         );
     } else if (status === "FAILED") {
         body = (
             <div className="flex flex-col items-center text-center gap-3 py-6">
                 <AlertCircle className="w-8 h-8 text-rose-300" />
-                <p className="text-sm text-gray-500">{insight.text || "Non è stato possibile preparare il riepilogo."}</p>
-                {refreshButton("Riprova", true)}
+                <p className="text-sm text-gray-500">{insight.text || t("Non è stato possibile preparare il riepilogo.", "The summary couldn't be prepared.")}</p>
+                {refreshButton(t("Riprova", "Retry"), true)}
             </div>
         );
     } else {
@@ -179,14 +182,14 @@ const AiInsightCard: React.FC<AiInsightCardProps> = ({
                         <h2 className="text-sm font-bold uppercase tracking-wider text-gray-400">{title}</h2>
                         {insight?.aiGenerated && status === "READY" && (
                             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-violet-50 text-violet-600 text-[10px] font-bold"
-                                  title="Testo scritto dall'assistente AI a partire dai numeri del locale">
+                                  title={t("Testo scritto dall'assistente AI a partire dai numeri del locale", "Text written by the AI assistant from the venue's figures")}>
                                 <Sparkles className="w-3 h-3" /> AxiomAI
                             </span>
                         )}
                     </div>
                     {period && <p className="text-xs text-gray-400 mt-0.5">{period}</p>}
                 </div>
-                {status === "READY" && <div className="shrink-0">{refreshButton("Aggiorna")}</div>}
+                {status === "READY" && <div className="shrink-0">{refreshButton(t("Aggiorna", "Refresh"))}</div>}
             </div>
             {error && (
                 <p className="mb-3 text-xs font-medium text-amber-700 bg-amber-50 border border-amber-100 rounded-lg px-3 py-2">{error}</p>

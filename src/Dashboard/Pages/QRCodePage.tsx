@@ -6,6 +6,7 @@ import { EslConfigDto } from '../../types';
 import { escapeHtml } from '../../Utilities/Utilities';
 import { getEslConfigsApi, saveEslConfigApi, deleteEslConfigApi, pushEslTagApi } from '../../Utilities/api';
 import { useNotification } from '../../Context/NotificationContext';
+import { useT } from '../../uiLang';
 
 /**
  * Indirizzo pubblico del menu usato nei QR. REACT_APP_URL se configurato; se manca (o è vuoto)
@@ -25,6 +26,7 @@ const QRCodePage: React.FC = () => {
     const { tablesMap } = useData();
     const { user } = useLoginContext();
     const { addNotification } = useNotification();
+    const t = useT();
     const localname = user?.localname ?? '';
     const baseUrl = qrBaseUrl();
     // Tutti i tavoli (liberi e occupati), in ordine di nome: "Tavolo 2" prima di "Tavolo 10"
@@ -62,10 +64,10 @@ const QRCodePage: React.FC = () => {
         if (r.success && r.data) {
             const cfg: EslConfigDto = (r.data as any).data ?? r.data;
             setEslConfigs(prev => new Map(prev).set(tableId, cfg));
-            addNotification({ type: 'success', message: 'Configurazione ESL salvata' });
+            addNotification({ type: 'success', message: t('Configurazione ESL salvata', 'ESL configuration saved') });
             setExpandedEsl(null);
         } else {
-            addNotification({ type: 'error', message: 'Errore salvataggio ESL' });
+            addNotification({ type: 'error', message: t('Errore salvataggio ESL', 'Error saving ESL') });
         }
     };
 
@@ -74,27 +76,27 @@ const QRCodePage: React.FC = () => {
         const r = await pushEslTagApi(tableId);
         setEslPushing(null);
         const ok = r.success && ((r.data as any)?.data?.success ?? (r.data as any)?.success);
-        addNotification({ type: ok ? 'success' : 'error', message: ok ? 'QR inviato al tag e-ink!' : 'Errore invio al tag. Verifica la connessione AP.' });
+        addNotification({ type: ok ? 'success' : 'error', message: ok ? t('QR inviato al tag e-ink!', 'QR sent to the e-ink tag!') : t('Errore invio al tag. Verifica la connessione AP.', 'Error sending to the tag. Check the AP connection.') });
     };
 
     const removeEsl = async (tableId: number) => {
         await deleteEslConfigApi(tableId);
         setEslConfigs(prev => { const m = new Map(prev); m.delete(tableId); return m; });
-        addNotification({ type: 'success', message: 'Config ESL rimossa' });
+        addNotification({ type: 'success', message: t('Config ESL rimossa', 'ESL config removed') });
     };
 
     return (
         <div className="container mx-auto p-6 max-w-4xl">
-            <h1 className="text-3xl font-bold mb-1">QR Code Tavoli</h1>
-            <p className="text-zinc-500 mb-2 text-sm">Ogni QR code reindirizza al menù con il tavolo già associato.</p>
+            <h1 className="text-3xl font-bold mb-1">{t("QR Code Tavoli", "Table QR Codes")}</h1>
+            <p className="text-zinc-500 mb-2 text-sm">{t("Ogni QR code reindirizza al menù con il tavolo già associato.", "Each QR code opens the menu with the table already linked.")}</p>
             <p className="text-zinc-400 mb-8 text-xs">
-                <span className="font-semibold text-amber-600">E-Ink:</span> espandi il pannello ESL di un tavolo per associare il MAC del tag OpenEPaperLink — il QR verrà inviato automaticamente ogni volta che il tavolo viene occupato.
+                <span className="font-semibold text-amber-600">E-Ink:</span> {t("espandi il pannello ESL di un tavolo per associare il MAC del tag OpenEPaperLink — il QR verrà inviato automaticamente ogni volta che il tavolo viene occupato.", "expand a table's ESL panel to link the MAC of the OpenEPaperLink tag — the QR will be sent automatically every time the table is seated.")}
             </p>
 
             {tables.length === 0 ? (
                 <div className="text-center py-16 text-zinc-400">
-                    <p className="text-lg font-semibold">Nessun tavolo configurato.</p>
-                    <p className="mt-1 text-sm">Aggiungi i tavoli dalla sezione Tavoli per generare i QR code.</p>
+                    <p className="text-lg font-semibold">{t("Nessun tavolo configurato.", "No tables set up.")}</p>
+                    <p className="mt-1 text-sm">{t("Aggiungi i tavoli dalla sezione Tavoli per generare i QR code.", "Add tables from the Tables section to generate QR codes.")}</p>
                 </div>
             ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -131,7 +133,7 @@ const QRCodePage: React.FC = () => {
                                         }}
                                         className="mt-3 text-xs text-amber-600 font-semibold hover:underline"
                                     >
-                                        Stampa
+                                        {t("Stampa", "Print")}
                                     </button>
                                 </div>
 
@@ -141,14 +143,14 @@ const QRCodePage: React.FC = () => {
                                         onClick={() => openEsl(table.id)}
                                         className="w-full flex items-center justify-between px-4 py-2.5 text-xs font-semibold text-zinc-500 hover:bg-zinc-50 transition-colors"
                                     >
-                                        <span>🏷️ Config E-Ink (ESL)</span>
+                                        <span>🏷️ {t("Config E-Ink (ESL)", "E-Ink config (ESL)")}</span>
                                         <span>{isExpanded ? '▲' : '▼'}</span>
                                     </button>
 
                                     {isExpanded && (
                                         <div className="px-4 pb-4 space-y-2 bg-zinc-50 border-t border-zinc-100">
                                             <div className="mt-2">
-                                                <label className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 block mb-1">MAC address tag</label>
+                                                <label className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 block mb-1">{t("MAC address tag", "Tag MAC address")}</label>
                                                 <input
                                                     type="text"
                                                     placeholder="AA:BB:CC:DD:EE:FF"
@@ -158,7 +160,7 @@ const QRCodePage: React.FC = () => {
                                                 />
                                             </div>
                                             <div>
-                                                <label className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 block mb-1">AP URL (lascia vuoto per default)</label>
+                                                <label className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 block mb-1">{t("AP URL (lascia vuoto per default)", "AP URL (leave empty for default)")}</label>
                                                 <input
                                                     type="text"
                                                     placeholder="http://192.168.1.50"
@@ -173,7 +175,7 @@ const QRCodePage: React.FC = () => {
                                                     disabled={eslSaving || !eslForm.mac.trim()}
                                                     className="flex-1 py-1.5 bg-amber-500 text-white text-xs font-bold rounded-lg hover:bg-amber-600 disabled:opacity-50 transition-colors"
                                                 >
-                                                    {eslSaving ? 'Salvando…' : 'Salva'}
+                                                    {eslSaving ? t('Salvando…', 'Saving…') : t('Salva', 'Save')}
                                                 </button>
                                                 {hasEsl && (
                                                     <>
@@ -182,7 +184,7 @@ const QRCodePage: React.FC = () => {
                                                             disabled={eslPushing === table.id}
                                                             className="flex-1 py-1.5 bg-blue-500 text-white text-xs font-bold rounded-lg hover:bg-blue-600 disabled:opacity-50 transition-colors"
                                                         >
-                                                            {eslPushing === table.id ? 'Invio…' : '📡 Invia QR'}
+                                                            {eslPushing === table.id ? t('Invio…', 'Sending…') : t('📡 Invia QR', '📡 Send QR')}
                                                         </button>
                                                         <button
                                                             onClick={() => removeEsl(table.id)}

@@ -1,4 +1,5 @@
 import React, {useState} from "react";
+import {useT} from "../../uiLang";
 
 interface ManageItemsModalProps {
     title: string;
@@ -15,6 +16,7 @@ const ManageItemsModal: React.FC<ManageItemsModalProps> = ({
                                                                onChange,
                                                                onClose,
                                                            }) => {
+    const t = useT();
     const [filter, setFilter] = useState("");
 
     const filteredOptions = () => {
@@ -40,7 +42,7 @@ const ManageItemsModal: React.FC<ManageItemsModalProps> = ({
                 <h2 className="text-xl font-bold mb-4">{title}</h2>
                 <input
                     type="text"
-                    placeholder="Filtra..."
+                    placeholder={t("Filtra...", "Filter...")}
                     value={filter}
                     onChange={(e) => setFilter(e.target.value)}
                     className="w-full mb-4 p-2 border rounded-md"
@@ -60,7 +62,7 @@ const ManageItemsModal: React.FC<ManageItemsModalProps> = ({
                     ))}
                 </div>
                 <button onClick={onClose} className="mt-4 bg-red-500 text-white px-4 py-2 rounded-md">
-                    Chiudi
+                    {t("Chiudi", "Close")}
                 </button>
             </div>
         </div>

@@ -9,6 +9,7 @@ import { AddCategory, UpdateCategory, LongInteger } from "../../types";
 import CustomLoading from "../../Components/CustomLoading";
 import PillToggle from "../../Components/Dashboard/PillToggle";
 import {useNotification} from "../../Context/NotificationContext"; // Riutilizziamo il nostro PillToggle!
+import { useT } from "../../uiLang";
 
 interface CategoryPageProps {
     isNew: boolean;
@@ -30,6 +31,7 @@ const CategoryPage: React.FC<CategoryPageProps> = ({ isNew }) => {
     const { idCategory, localname } = useParams();
     const {addNotification} = useNotification()
     const navigate = useNavigate()
+    const t = useT();
 
     // La logica degli useEffect rimane la stessa
     useEffect(() => {
@@ -78,14 +80,14 @@ const CategoryPage: React.FC<CategoryPageProps> = ({ isNew }) => {
 
         setMyLoading(false);
         if (success) {
-            addNotification({ message: `Categoria ${isNew ? 'creata' : 'aggiornata'}!`, type: "success" });
+            addNotification({ message: isNew ? t('Categoria creata!', 'Category created!') : t('Categoria aggiornata!', 'Category updated!'), type: "success" });
             if (andContinue) {
                 resetAll();
             } else {
                 handleNavigation(`/${localname}/Dashboard/Categories`);
             }
         } else {
-            addNotification({ message: "Errore durante il salvataggio.", type: "error" });
+            addNotification({ message: t("Errore durante il salvataggio.", "Error while saving."), type: "error" });
         }
     };
 
@@ -104,7 +106,7 @@ const CategoryPage: React.FC<CategoryPageProps> = ({ isNew }) => {
 
     return (
         <div className="p-4 md:p-6 bg-slate-50 min-h-screen">
-            {(myLoading || loading) && <CustomLoading isFullPage={true} isTransparent={true} message={"Salvataggio..."} />}
+            {(myLoading || loading) && <CustomLoading isFullPage={true} isTransparent={true} message={t("Salvataggio...", "Saving...")} />}
 
             {/* --- Action Bar Superiore --- */}
             <div className="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
@@ -112,10 +114,10 @@ const CategoryPage: React.FC<CategoryPageProps> = ({ isNew }) => {
                     <button onClick={() => handleNavigation(`/${localname}/Dashboard/Categories`)}
                             className="flex items-center gap-2 text-gray-500 hover:text-primary font-semibold transition-colors">
                         <ArrowLeft/>
-                        <span>Torna a Categorie</span>
+                        <span>{t("Torna a Categorie", "Back to Categories")}</span>
                     </button>
                     <h1 className="text-3xl font-bold text-gray-800 mt-1">
-                        {isNew ? "Nuova Categoria" : `Modifica: ${name}`}
+                        {isNew ? t("Nuova Categoria", "New Category") : t(`Modifica: ${name}`, `Edit: ${name}`)}
                     </h1>
                 </div>
                 {/* Pulsanti di salvataggio */}
@@ -126,13 +128,13 @@ const CategoryPage: React.FC<CategoryPageProps> = ({ isNew }) => {
                             <button onClick={() => handleSubmit(false)}
                                     className="btn-primary w-full md:w-auto flex items-center justify-center">
                                 <Save className="mr-2"/>
-                                <span>Salva e Chiudi</span>
+                                <span>{t("Salva e Chiudi", "Save and Close")}</span>
                             </button>
                             {/* Aggiunto 'flex items-center' e 'md:w-auto' */}
                             <button onClick={() => handleSubmit(true)}
                                     className="btn-secondary w-full md:w-auto flex items-center justify-center">
                                 <Plus className="mr-2"/>
-                                <span>Salva e Continua</span>
+                                <span>{t("Salva e Continua", "Save and Continue")}</span>
                             </button>
                         </>
                     ) : (
@@ -140,7 +142,7 @@ const CategoryPage: React.FC<CategoryPageProps> = ({ isNew }) => {
                         <button onClick={() => handleSubmit(false)}
                                 className="btn-primary w-full md:w-auto flex items-center justify-center">
                             <Save className="mr-2"/>
-                            <span>Salva Modifiche</span>
+                            <span>{t("Salva Modifiche", "Save Changes")}</span>
                         </button>
                     )}
                 </div>
@@ -153,18 +155,16 @@ const CategoryPage: React.FC<CategoryPageProps> = ({ isNew }) => {
                 <div className="lg:col-span-2 bg-white p-6 rounded-xl shadow-lg">
                     <div className="space-y-6">
                         <div>
-                            <label htmlFor="category-name" className="block text-sm font-medium text-gray-700 mb-1">Nome
-                                Categoria</label>
+                            <label htmlFor="category-name" className="block text-sm font-medium text-gray-700 mb-1">{t("Nome Categoria", "Category Name")}</label>
                             <input type="text" id="category-name" value={name} onChange={(e) => setName(e.target.value)}
-                                   className="input-style" placeholder="Es. Pizze Rosse, Birre Artigianali..."/>
+                                   className="input-style" placeholder={t("Es. Pizze Rosse, Birre Artigianali...", "E.g. Red Pizzas, Craft Beers...")}/>
                         </div>
                         <div>
                             <label htmlFor="category-description"
-                                   className="block text-sm font-medium text-gray-700 mb-1">Descrizione
-                                (opzionale)</label>
+                                   className="block text-sm font-medium text-gray-700 mb-1">{t("Descrizione (opzionale)", "Description (optional)")}</label>
                             <textarea id="category-description" value={description}
                                       onChange={(e) => setDescription(e.target.value)}
-                                      rows={4} className="input-style" placeholder="Una breve descrizione della categoria..."/>
+                                      rows={4} className="input-style" placeholder={t("Una breve descrizione della categoria...", "A short description of the category...")}/>
                         </div>
                     </div>
                 </div>
@@ -172,28 +172,28 @@ const CategoryPage: React.FC<CategoryPageProps> = ({ isNew }) => {
                 {/* Colonna Destra: Metadati e Impostazioni */}
                 <div className="lg:col-span-1 space-y-6">
                     <div className="bg-white p-6 rounded-xl shadow-lg">
-                        <h3 className="text-lg font-semibold text-gray-800 mb-4">Immagine</h3>
+                        <h3 className="text-lg font-semibold text-gray-800 mb-4">{t("Immagine", "Image")}</h3>
                         <input id="imageUploadInput" type="file" accept="image/*" onChange={handleImageUpload} className="hidden" />
                         <div onClick={() => document.getElementById("imageUploadInput")?.click()}
                              className="w-full aspect-video bg-slate-100 rounded-lg flex items-center justify-center overflow-hidden cursor-pointer border-2 border-dashed border-gray-300 hover:border-primary transition-colors group">
                             {image ? (
-                                <img src={file ? image : process.env.REACT_APP_BUCKET_URL + image} alt="Anteprima categoria" className="w-full h-full object-cover" />
+                                <img src={file ? image : process.env.REACT_APP_BUCKET_URL + image} alt={t("Anteprima categoria", "Category preview")} className="w-full h-full object-cover" />
                             ) : (
                                 <div className="text-center text-gray-500">
                                     <Camera className="w-12 h-12 mx-auto text-gray-400 group-hover:text-primary transition-colors" />
-                                    <p className="mt-2 text-sm font-semibold">Carica Immagine</p>
+                                    <p className="mt-2 text-sm font-semibold">{t("Carica Immagine", "Upload Image")}</p>
                                 </div>
                             )}
                         </div>
                     </div>
                     <div className="bg-white p-6 rounded-xl shadow-lg">
-                        <h3 className="text-lg font-semibold text-gray-800 mb-4">Stato</h3>
+                        <h3 className="text-lg font-semibold text-gray-800 mb-4">{t("Stato", "Status")}</h3>
                         <PillToggle
-                            label="Visibilità Categoria"
+                            label={t("Visibilità Categoria", "Category Visibility")}
                             enabled={available}
                             onChange={setAvailable}
                         />
-                        <p className="text-xs text-gray-500 mt-2">Se disabilitata, la categoria e i suoi prodotti non saranno visibili ai clienti.</p>
+                        <p className="text-xs text-gray-500 mt-2">{t("Se disabilitata, la categoria e i suoi prodotti non saranno visibili ai clienti.", "If disabled, the category and its products won't be visible to guests.")}</p>
                     </div>
                 </div>
 

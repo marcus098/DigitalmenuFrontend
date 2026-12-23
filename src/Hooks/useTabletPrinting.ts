@@ -4,6 +4,7 @@ import {useNotification} from '../Context/NotificationContext';
 import {IS_ADMIN, IS_WAITER} from '../types';
 import {getTabletStatusApi, TabletStatus} from '../Utilities/printApi';
 import {clearCached, isAndroid, prefetch, printCached, printWhenReady, ticketKey} from '../Utilities/rawbt';
+import {tr, useT} from '../uiLang';
 
 // Stato caricato una volta per agency (per sessione); invalidato da PrintersPage dopo modifiche.
 const statusCache = new Map<number, TabletStatus>();
@@ -22,6 +23,7 @@ export function useTabletPrinting() {
     const loginCtx = useContext(LoginContext);
     const user = loginCtx?.user;
     const {addNotification} = useNotification();
+    const t = useT();
     const idAgency = user?.idAgency;
     const allowed = !!user && !!loginCtx && (loginCtx.checkVariable(IS_ADMIN) || loginCtx.checkVariable(IS_WAITER));
 
@@ -50,7 +52,7 @@ export function useTabletPrinting() {
     const configured = !!status?.enabled;
     const tabletPrintEnabled = configured && android;
     const unavailableReason = configured && !android
-        ? "La stampa dal tablet funziona solo da Chrome su Android (app RawBT): da questo dispositivo non verrà stampato nulla."
+        ? t("La stampa dal tablet funziona solo da Chrome su Android (app RawBT): da questo dispositivo non verrà stampato nulla.", "Tablet printing only works from Chrome on Android (RawBT app): nothing will be printed from this device.")
         : null;
 
     // Suggerimento mostrato una sola volta per utente e locale (la chiusura si ricorda su questo dispositivo)
@@ -91,13 +93,13 @@ export function useTabletPrinting() {
                     break;
                 }
                 setPendingFor(comandId, true);
-                addNotification({message: "Stampa pronta: tocca \"Tocca per stampare\" sulla comanda", type: 'warning'});
+                addNotification({message: tr("Stampa pronta: tocca \"Tocca per stampare\" sulla comanda", "Print ready: tap \"Tap to print\" on the ticket"), type: 'warning'});
                 break;
             case 'empty':
-                if (reprint) addNotification({message: "Nessun prodotto da stampare sulle stampanti tablet", type: 'info'});
+                if (reprint) addNotification({message: tr("Nessun prodotto da stampare sulle stampanti tablet", "No items to print on the tablet printers"), type: 'info'});
                 break;
             case 'error':
-                addNotification({message: res.message || "Errore stampa dal tablet", type: 'error'});
+                addNotification({message: res.message || tr("Errore stampa dal tablet", "Tablet printing error"), type: 'error'});
                 break;
             case 'printed':
                 setPendingFor(comandId, false);
@@ -111,7 +113,7 @@ export function useTabletPrinting() {
     const printPending = useCallback((comandId: string) => {
         const printed = printCached(ticketKey(comandId, false)) || printCached(ticketKey(comandId, true));
         setPendingFor(comandId, false);
-        if (!printed) addNotification({message: "Stampa scaduta: usa Ristampa", type: 'error'});
+        if (!printed) addNotification({message: tr("Stampa scaduta: usa Ristampa", "Print expired: use Reprint"), type: 'error'});
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 

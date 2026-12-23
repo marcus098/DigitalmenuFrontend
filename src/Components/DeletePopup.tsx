@@ -1,4 +1,5 @@
 import React, {useEffect, useState} from "react";
+import { useT } from "../uiLang";
 
 interface DeletePopupProps {
     itemName: string;
@@ -8,6 +9,7 @@ interface DeletePopupProps {
 
 const DeletePopup: React.FC<DeletePopupProps> = ({ itemName, onConfirm, onCancel }) => {
     const [message, setMessage] = useState<any>(<></>)
+    const t = useT();
 
     useEffect(() => {
         checkMessage()
@@ -15,22 +17,22 @@ const DeletePopup: React.FC<DeletePopupProps> = ({ itemName, onConfirm, onCancel
 
     useEffect(() => {
         checkMessage()
-    }, [itemName]);
+    }, [itemName, t]);
 
     const checkMessage = () => {
         let tmp = <></>
         switch(itemName){
             case "free_table":
-                tmp = <>Sono presenti delle comande non ancora completate<br/> Modificare lo stato in Completate?</>
+                tmp = <>{t("Sono presenti delle comande non ancora completate", "There are tickets not yet completed")}<br/> {t("Modificare lo stato in Completate?", "Change their status to Completed?")}</>
                 break
             case "free_categories":
-                tmp = <>Sono presenti dei prodotti nella categoria<br/> Procedendo verrano eliminati</>
+                tmp = <>{t("Sono presenti dei prodotti nella categoria", "There are products in this category")}<br/> {t("Procedendo verrano eliminati", "Continuing will delete them")}</>
                 break
             case "free_ingredients":
-                tmp = <>L'ingrediente viene usato in alcuni prodotti<br/> Procedendo verrano rimossi anche dai prodotti</>
+                tmp = <>{t("L'ingrediente viene usato in alcuni prodotti", "This ingredient is used in some products")}<br/> {t("Procedendo verrano rimossi anche dai prodotti", "Continuing will also remove it from those products")}</>
                 break
             default:
-                tmp = <>Sei sicuro di voler eliminare {itemName}?</>
+                tmp = <>{t(`Sei sicuro di voler eliminare ${itemName}?`, `Are you sure you want to delete ${itemName}?`)}</>
                 break
         }
         setMessage(tmp)
@@ -65,13 +67,13 @@ const DeletePopup: React.FC<DeletePopupProps> = ({ itemName, onConfirm, onCancel
                             onClick={onConfirm}
                             className="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition"
                         >
-                            Conferma
+                            {t("Conferma", "Confirm")}
                         </button>
                         <button
                             onClick={onCancel}
                             className="bg-gray-300 text-gray-800 px-4 py-2 rounded-lg hover:bg-gray-400 transition"
                         >
-                            Annulla
+                            {t("Annulla", "Cancel")}
                         </button>
                     </div>
                 </div>

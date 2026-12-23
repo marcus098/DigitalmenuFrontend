@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useInView, useReducedMotion } from 'framer-motion';
 import { Pause, Play } from 'lucide-react';
 import { AiCard, KitchenCard, OrderCard, PayCard, QrCard } from './AppCards';
+import { type Lang, useLang } from './lang';
 
 /*
  * "Una sera, dall'ordine al conto": cinque foto reali dello stesso locale con la scheda
@@ -65,9 +66,48 @@ const SCENES: Scene[] = [
     },
 ];
 
+/** Testi in inglese, per id della scena (gli orari restano quelli, in formato 24 h). */
+const SCENES_EN: Record<string, Pick<Scene, 'title' | 'text' | 'alt'>> = {
+    qr: {
+        title: 'The table orders',
+        text: 'Scan the QR on the table, choose, order. Coming soon: a small e-ink screen with a QR that changes for every guest.',
+        alt: 'A guest at the table browses the menu on her phone next to the small e-ink screen with the QR',
+    },
+    sala: {
+        title: 'The floor knows straight away',
+        text: 'The order lands in DineUp Sala, the waiter app, with extras and notes already written.',
+        alt: 'A waitress on the floor checks a new order on her phone',
+    },
+    cucina: {
+        title: 'The kitchen prints by itself',
+        text: 'The ticket comes out of the right station’s printer. No notes to copy out by hand.',
+        alt: 'A kitchen ticket printer at the pass, with dishes ready and the chef at the stove',
+    },
+    cassa: {
+        title: 'The bill is settled at the table',
+        text: 'Contactless, straight to the venue’s own Stripe or SumUp account. Loyalty points are added automatically.',
+        alt: 'A smiling guest pays by contactless card on the waitress’s terminal',
+    },
+    mattina: {
+        title: 'The morning after',
+        text: 'With your first coffee, AxiomAI tells you how it went and what to change for tonight.',
+        alt: 'The owner, in the still-empty venue, reads the summary on the phone over a coffee',
+    },
+};
+
+const STORY_UI = {
+    it: { tablist: 'I momenti della serata', resume: 'Riprendi la sequenza', pause: 'Metti in pausa', scroll: 'I momenti della serata, scorri per vederli tutti', of: 'di', goTo: 'Vai a' },
+    en: { tablist: 'The moments of the evening', resume: 'Resume', pause: 'Pause', scroll: 'The moments of the evening, swipe to see them all', of: 'of', goTo: 'Go to' },
+} as const;
+
+const scenesFor = (lang: Lang): Scene[] => (lang === 'en' ? SCENES.map(s => ({ ...s, ...SCENES_EN[s.id] })) : SCENES);
+
 const DURATION = 6000;
 
 const EveningStory: React.FC = () => {
+    const lang = useLang();
+    const SCENES = scenesFor(lang);
+    const ui = STORY_UI[lang];
     const reduce = useReducedMotion();
     const [active, setActive] = useState(0);
     const [paused, setPaused] = useState(false);
@@ -104,7 +144,7 @@ const EveningStory: React.FC = () => {
             <div className="hidden lg:grid lg:grid-cols-12 lg:gap-10 items-center"
                  onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
                 <div className="col-span-4">
-                    <div role="tablist" aria-label="I momenti della serata" aria-orientation="vertical" className="border-b border-[var(--rule-2)]">
+                    <div role="tablist" aria-label={ui.tablist} aria-orientation="vertical" className="border-b border-[var(--rule-2)]">
                         {SCENES.map((s, i) => {
                             const on = i === active;
                             return (
@@ -156,7 +196,7 @@ const EveningStory: React.FC = () => {
                             className="mt-5 inline-flex items-center gap-2 text-[14px] font-semibold text-[var(--muted)] hover:text-[var(--ink)]"
                         >
                             {paused ? <Play size={15} aria-hidden="true" /> : <Pause size={15} aria-hidden="true" />}
-                            {paused ? 'Riprendi la sequenza' : 'Metti in pausa'}
+                            {paused ? ui.resume : ui.pause}
                         </button>
                     )}
                 </div>
@@ -199,6 +239,9 @@ const EveningStory: React.FC = () => {
 };
 
 const MobileCarousel: React.FC = () => {
+    const lang = useLang();
+    const SCENES = scenesFor(lang);
+    const ui = STORY_UI[lang];
     const trackRef = useRef<HTMLOListElement>(null);
     const [current, setCurrent] = useState(0);
 
@@ -229,11 +272,11 @@ const MobileCarousel: React.FC = () => {
                 ref={trackRef}
                 className="snap"
                 onScroll={onScroll}
-                aria-label="I momenti della serata, scorri per vederli tutti"
+                aria-label={ui.scroll}
                 tabIndex={0}
             >
                 {SCENES.map((s, i) => (
-                    <li key={s.id} aria-label={`${i + 1} di ${SCENES.length}: ${s.title}`}>
+                    <li key={s.id} aria-label={`${i + 1} ${ui.of} ${SCENES.length}: ${s.title}`}>
                         <div className="snap-photo">
                             <img src={s.img} alt={s.alt} width={1600} height={893} loading="lazy" decoding="async" />
                         </div>
@@ -253,7 +296,7 @@ const MobileCarousel: React.FC = () => {
                     <button
                         key={s.id}
                         type="button"
-                        aria-label={`Vai a: ${s.title}`}
+                        aria-label={`${ui.goTo}: ${s.title}`}
                         aria-current={i === current}
                         onClick={() => go(i)}
                     />

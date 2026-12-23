@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { FolderIcon, EllipsisVerticalIcon, PencilIcon, TrashIcon } from '@heroicons/react/24/solid';
 import { FolderDto } from "../../types";
+import { useT } from "../../uiLang";
 
 interface FolderCardProps {
     folder: FolderDto;
@@ -12,6 +13,7 @@ interface FolderCardProps {
 export const FolderCard: React.FC<FolderCardProps> = ({ folder, onOpen, onRename, onDelete }) => {
     // 2. Stato per la visibilità del menu dropdown
     const [isMenuOpen, setIsMenuOpen] = useState(false);
+    const t = useT();
     // 3. Stato per attivare la modalità di rinomina
     const [isRenaming, setIsRenaming] = useState(false);
     // 4. Stato per gestire il nuovo nome nel campo di input
@@ -53,7 +55,7 @@ export const FolderCard: React.FC<FolderCardProps> = ({ folder, onOpen, onRename
 
     const handleDeleteClick = (e: React.MouseEvent) => {
         e.stopPropagation();
-        if (window.confirm(`Sei sicuro di voler eliminare la cartella "${folder.name}"?`)) {
+        if (window.confirm(t(`Sei sicuro di voler eliminare la cartella "${folder.name}"?`, `Are you sure you want to delete the folder "${folder.name}"?`))) {
             onDelete(folder.id);
         }
         setIsMenuOpen(false);
@@ -97,12 +99,12 @@ export const FolderCard: React.FC<FolderCardProps> = ({ folder, onOpen, onRename
                 ) : (
                     <p className="font-semibold text-gray-800 truncate">{folder.name}</p>
                 )}
-                <p className="text-xs text-gray-500">Cartella</p>
+                <p className="text-xs text-gray-500">{t("Cartella", "Folder")}</p>
             </div>
 
             {/* Contenitore per il pulsante del menu e il menu stesso */}
             <div ref={menuRef} className="relative">
-                <button onClick={handleMenuToggle} aria-label="Altre azioni" className="p-2 rounded-full hover:bg-gray-100 text-gray-500">
+                <button onClick={handleMenuToggle} aria-label={t("Altre azioni", "More actions")} className="p-2 rounded-full hover:bg-gray-100 text-gray-500">
                     <EllipsisVerticalIcon className="w-5 h-5" />
                 </button>
 
@@ -113,13 +115,13 @@ export const FolderCard: React.FC<FolderCardProps> = ({ folder, onOpen, onRename
                             <li>
                                 <button onClick={handleRenameClick} className="w-full text-left flex items-center gap-3 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
                                     <PencilIcon className="w-4 h-4"/>
-                                    Rinomina
+                                    {t("Rinomina", "Rename")}
                                 </button>
                             </li>
                             <li>
                                 <button onClick={handleDeleteClick} className="w-full text-left flex items-center gap-3 px-4 py-2 text-sm text-red-600 hover:bg-red-50">
                                     <TrashIcon className="w-4 h-4"/>
-                                    Elimina
+                                    {t("Elimina", "Delete")}
                                 </button>
                             </li>
                         </ul>

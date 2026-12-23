@@ -5,6 +5,12 @@ import './landing.css';
 import { SiteFooter, SiteHeader } from './SiteChrome';
 import { SEO_PAGES, SITE_URL, faqJsonLd, productJsonLd, useSeoHead } from './seo';
 import { SEO_PAGE_DATA } from './seoPages';
+import { homePath, useLang } from './lang';
+
+const UI = {
+    it: { skip: 'Vai al contenuto', crumbs: 'Percorso', demo: 'Richiedi una demo', allPrices: 'Vedi tutti i prezzi', prices: 'Tutti i prezzi', faq: 'Domande frequenti', missing: 'Non trovi la tua?', write: 'Scrivici', more: 'Scopri anche', all: 'Tutto DineUp', cta: 'Vuoi vederlo nel tuo locale?', points: ['Demo di venti minuti nel tuo locale', 'Ti aiutiamo a caricare il menu', 'Nessuna commissione sugli ordini'] },
+    en: { skip: 'Skip to content', crumbs: 'Breadcrumb', demo: 'Book a demo', allPrices: 'See all prices', prices: 'All prices', faq: 'Frequently asked questions', missing: 'Can’t find yours?', write: 'Write to us', more: 'See also', all: 'All of DineUp', cta: 'Want to see it in your venue?', points: ['A twenty-minute demo', 'We help you upload your menu', 'No commission on orders'] },
+} as const;
 
 /**
  * Pagina dedicata del sito vetrina (menu digitale, ordini al tavolo, gestionale): H1 con la
@@ -13,21 +19,26 @@ import { SEO_PAGE_DATA } from './seoPages';
  */
 const SeoPage: React.FC = () => {
     const { pathname } = useLocation();
-    const page = SEO_PAGE_DATA.find(p => p.path === pathname.replace(/\/+$/, '')) ?? SEO_PAGE_DATA[0];
-    const others = SEO_PAGES.filter(p => p.path !== page.path);
+    const lang = useLang();
+    const ui = UI[lang];
+    const home = homePath(lang);
+    const page = SEO_PAGE_DATA.find(p => p.path === pathname.replace(/\/+$/, ''))
+        ?? SEO_PAGE_DATA.find(p => p.lang === lang) ?? SEO_PAGE_DATA[0];
+    const others = SEO_PAGES[lang].filter(p => p.path !== page.path);
 
     useSeoHead({
         title: page.title,
         description: page.description,
         path: page.path,
+        lang,
         jsonLd: [
-            productJsonLd(page.description),
+            productJsonLd(page.description, lang),
             faqJsonLd(page.faq),
             {
                 '@context': 'https://schema.org',
                 '@type': 'BreadcrumbList',
                 itemListElement: [
-                    { '@type': 'ListItem', position: 1, name: 'DineUp', item: SITE_URL + '/' },
+                    { '@type': 'ListItem', position: 1, name: 'DineUp', item: SITE_URL + home },
                     { '@type': 'ListItem', position: 2, name: page.eyebrow, item: SITE_URL + page.path },
                 ],
             },
@@ -39,7 +50,7 @@ const SeoPage: React.FC = () => {
     return (
         <div className="lp min-h-screen">
             <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-[var(--ink)] focus:px-5 focus:py-2.5 focus:text-white">
-                Vai al contenuto
+                {ui.skip}
             </a>
             <SiteHeader />
 
@@ -48,16 +59,16 @@ const SeoPage: React.FC = () => {
                 <section aria-labelledby="seo-h1">
                     <div className="wrap pt-28 pb-16 sm:pt-32 sm:pb-20 grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-10">
                         <div className="lg:col-span-7">
-                            <nav aria-label="Percorso" className="text-[14px] text-[var(--muted)]">
-                                <Link to="/" className="link-u">DineUp</Link> <span aria-hidden="true">/</span> {page.eyebrow}
+                            <nav aria-label={ui.crumbs} className="text-[14px] text-[var(--muted)]">
+                                <Link to={home} className="link-u">DineUp</Link> <span aria-hidden="true">/</span> {page.eyebrow}
                             </nav>
                             <h1 id="seo-h1" className="h2 mt-5 [text-wrap:balance]" style={{ fontSize: 'clamp(34px, 6vw, 58px)' }}>{page.h1}</h1>
                             <p className="lead mt-6 max-w-[620px]">{page.lead}</p>
                             <div className="mt-8 flex flex-wrap gap-3">
-                                <a href="/#contatti" className="btn btn-orange">
-                                    Richiedi una demo <ArrowRight size={18} className="arr" aria-hidden="true" />
+                                <a href={`${home}#contatti`} className="btn btn-orange">
+                                    {ui.demo} <ArrowRight size={18} className="arr" aria-hidden="true" />
                                 </a>
-                                <a href="/#prezzi" className="btn btn-line">Vedi tutti i prezzi</a>
+                                <a href={`${home}#prezzi`} className="btn btn-line">{ui.allPrices}</a>
                             </div>
                         </div>
                         <figure className="lg:col-span-5">
@@ -111,7 +122,7 @@ const SeoPage: React.FC = () => {
                             <p className="lead mt-4 max-w-[680px]">{page.price.text}</p>
                         </div>
                         <div className="lg:col-span-4 flex flex-wrap gap-3 lg:justify-end">
-                            <a href="/#prezzi" className="btn btn-orange">Tutti i prezzi <ArrowRight size={18} className="arr" aria-hidden="true" /></a>
+                            <a href={`${home}#prezzi`} className="btn btn-orange">{ui.prices} <ArrowRight size={18} className="arr" aria-hidden="true" /></a>
                         </div>
                     </div>
                 </section>
@@ -120,9 +131,9 @@ const SeoPage: React.FC = () => {
                 <section aria-labelledby="seo-faq">
                     <div className="wrap py-16 sm:py-20 grid gap-10 lg:grid-cols-12 lg:gap-10">
                         <div className="lg:col-span-4">
-                            <h2 id="seo-faq" className="h2">Domande frequenti</h2>
+                            <h2 id="seo-faq" className="h2">{ui.faq}</h2>
                             <p className="mt-5 text-[16px] text-[var(--ink-2)]">
-                                Non trovi la tua? <a href="/#contatti" className="link-u font-semibold text-[var(--ink)]">Scrivici</a>.
+                                {ui.missing} <a href={`${home}#contatti`} className="link-u font-semibold text-[var(--ink)]">{ui.write}</a>.
                             </p>
                         </div>
                         <div className="lg:col-span-8 border-b border-[var(--rule-2)]">
@@ -144,7 +155,7 @@ const SeoPage: React.FC = () => {
                 <section aria-labelledby="seo-more" className="bg-[var(--cream-2)]">
                     <div className="wrap py-16 sm:py-20 grid gap-10 lg:grid-cols-12 lg:gap-10">
                         <div className="lg:col-span-6">
-                            <h2 id="seo-more" className="h2">Scopri anche</h2>
+                            <h2 id="seo-more" className="h2">{ui.more}</h2>
                             <ul className="mt-6 grid gap-3">
                                 {others.map(o => (
                                     <li key={o.path}>
@@ -155,22 +166,22 @@ const SeoPage: React.FC = () => {
                                     </li>
                                 ))}
                                 <li>
-                                    <Link to="/" className="flex items-center justify-between gap-4 rounded-2xl bg-white px-5 py-4 text-[18px] font-extrabold shadow-[0_14px_30px_-22px_rgba(42,31,24,.5)]"
+                                    <Link to={home} className="flex items-center justify-between gap-4 rounded-2xl bg-white px-5 py-4 text-[18px] font-extrabold shadow-[0_14px_30px_-22px_rgba(42,31,24,.5)]"
                                           style={{ fontFamily: 'var(--f-display)' }}>
-                                        Tutto DineUp<ArrowRight size={18} className="text-[var(--orange-text)]" aria-hidden="true" />
+                                        {ui.all}<ArrowRight size={18} className="text-[var(--orange-text)]" aria-hidden="true" />
                                     </Link>
                                 </li>
                             </ul>
                         </div>
                         <div className="lg:col-span-6">
-                            <h2 className="h2">Vuoi vederlo nel tuo locale?</h2>
+                            <h2 className="h2">{ui.cta}</h2>
                             <ul className="mt-6 grid gap-3 text-[16px] text-[var(--ink-2)]">
-                                {['Demo di venti minuti nel tuo locale', 'Ti aiutiamo a caricare il menu', 'Nessuna commissione sugli ordini'].map(t => (
+                                {ui.points.map(t => (
                                     <li key={t} className="flex gap-2.5"><Check size={18} className="mt-0.5 flex-none text-[var(--orange-text)]" aria-hidden="true" />{t}</li>
                                 ))}
                             </ul>
-                            <a href="/#contatti" className="btn btn-orange mt-8">
-                                Richiedi una demo <ArrowRight size={18} className="arr" aria-hidden="true" />
+                            <a href={`${home}#contatti`} className="btn btn-orange mt-8">
+                                {ui.demo} <ArrowRight size={18} className="arr" aria-hidden="true" />
                             </a>
                         </div>
                     </div>

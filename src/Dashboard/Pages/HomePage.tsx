@@ -21,6 +21,7 @@ import { useAiInsights } from '../../Hooks/useAiInsights';
 import { timeAgo } from '../../Utilities/timeAgo';
 import { Bike } from 'lucide-react';
 import { deliveryTimeLabel, getDelivery, isDeliveryComand, STAGE_META } from '../../Components/Dashboard/delivery/deliveryUtils';
+import { useT, useUiLocale } from '../../uiLang';
 
 // ── Animation variants ────────────────────────────────────────────────────────
 const pageVariants: Variants = {
@@ -150,12 +151,12 @@ const STATUS_COLORS: Record<string, string> = {
     COMPLETED: 'bg-green-100 text-green-700',
     DELETED:   'bg-red-100 text-red-600',
 };
-const STATUS_LABELS: Record<string, string> = {
-    PENDING:   'In attesa',
-    AWAIT:     'In attesa',
-    PROGRESS:  'In preparazione',
-    COMPLETED: 'Completato',
-    DELETED:   'Eliminato',
+const STATUS_LABELS: Record<string, [string, string]> = {
+    PENDING:   ['In attesa', 'Waiting'],
+    AWAIT:     ['In attesa', 'Waiting'],
+    PROGRESS:  ['In preparazione', 'In preparation'],
+    COMPLETED: ['Completato', 'Completed'],
+    DELETED:   ['Eliminato', 'Deleted'],
 };
 
 // ── Main ──────────────────────────────────────────────────────────────────────
@@ -164,6 +165,8 @@ const HomePage: React.FC = () => {
     const navigate = useNavigate();
     const { loading, comands, tablesMap, productsMap, categoriesMap, ingredientsMap, styles } = useData();
     const { checkVariable } = useLoginContext();
+    const t = useT();
+    const locale = useUiLocale();
 
     const isAdmin  = checkVariable(IS_ADMIN);
     const isWaiter = checkVariable(IS_WAITER);
@@ -208,7 +211,7 @@ const HomePage: React.FC = () => {
     );
 
     const formatEur = (cents: number) =>
-        new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' }).format(cents / 100);
+        new Intl.NumberFormat(locale, { style: 'currency', currency: 'EUR' }).format(cents / 100);
 
     if (loading) return <CustomLoading isFullPage={true} />;
 
@@ -229,7 +232,7 @@ const HomePage: React.FC = () => {
                     <h1 className="text-3xl font-black text-gray-900 tracking-tight">Dashboard</h1>
                     <p className="text-gray-400 text-sm mt-0.5 font-medium">
                         {styles?.restaurantName || localname} ·{' '}
-                        {new Date().toLocaleDateString('it-IT', {
+                        {new Date().toLocaleDateString(locale, {
                             weekday: 'long',
                             day: 'numeric',
                             month: 'long',
@@ -243,7 +246,7 @@ const HomePage: React.FC = () => {
                         style={{ background: 'linear-gradient(135deg, #f97316 0%, #ea580c 100%)' }}
                     >
                         <PlusCircleIcon className="w-5 h-5" />
-                        Nuovo Ordine
+                        {t('Nuovo Ordine', 'New Order')}
                     </ShimmerButton>
                 )}
             </motion.div>
@@ -254,38 +257,38 @@ const HomePage: React.FC = () => {
                 variants={pageVariants}
             >
                 <KpiCard
-                    title="Tavoli Occupati"
+                    title={t("Tavoli Occupati", "Tables Occupied")}
                     value={`${kpis.occupiedTables}/${tablesMap.size}`}
-                    sub={`${kpis.freeTables} liberi`}
+                    sub={t(`${kpis.freeTables} liberi`, `${kpis.freeTables} free`)}
                     icon={TableCellsIcon}
                     gradient="linear-gradient(135deg, #3b82f6, #1d4ed8)"
                     glowColor="rgba(59,130,246,0.15)"
                     onClick={() => navigate(`/${localname}/Dashboard/Tables`)}
                 />
                 <KpiCard
-                    title="Ordini in Coda"
+                    title={t("Ordini in Coda", "Orders in Queue")}
                     numericValue={kpis.inQueue}
                     value={kpis.inQueue}
-                    sub={`${kpis.inProgress} in preparazione`}
+                    sub={t(`${kpis.inProgress} in preparazione`, `${kpis.inProgress} in preparation`)}
                     icon={ShoppingCartIcon}
                     gradient="linear-gradient(135deg, #f97316, #ea580c)"
                     glowColor="rgba(249,115,22,0.15)"
                     onClick={() => navigate(`/${localname}/Dashboard/Orders`)}
                 />
                 <KpiCard
-                    title="Prenotazioni Oggi"
+                    title={t("Prenotazioni Oggi", "Bookings Today")}
                     numericValue={todayReservations ?? 0}
                     value={todayReservations !== null ? todayReservations : '—'}
-                    sub="confermate + in attesa"
+                    sub={t("confermate + in attesa", "confirmed + pending")}
                     icon={CalendarDaysIcon}
                     gradient="linear-gradient(135deg, #8b5cf6, #6d28d9)"
                     glowColor="rgba(139,92,246,0.15)"
                     onClick={() => navigate(`/${localname}/Dashboard/Reservations`)}
                 />
                 <KpiCard
-                    title="Incassi Oggi"
+                    title={t("Incassi Oggi", "Takings Today")}
                     value={todayRevenueCents !== null ? formatEur(todayRevenueCents) : '—'}
-                    sub="online + conti in cassa"
+                    sub={t("online + conti in cassa", "online + bills at the till")}
                     icon={CurrencyEuroIcon}
                     gradient="linear-gradient(135deg, #10b981, #059669)"
                     glowColor="rgba(16,185,129,0.15)"
@@ -296,7 +299,7 @@ const HomePage: React.FC = () => {
             {isAdmin && ai.available && (
                 <motion.div variants={cardVariant} className="mb-6">
                     <AiInsightCard
-                        title="Com'è andata ieri"
+                        title={t("Com'è andata ieri", "How yesterday went")}
                         insight={ai.data?.daily ?? null}
                         loading={ai.loading}
                         error={ai.errors.daily ?? ai.loadError}
@@ -318,7 +321,7 @@ const HomePage: React.FC = () => {
                     style={{ border: '1px solid rgba(0,0,0,0.06)', boxShadow: '0 1px 4px rgba(0,0,0,0.05)' }}
                 >
                     <h2 className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-4">
-                        Azioni Rapide
+                        {t("Azioni Rapide", "Quick Actions")}
                     </h2>
                     <motion.div
                         className="flex flex-col gap-2"
@@ -328,44 +331,44 @@ const HomePage: React.FC = () => {
                     >
                         <QuickAction
                             primary
-                            label="Nuovo Ordine"
+                            label={t("Nuovo Ordine", "New Order")}
                             icon={PlusCircleIcon}
                             onClick={() => navigate(`/Waiters/${localname}/Categories`)}
                         />
                         <QuickAction
-                            label="Gestione Tavoli"
+                            label={t("Gestione Tavoli", "Manage Tables")}
                             icon={TableCellsIcon}
                             onClick={() => navigate(`/${localname}/Dashboard/Tables`)}
                         />
                         <QuickAction
-                            label="Vedi Ordini"
+                            label={t("Vedi Ordini", "View Orders")}
                             icon={ShoppingCartIcon}
                             onClick={() => navigate(`/${localname}/Dashboard/Orders`)}
                         />
                         <QuickAction
-                            label="Prenotazioni"
+                            label={t("Prenotazioni", "Bookings")}
                             icon={CalendarDaysIcon}
                             onClick={() => navigate(`/${localname}/Dashboard/Reservations`)}
                         />
                         {isAdmin && (
                             <>
                                 <QuickAction
-                                    label="Gestione Menu"
+                                    label={t("Gestione Menu", "Manage Menu")}
                                     icon={BuildingStorefrontIcon}
                                     onClick={() => navigate(`/${localname}/Dashboard/Menu`)}
                                 />
                                 <QuickAction
-                                    label="Categorie"
+                                    label={t("Categorie", "Categories")}
                                     icon={TagIcon}
                                     onClick={() => navigate(`/${localname}/Dashboard/Categories`)}
                                 />
                                 <QuickAction
-                                    label="Ingredienti"
+                                    label={t("Ingredienti", "Ingredients")}
                                     icon={BeakerIcon}
                                     onClick={() => navigate(`/${localname}/Dashboard/Ingredients`)}
                                 />
                                 <QuickAction
-                                    label="Camerieri"
+                                    label={t("Camerieri", "Waiters")}
                                     icon={UsersIcon}
                                     onClick={() => navigate(`/${localname}/Dashboard/Waiters`)}
                                 />
@@ -382,7 +385,7 @@ const HomePage: React.FC = () => {
                 >
                     <div className="flex items-center justify-between mb-4">
                         <h2 className="text-xs font-bold uppercase tracking-widest text-gray-400">
-                            Ordini Recenti
+                            {t("Ordini Recenti", "Recent Orders")}
                         </h2>
                         <motion.button
                             onClick={() => navigate(`/${localname}/Dashboard/Orders`)}
@@ -390,14 +393,14 @@ const HomePage: React.FC = () => {
                             style={{ color: '#f97316' }}
                             whileHover={{ x: 2 }}
                         >
-                            Vedi tutti →
+                            {t("Vedi tutti →", "View all →")}
                         </motion.button>
                     </div>
 
                     {recentOrders.length === 0 ? (
                         <div className="text-center py-10 text-gray-400">
                             <ClockIcon className="w-10 h-10 mx-auto mb-2 opacity-30" />
-                            <p className="text-sm">Nessun ordine recente</p>
+                            <p className="text-sm">{t("Nessun ordine recente", "No recent orders")}</p>
                         </div>
                     ) : (
                         <motion.div
@@ -437,20 +440,20 @@ const HomePage: React.FC = () => {
                                                 {cmd.idTable && cmd.idTable > 0
                                                     ? tableLabel(tablesMap.get(cmd.idTable)?.name, cmd.idTable)
                                                     : isDelivery
-                                                    ? `Domicilio${cmd.name ? ` · ${cmd.name}` : ''}`
-                                                    : cmd.name || 'Asporto'}
+                                                    ? `${t('Domicilio', 'Delivery')}${cmd.name ? ` · ${cmd.name}` : ''}`
+                                                    : cmd.name || t('Asporto', 'Takeaway')}
                                             </p>
                                             <p className="text-xs text-gray-400">
                                                 {totalItems}{' '}
-                                                {totalItems === 1 ? 'prodotto' : 'prodotti'} · {ago}
-                                                {isDelivery && cmd.time ? ` · consegna ${deliveryTimeLabel(cmd.time)}` : ''}
+                                                {totalItems === 1 ? t('prodotto', 'item') : t('prodotti', 'items')} · {ago}
+                                                {isDelivery && cmd.time ? ` · ${t('consegna', 'delivery')} ${deliveryTimeLabel(cmd.time)}` : ''}
                                                 {isDelivery && stage && stage !== 'PREPARING' ? ` · ${STAGE_META[stage].label.toLowerCase()}` : ''}
                                             </p>
                                         </div>
                                         <span
                                             className={`px-2.5 py-1 rounded-full text-xs font-bold flex-shrink-0 ${STATUS_COLORS[cmd.status] || 'bg-gray-100 text-gray-600'}`}
                                         >
-                                            {STATUS_LABELS[cmd.status] || cmd.status}
+                                            {STATUS_LABELS[cmd.status] ? t(...STATUS_LABELS[cmd.status]) : cmd.status}
                                         </span>
                                     </motion.div>
                                 );
@@ -467,13 +470,13 @@ const HomePage: React.FC = () => {
             >
                 {[
                     {
-                        label: 'Prodotti nel Menu',
+                        label: t('Prodotti nel Menu', 'Products on the Menu'),
                         value: productsMap.size,
                         icon: BuildingStorefrontIcon,
                         path: `/${localname}/Dashboard/Menu`,
                     },
                     {
-                        label: 'Categorie',
+                        label: t('Categorie', 'Categories'),
                         value: categoriesMap.size,
                         icon: TagIcon,
                         // La gestione categorie è del titolare: il cameriere va al menu
@@ -481,13 +484,13 @@ const HomePage: React.FC = () => {
                     },
                     // Gli ingredienti li gestisce solo il titolare
                     ...(isAdmin ? [{
-                        label: 'Ingredienti',
+                        label: t('Ingredienti', 'Ingredients'),
                         value: ingredientsMap.size,
                         icon: BeakerIcon,
                         path: `/${localname}/Dashboard/Ingredients`,
                     }] : []),
                     {
-                        label: 'Ordini Attivi',
+                        label: t('Ordini Attivi', 'Active Orders'),
                         value: comands.length,
                         icon: ArrowTrendingUpIcon,
                         path: `/${localname}/Dashboard/Orders`,

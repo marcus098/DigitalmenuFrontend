@@ -15,9 +15,11 @@ import {useTabletPrinting} from "../../Hooks/useTabletPrinting";
 import {Comand, SelectedVariant} from "../../ComandType";
 import SelectedVariantChips from "../../Components/Dashboard/SelectedVariantChips";
 import {ComandDelivery} from "../../deliveryTypes";
+import {useT, useUiLocale} from "../../uiLang";
 
 /** Countdown "m:ss" verso una scadenza ISO; "scaduto" se passata. */
 const Countdown: React.FC<{ deadline?: string }> = ({deadline}) => {
+    const t = useT()
     const [now, setNow] = useState(Date.now())
     useEffect(() => {
         const t = setInterval(() => setNow(Date.now()), 1000)
@@ -26,7 +28,7 @@ const Countdown: React.FC<{ deadline?: string }> = ({deadline}) => {
     if (!deadline) return null
     const ms = new Date(deadline).getTime() - now
     if (Number.isNaN(ms)) return null
-    if (ms <= 0) return <span className="font-mono font-bold text-red-700">scaduto</span>
+    if (ms <= 0) return <span className="font-mono font-bold text-red-700">{t('scaduto', 'expired')}</span>
     const s = Math.floor(ms / 1000)
     return (
         <span className={`font-mono font-bold ${s < 120 ? 'text-red-700' : 'text-orange-700'}`}>
@@ -86,13 +88,13 @@ export const orderTotalCents = (o: Orders): number =>
 type StatusFilter = 'ALL' | 'AWAIT' | 'PENDING' | 'PROGRESS' | 'COMPLETED' | 'DELETED'
 
 // Classi Tailwind scritte per intero: con `bg-${color}-600` il purge non le generava e il filtro attivo non si vedeva
-const STATUS_FILTERS: { label: string, value: StatusFilter, active: string, idle: string }[] = [
-    {label: 'Tutti', value: 'ALL', active: 'bg-gray-700 text-white border-gray-700', idle: 'bg-white text-gray-700 border-gray-300 hover:bg-gray-100'},
-    {label: 'Nuovi', value: 'AWAIT', active: 'bg-amber-500 text-white border-amber-500', idle: 'bg-white text-amber-700 border-amber-300 hover:bg-amber-50'},
-    {label: 'In attesa', value: 'PENDING', active: 'bg-blue-600 text-white border-blue-600', idle: 'bg-white text-blue-700 border-blue-300 hover:bg-blue-50'},
-    {label: 'In cucina', value: 'PROGRESS', active: 'bg-yellow-500 text-white border-yellow-500', idle: 'bg-white text-yellow-700 border-yellow-300 hover:bg-yellow-50'},
-    {label: 'Completati', value: 'COMPLETED', active: 'bg-green-600 text-white border-green-600', idle: 'bg-white text-green-700 border-green-300 hover:bg-green-50'},
-    {label: 'Cancellati', value: 'DELETED', active: 'bg-red-600 text-white border-red-600', idle: 'bg-white text-red-700 border-red-300 hover:bg-red-50'},
+const STATUS_FILTERS: { label: string, labelEn: string, value: StatusFilter, active: string, idle: string }[] = [
+    {label: 'Tutti', labelEn: 'All', value: 'ALL', active: 'bg-gray-700 text-white border-gray-700', idle: 'bg-white text-gray-700 border-gray-300 hover:bg-gray-100'},
+    {label: 'Nuovi', labelEn: 'New', value: 'AWAIT', active: 'bg-amber-500 text-white border-amber-500', idle: 'bg-white text-amber-700 border-amber-300 hover:bg-amber-50'},
+    {label: 'In attesa', labelEn: 'On hold', value: 'PENDING', active: 'bg-blue-600 text-white border-blue-600', idle: 'bg-white text-blue-700 border-blue-300 hover:bg-blue-50'},
+    {label: 'In cucina', labelEn: 'In the kitchen', value: 'PROGRESS', active: 'bg-yellow-500 text-white border-yellow-500', idle: 'bg-white text-yellow-700 border-yellow-300 hover:bg-yellow-50'},
+    {label: 'Completati', labelEn: 'Completed', value: 'COMPLETED', active: 'bg-green-600 text-white border-green-600', idle: 'bg-white text-green-700 border-green-300 hover:bg-green-50'},
+    {label: 'Cancellati', labelEn: 'Deleted', value: 'DELETED', active: 'bg-red-600 text-white border-red-600', idle: 'bg-white text-red-700 border-red-300 hover:bg-red-50'},
 ]
 
 const isHistorical = (s: StatusFilter) => s === 'COMPLETED' || s === 'DELETED'
@@ -127,6 +129,8 @@ const OrdersPage: React.FC = () => {
     const [onlyDelivery, setOnlyDelivery] = useState(false)
 
     const { addNotification } = useNotification()
+    const t = useT()
+    const locale = useUiLocale()
     const tablet = useTabletPrinting()
 
     const handleReprint = async (comandId: string) => {
@@ -136,23 +140,23 @@ const OrdersPage: React.FC = () => {
             if (tablet.tabletPrintEnabled) jobs.push(tablet.run(comandId, true))
             if (tablet.queuedPrinters) {
                 jobs.push(reprintComandApi(comandId).then(res => {
-                    if (!res.success) addNotification({message: "Errore invio stampa", type: "error"})
-                    else if (!tablet.tabletPrintEnabled) addNotification({message: "Comanda inviata in stampa", type: "success"})
+                    if (!res.success) addNotification({message: t("Errore invio stampa", "Print send failed"), type: "error"})
+                    else if (!tablet.tabletPrintEnabled) addNotification({message: t("Comanda inviata in stampa", "Ticket sent to print"), type: "success"})
                 }))
             }
             if (jobs.length === 0) {
-                addNotification({message: tablet.unavailableReason || "Nessuna stampante attiva", type: "error"})
+                addNotification({message: tablet.unavailableReason || t("Nessuna stampante attiva", "No active printer"), type: "error"})
             }
             await Promise.all(jobs)
             return
         }
         const res = await reprintComandApi(comandId)
         if (res.success && (res.data as any)?.enqueued !== 0) {
-            addNotification({message: "Comanda inviata in stampa", type: "success"})
+            addNotification({message: t("Comanda inviata in stampa", "Ticket sent to print"), type: "success"})
         } else if (res.success) {
-            addNotification({message: "Nessuna stampante attiva per questa comanda", type: "error"})
+            addNotification({message: t("Nessuna stampante attiva per questa comanda", "No active printer for this ticket"), type: "error"})
         } else {
-            addNotification({message: "Errore invio stampa", type: "error"})
+            addNotification({message: t("Errore invio stampa", "Print send failed"), type: "error"})
         }
     }
 
@@ -173,9 +177,9 @@ const OrdersPage: React.FC = () => {
         setPauseBusy(false)
         if (r.success && r.data) {
             setPause(r.data)
-            addNotification({message: r.data.paused ? "Asporto sospeso" : "Asporto riattivato", type: "success"})
+            addNotification({message: r.data.paused ? t("Asporto sospeso", "Takeaway paused") : t("Asporto riattivato", "Takeaway resumed"), type: "success"})
         } else {
-            addNotification({message: "Errore aggiornamento asporto", type: "error"})
+            addNotification({message: t("Errore aggiornamento asporto", "Error updating takeaway"), type: "error"})
         }
     }
 
@@ -198,7 +202,7 @@ const OrdersPage: React.FC = () => {
     }
 
     const handleReject = async (id: string) => {
-        const reason = window.prompt("Motivo del rifiuto (facoltativo, verrà mostrato al cliente):", "")
+        const reason = window.prompt(t("Motivo del rifiuto (facoltativo, verrà mostrato al cliente):", "Reason for rejection (optional, shown to the customer):"), "")
         if (reason === null) return
         setBusyId(id)
         await rejectComand(id, reason.trim() || undefined)
@@ -218,7 +222,7 @@ const OrdersPage: React.FC = () => {
         if (response.success) {
             setHistoricalOrders(mapRawOrderToOrder(response.data || []) || [])
         } else {
-            addNotification({message: "Errore caricamento", type: "error"})
+            addNotification({message: t("Errore caricamento", "Loading error"), type: "error"})
         }
         setMyLoading(false)
     }
@@ -258,7 +262,7 @@ const OrdersPage: React.FC = () => {
         <div className="p-4">
             {myLoading && <CustomLoading isFullPage={true} isTransparent={true} message={"Loading..."}/>}
             <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-                <h1 className="text-2xl font-bold">Gestione Ordini</h1>
+                <h1 className="text-2xl font-bold">{t('Gestione Ordini', 'Order Management')}</h1>
                 {pause && (
                     <button
                         onClick={togglePause}
@@ -266,32 +270,32 @@ const OrdersPage: React.FC = () => {
                         className={`px-4 py-2 rounded-lg text-sm font-bold shadow-sm disabled:opacity-50 ${
                             pause.paused ? 'bg-red-600 text-white hover:bg-red-700' : 'bg-white border border-red-300 text-red-700 hover:bg-red-50'
                         }`}
-                        title="Blocca temporaneamente i nuovi ordini da asporto online"
+                        title={t('Blocca temporaneamente i nuovi ordini da asporto online', 'Temporarily block new online takeaway orders')}
                     >
                         {pause.paused
-                            ? `Asporto sospeso${pause.pausedUntil ? ' fino alle ' + new Date(pause.pausedUntil).toLocaleTimeString('it-IT', {hour: '2-digit', minute: '2-digit'}) : ''} — Riprendi`
-                            : 'Sospendi asporto'}
+                            ? `${t('Asporto sospeso', 'Takeaway paused')}${pause.pausedUntil ? t(' fino alle ', ' until ') + new Date(pause.pausedUntil).toLocaleTimeString(locale, {hour: '2-digit', minute: '2-digit'}) : ''} — ${t('Riprendi', 'Resume')}`
+                            : t('Sospendi asporto', 'Pause takeaway')}
                     </button>
                 )}
             </div>
 
             {toApprove.length > 0 && (
                 <div className="mb-8 rounded-xl border-2 border-orange-400 bg-orange-50 p-4 shadow">
-                    <h2 className="text-lg font-bold text-orange-800 mb-1">Da approvare ({toApprove.length})</h2>
+                    <h2 className="text-lg font-bold text-orange-800 mb-1">{t('Da approvare', 'To approve')} ({toApprove.length})</h2>
                     <p className="text-sm text-orange-700 mb-4">
-                        Ordini da asporto "su richiesta" oltre la capacità dello slot: senza risposta entro la scadenza vengono rifiutati automaticamente.
+                        {t('Ordini da asporto "su richiesta" oltre la capacità dello slot: senza risposta entro la scadenza vengono rifiutati automaticamente.', '"On request" takeaway orders beyond the slot capacity: without a reply before the deadline they are rejected automatically.')}
                     </p>
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                         {toApprove.map(order => (
                             <div key={order.id} className="rounded-lg border border-orange-300 bg-white p-4">
                                 <div className="flex justify-between items-start gap-2">
                                     <div className="min-w-0">
-                                        <p className="font-bold truncate">{order.name || 'Cliente'}</p>
-                                        {order.time && <p className="text-sm text-gray-600">Ritiro: {order.time.replace('T', ' ')}</p>}
-                                        {order.phone && <p className="text-sm text-gray-600">Tel: {order.phone}</p>}
+                                        <p className="font-bold truncate">{order.name || t('Cliente', 'Customer')}</p>
+                                        {order.time && <p className="text-sm text-gray-600">{t('Ritiro:', 'Pickup:')} {order.time.replace('T', ' ')}</p>}
+                                        {order.phone && <p className="text-sm text-gray-600">{t('Tel:', 'Phone:')} {order.phone}</p>}
                                     </div>
                                     <div className="text-right shrink-0">
-                                        <p className="text-xs text-gray-500">Scade tra</p>
+                                        <p className="text-xs text-gray-500">{t('Scade tra', 'Expires in')}</p>
                                         <Countdown deadline={order.approvalDeadline}/>
                                     </div>
                                 </div>
@@ -305,7 +309,7 @@ const OrdersPage: React.FC = () => {
                                 </ul>
                                 {order.paymentAuthorized && (
                                     <p className="mt-2 inline-block px-2 py-0.5 rounded-full text-xs font-bold bg-purple-100 text-purple-800">
-                                        Pagamento autorizzato: incassato se accetti
+                                        {t('Pagamento autorizzato: incassato se accetti', 'Payment authorised: captured if you accept')}
                                     </p>
                                 )}
                                 <div className="mt-4 flex gap-2">
@@ -314,14 +318,14 @@ const OrdersPage: React.FC = () => {
                                         disabled={busyId === order.id}
                                         className="flex-1 bg-green-600 hover:bg-green-700 text-white text-sm font-bold px-3 py-2 rounded disabled:opacity-50"
                                     >
-                                        {tablet.tabletPrintEnabled ? 'Accetta e stampa' : 'Accetta'}
+                                        {tablet.tabletPrintEnabled ? t('Accetta e stampa', 'Accept and print') : t('Accetta', 'Accept')}
                                     </button>
                                     <button
                                         onClick={() => handleReject(order.id)}
                                         disabled={busyId === order.id}
                                         className="flex-1 bg-red-600 hover:bg-red-700 text-white text-sm font-bold px-3 py-2 rounded disabled:opacity-50"
                                     >
-                                        Rifiuta
+                                        {t('Rifiuta', 'Reject')}
                                     </button>
                                 </div>
                             </div>
@@ -331,7 +335,7 @@ const OrdersPage: React.FC = () => {
             )}
 
             <div className="mb-6 flex flex-wrap items-center gap-2">
-                {STATUS_FILTERS.map(({label, value, active, idle}) => (
+                {STATUS_FILTERS.map(({label, labelEn, value, active, idle}) => (
                     <button
                         key={value}
                         onClick={() => setFilterStatus(value)}
@@ -340,7 +344,7 @@ const OrdersPage: React.FC = () => {
                             filterStatus === value ? active : idle
                         }`}
                     >
-                        {label}
+                        {t(label, labelEn)}
                     </button>
                 ))}
 
@@ -352,12 +356,12 @@ const OrdersPage: React.FC = () => {
                             onlyDelivery ? 'bg-violet-600 text-white border-violet-600' : 'bg-white text-violet-700 border-violet-300 hover:bg-violet-50'
                         }`}
                     >
-                        Solo domicilio ({deliveryCount})
+                        {t('Solo domicilio', 'Delivery only')} ({deliveryCount})
                     </button>
                 )}
 
                 <label className="flex items-center gap-2 text-sm text-gray-600">
-                    Giorno
+                    {t('Giorno', 'Day')}
                     <input
                         type="date"
                         value={isHistorical(filterStatus) ? historicalDate : filterDate}
@@ -371,13 +375,13 @@ const OrdersPage: React.FC = () => {
                         onClick={() => setFilterDate('')}
                         className="px-3 py-2 rounded-full text-sm font-semibold border bg-white text-gray-700 border-gray-300 hover:bg-gray-100"
                     >
-                        {isHistorical(filterStatus) ? 'Oggi' : 'Tutti i giorni'}
+                        {isHistorical(filterStatus) ? t('Oggi', 'Today') : t('Tutti i giorni', 'All days')}
                     </button>
                 )}
             </div>
 
             {filteredOrders.length === 0 && !myLoading && (
-                <p className="text-sm text-gray-500">Nessun ordine per i filtri selezionati.</p>
+                <p className="text-sm text-gray-500">{t('Nessun ordine per i filtri selezionati.', 'No orders for the selected filters.')}</p>
             )}
 
 

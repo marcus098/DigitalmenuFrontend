@@ -4,11 +4,12 @@ import {
     AlertTriangle, ChevronDown, ChevronUp, Layers, Plus, ShieldCheck, Tag, Trash2, X,
 } from "lucide-react";
 import { VariantChoice, VariantGroup } from "../../types";
-import { allergens as ALLERGENS, allergenById } from "../../Utilities/Utilities";
+import { allergens as ALLERGENS, allergenById, allergenUiName } from "../../Utilities/Utilities";
 import {
     DIETARY_TAG_SUGGESTIONS, MAX_VARIANT_CHOICES, MAX_VARIANT_GROUPS, VARIANT_PRESETS, VariantPresetKey,
     emptyChoice, formatDelta, isLactoseMisuse, uniqueSlug,
 } from "./variantUtils";
+import { useT } from "../../uiLang";
 
 interface VariantGroupsEditorProps {
     groups: VariantGroup[];
@@ -37,6 +38,7 @@ const fmtDelta = (v: number) => Number.isInteger(v) ? String(v) : v.toFixed(2).r
 
 const DeltaInput: React.FC<{ value: number; onChange: (v: number) => void; id?: string }> = ({ value, onChange, id }) => {
     const [text, setText] = useState(fmtDelta(value));
+    const t = useT();
     useEffect(() => {
         const parsed = Number(text.replace(",", "."));
         if (!Number.isFinite(parsed) || Math.abs(parsed - value) > 0.0001) setText(fmtDelta(value));
@@ -59,7 +61,7 @@ const DeltaInput: React.FC<{ value: number; onChange: (v: number) => void; id?: 
                 }}
                 onBlur={() => setText(fmtDelta(value))}
                 className="input-style !pl-7 !py-2 text-sm"
-                aria-label="Supplemento in euro"
+                aria-label={t("Supplemento in euro", "Surcharge in euros")}
                 placeholder="0"
             />
         </div>
@@ -90,7 +92,9 @@ const AllergenChips: React.FC<{
     onToggle: (id: number) => void;
     tone: "remove" | "add";
     highlightIds?: number[];
-}> = ({ selected, onToggle, tone, highlightIds = [] }) => (
+}> = ({ selected, onToggle, tone, highlightIds = [] }) => {
+    const t = useT();
+    return (
     <div className="flex flex-wrap gap-1.5">
         {ALLERGENS.map(a => {
             const isOn = selected.includes(a.id);
@@ -101,7 +105,7 @@ const AllergenChips: React.FC<{
                     type="button"
                     aria-pressed={isOn}
                     onClick={() => onToggle(a.id)}
-                    title={a.name + (tone === "remove" && inProduct ? " (presente nel prodotto)" : "")}
+                    title={allergenUiName(a) + (tone === "remove" && inProduct ? t(" (presente nel prodotto)", " (in the product)") : "")}
                     className={`inline-flex items-center gap-1 pl-1 pr-2 py-1 rounded-full text-xs font-semibold border transition-colors ${
                         isOn
                             ? tone === "remove" ? "bg-emerald-600 border-emerald-600 text-white" : "bg-orange-500 border-orange-500 text-white"
@@ -111,15 +115,17 @@ const AllergenChips: React.FC<{
                     }`}
                 >
                     <img src={a.icon} alt="" className={`w-4 h-4 rounded-full ${isOn ? "bg-white" : ""}`} />
-                    {tone === "remove" && isOn ? "−" : tone === "add" && isOn ? "+" : ""}{a.short}
+                    {tone === "remove" && isOn ? "−" : tone === "add" && isOn ? "+" : ""}{allergenUiName(a, true)}
                 </button>
             );
         })}
     </div>
-);
+    );
+};
 
 const TagsEditor: React.FC<{ tags: string[]; onChange: (t: string[]) => void }> = ({ tags, onChange }) => {
     const [draft, setDraft] = useState("");
+    const tt = useT();
     const add = (raw: string) => {
         const t = raw.trim().toLowerCase().replace(/\s+/g, "-");
         if (!t || tags.includes(t)) return;
@@ -132,7 +138,7 @@ const TagsEditor: React.FC<{ tags: string[]; onChange: (t: string[]) => void }> 
                 {tags.map(t => (
                     <span key={t} className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-semibold">
                         <Tag className="w-3 h-3" />{t}
-                        <button type="button" onClick={() => onChange(tags.filter(x => x !== t))} aria-label={`Rimuovi etichetta ${t}`} className="hover:text-sky-950">
+                        <button type="button" onClick={() => onChange(tags.filter(x => x !== t))} aria-label={tt(`Rimuovi etichetta ${t}`, `Remove label ${t}`)} className="hover:text-sky-950">
                             <X className="w-3 h-3" />
                         </button>
                     </span>
@@ -144,13 +150,13 @@ const TagsEditor: React.FC<{ tags: string[]; onChange: (t: string[]) => void }> 
                         if (e.key === "Enter" || e.key === ",") { e.preventDefault(); add(draft); setDraft(""); }
                     }}
                     onBlur={() => { if (draft.trim()) { add(draft); setDraft(""); } }}
-                    placeholder="Nuova etichetta…"
+                    placeholder={tt("Nuova etichetta…", "New label…")}
                     className="text-xs border border-gray-300 rounded-full px-3 py-1 w-36 focus:outline-none focus:ring-2 focus:ring-primary-400/50"
                 />
             </div>
             {suggestions.length > 0 && (
                 <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="text-[11px] text-gray-400">Suggerite:</span>
+                    <span className="text-[11px] text-gray-400">{tt("Suggerite:", "Suggested:")}</span>
                     {suggestions.map(s => (
                         <button key={s} type="button" onClick={() => add(s)}
                                 className="px-2 py-0.5 rounded-full border border-dashed border-gray-300 text-[11px] text-gray-500 hover:border-sky-400 hover:text-sky-700">
@@ -175,13 +181,14 @@ const ChoiceRow: React.FC<{
     onDelete: () => void;
 }> = ({ choice, index, count, groupKey, productAllergens, onChange, onSetDefault, onMove, onDelete }) => {
     const [open, setOpen] = useState(false);
+    const tt = useT();
     const removes = choice.removesAllergens || [];
     const adds = choice.addsAllergens || [];
     const lactoseMisuse = isLactoseMisuse(choice);
     const delta = formatDelta(choice.priceDelta);
     const summary = [
-        ...removes.map(a => ({ k: `r${a}`, t: `− ${allergenById.get(a)?.short}`, c: "bg-emerald-100 text-emerald-800" })),
-        ...adds.map(a => ({ k: `a${a}`, t: `+ ${allergenById.get(a)?.short}`, c: "bg-orange-100 text-orange-800" })),
+        ...removes.map(a => ({ k: `r${a}`, t: `− ${allergenById.get(a) ? allergenUiName(allergenById.get(a)!, true) : a}`, c: "bg-emerald-100 text-emerald-800" })),
+        ...adds.map(a => ({ k: `a${a}`, t: `+ ${allergenById.get(a) ? allergenUiName(allergenById.get(a)!, true) : a}`, c: "bg-orange-100 text-orange-800" })),
         ...choice.dietaryTags.map(t => ({ k: `t${t}`, t, c: "bg-sky-100 text-sky-800" })),
     ];
 
@@ -196,45 +203,45 @@ const ChoiceRow: React.FC<{
             data-testid="variant-choice"
         >
             <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                <label className="flex items-center gap-2 shrink-0 cursor-pointer" title="Scelta predefinita (già selezionata per il cliente)">
+                <label className="flex items-center gap-2 shrink-0 cursor-pointer" title={tt("Scelta predefinita (già selezionata per il cliente)", "Default choice (pre-selected for the guest)")}>
                     <input type="radio" name={`default-${groupKey}`} checked={choice.isDefault} onChange={onSetDefault}
                            className="h-4 w-4 text-primary focus:ring-primary" />
-                    <span className={`text-xs font-semibold sm:hidden ${choice.isDefault ? "text-primary-700" : "text-gray-500"}`}>Predefinita</span>
+                    <span className={`text-xs font-semibold sm:hidden ${choice.isDefault ? "text-primary-700" : "text-gray-500"}`}>{tt("Predefinita", "Default")}</span>
                 </label>
                 <input
                     type="text"
                     value={choice.name}
                     onChange={e => onChange({ ...choice, name: e.target.value })}
-                    placeholder="Nome scelta (es. Senza glutine)"
+                    placeholder={tt("Nome scelta (es. Senza glutine)", "Choice name (e.g. Gluten-free)")}
                     className="input-style !py-2 text-sm flex-1 min-w-0"
-                    aria-label="Nome scelta"
+                    aria-label={tt("Nome scelta", "Choice name")}
                 />
                 <div className="flex items-center gap-2">
                     <div className="w-28 shrink-0"><DeltaInput value={choice.priceDelta} onChange={v => onChange({ ...choice, priceDelta: v })} /></div>
                     <div className="flex items-center ml-auto sm:ml-0">
-                        <button type="button" onClick={() => onMove(-1)} disabled={index === 0} aria-label="Sposta su"
+                        <button type="button" onClick={() => onMove(-1)} disabled={index === 0} aria-label={tt("Sposta su", "Move up")}
                                 className="p-1.5 rounded-md text-gray-400 hover:text-gray-700 hover:bg-gray-100 disabled:opacity-30 disabled:hover:bg-transparent"><ChevronUp className="w-4 h-4" /></button>
-                        <button type="button" onClick={() => onMove(1)} disabled={index === count - 1} aria-label="Sposta giù"
+                        <button type="button" onClick={() => onMove(1)} disabled={index === count - 1} aria-label={tt("Sposta giù", "Move down")}
                                 className="p-1.5 rounded-md text-gray-400 hover:text-gray-700 hover:bg-gray-100 disabled:opacity-30 disabled:hover:bg-transparent"><ChevronDown className="w-4 h-4" /></button>
-                        <button type="button" onClick={onDelete} aria-label="Elimina scelta"
+                        <button type="button" onClick={onDelete} aria-label={tt("Elimina scelta", "Delete choice")}
                                 className="p-1.5 rounded-md text-red-400 hover:text-red-600 hover:bg-red-50"><Trash2 className="w-4 h-4" /></button>
                     </div>
                 </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mt-2.5 sm:pl-6">
-                <MiniSwitch checked={choice.available} onChange={v => onChange({ ...choice, available: v })} label={choice.available ? "Disponibile" : "Esaurita"} tone="rose" />
-                <MiniSwitch checked={choice.highlight} onChange={v => onChange({ ...choice, highlight: v })} label="Evidenzia in comanda" tone="red" />
+                <MiniSwitch checked={choice.available} onChange={v => onChange({ ...choice, available: v })} label={choice.available ? tt("Disponibile", "Available") : tt("Esaurita", "Sold out")} tone="rose" />
+                <MiniSwitch checked={choice.highlight} onChange={v => onChange({ ...choice, highlight: v })} label={tt("Evidenzia in comanda", "Highlight on ticket")} tone="red" />
                 <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open}
                         className="inline-flex items-center gap-1 text-xs font-semibold text-primary-700 hover:text-primary-800">
-                    Allergeni ed etichette
+                    {tt("Allergeni ed etichette", "Allergens and labels")}
                     <ChevronDown className={`w-3.5 h-3.5 transition-transform ${open ? "rotate-180" : ""}`} />
                 </button>
                 {!open && summary.length > 0 && (
                     <div className="flex flex-wrap gap-1">
                         {summary.map(s => <span key={s.k} className={`px-1.5 py-0.5 rounded text-[11px] font-semibold ${s.c}`}>{s.t}</span>)}
                         {choice.certifiedFree && removes.length > 0 && (
-                            <span className="px-1.5 py-0.5 rounded text-[11px] font-semibold bg-emerald-600 text-white inline-flex items-center gap-0.5"><ShieldCheck className="w-3 h-3" />certificata</span>
+                            <span className="px-1.5 py-0.5 rounded text-[11px] font-semibold bg-emerald-600 text-white inline-flex items-center gap-0.5"><ShieldCheck className="w-3 h-3" />{tt("certificata", "certified")}</span>
                         )}
                     </div>
                 )}
@@ -249,15 +256,15 @@ const ChoiceRow: React.FC<{
                 <p className="flex items-start gap-2 mt-2.5 text-xs text-amber-900 bg-amber-50 border border-amber-300 rounded-lg p-2.5" role="alert">
                     <AlertTriangle className="w-4 h-4 shrink-0 mt-px text-amber-600" />
                     <span>
-                        <strong>"Senza lattosio" non vuol dire senza latte:</strong> le proteine del latte restano, quindi l'allergene
-                        <strong> Latte</strong> va lasciato. Usa l'etichetta <em>senza-lattosio</em> invece di togliere l'allergene.
+                        <strong>{tt('"Senza lattosio" non vuol dire senza latte:', '"Lactose-free" doesn\'t mean milk-free:')}</strong> {tt("le proteine del latte restano, quindi l'allergene", "milk proteins remain, so the allergen")}
+                        <strong> {tt("Latte", "Milk")}</strong> {tt("va lasciato. Usa l'etichetta", "must stay. Use the label")} <em>senza-lattosio</em> {tt("invece di togliere l'allergene.", "instead of removing the allergen.")}
                         <button type="button" className="ml-1 underline font-semibold"
                                 onClick={() => onChange({
                                     ...choice,
                                     removesAllergens: removes.filter(a => a !== 7),
                                     dietaryTags: choice.dietaryTags.includes("senza-lattosio") ? choice.dietaryTags : [...choice.dietaryTags, "senza-lattosio"],
                                 })}>
-                            Correggi
+                            {tt("Correggi", "Fix")}
                         </button>
                     </span>
                 </p>
@@ -274,8 +281,8 @@ const ChoiceRow: React.FC<{
                     >
                         <div className="mt-3 pt-3 border-t border-gray-100 space-y-4 sm:pl-6">
                             <div>
-                                <p className="text-xs font-semibold text-gray-700 mb-1">Allergeni tolti</p>
-                                <p className="text-[11px] text-gray-500 mb-2">In giallo quelli presenti nel prodotto.</p>
+                                <p className="text-xs font-semibold text-gray-700 mb-1">{tt("Allergeni tolti", "Allergens removed")}</p>
+                                <p className="text-[11px] text-gray-500 mb-2">{tt("In giallo quelli presenti nel prodotto.", "Those in the product are shown in yellow.")}</p>
                                 <AllergenChips selected={removes} highlightIds={productAllergens} tone="remove"
                                                onToggle={id => onChange({ ...choice, removesAllergens: toggleId(removes, id), certifiedFree: toggleId(removes, id).length ? choice.certifiedFree : false })} />
                                 {removes.length > 0 && (
@@ -284,18 +291,18 @@ const ChoiceRow: React.FC<{
                                                onChange={e => onChange({ ...choice, certifiedFree: e.target.checked })}
                                                className="mt-0.5 h-4 w-4 rounded text-emerald-600 focus:ring-emerald-500" />
                                         <span className="text-xs text-gray-700">
-                                            <strong>Assenza garantita (certificata)</strong> — il locale garantisce l'assenza (es. senza glutine &lt; 20 ppm con procedure dedicate).
-                                            <span className="block text-gray-500 mt-0.5">Se non spunti, l'allergene resta tra le tracce ("può contenere tracce di").</span>
+                                            <strong>{tt("Assenza garantita (certificata)", "Guaranteed absence (certified)")}</strong> — {tt("il locale garantisce l'assenza (es. senza glutine < 20 ppm con procedure dedicate).", "the venue guarantees it's absent (e.g. gluten-free < 20 ppm with dedicated procedures).")}
+                                            <span className="block text-gray-500 mt-0.5">{tt(`Se non spunti, l'allergene resta tra le tracce ("può contenere tracce di").`, `If unticked, the allergen stays among the traces ("may contain traces of").`)}</span>
                                         </span>
                                     </label>
                                 )}
                             </div>
                             <div>
-                                <p className="text-xs font-semibold text-gray-700 mb-2">Allergeni aggiunti</p>
+                                <p className="text-xs font-semibold text-gray-700 mb-2">{tt("Allergeni aggiunti", "Allergens added")}</p>
                                 <AllergenChips selected={adds} tone="add" onToggle={id => onChange({ ...choice, addsAllergens: toggleId(adds, id) })} />
                             </div>
                             <div>
-                                <p className="text-xs font-semibold text-gray-700 mb-2">Etichette per il cliente</p>
+                                <p className="text-xs font-semibold text-gray-700 mb-2">{tt("Etichette per il cliente", "Labels for guests")}</p>
                                 <TagsEditor tags={choice.dietaryTags} onChange={t => onChange({ ...choice, dietaryTags: t })} />
                             </div>
                         </div>
@@ -311,6 +318,7 @@ const ChoiceRow: React.FC<{
  * Id stabili: slug del nome alla creazione; una volta salvati non cambiano più anche se rinomini.
  */
 const VariantGroupsEditor: React.FC<VariantGroupsEditorProps> = ({ groups, onChange, persisted, productAllergens, errors }) => {
+    const t = useT();
     const persistedGroupIds = useMemo(() => new Set(persisted.map(g => g.id)), [persisted]);
     const persistedChoiceIds = useMemo(() => {
         const m = new Map<string, Set<string>>();
@@ -375,8 +383,8 @@ const VariantGroupsEditor: React.FC<VariantGroupsEditorProps> = ({ groups, onCha
     return (
         <div className="space-y-4" data-testid="variant-groups-editor">
             <p className="text-sm text-gray-500">
-                Gruppi a scelta singola oltre al formato, ad esempio <em>Impasto</em> (Classico / Senza glutine) o <em>Mozzarella</em> (Classica / Senza lattosio).
-                Il cliente trova già selezionata la scelta predefinita; il supplemento si somma al prezzo del formato.
+                {t("Gruppi a scelta singola oltre al formato, ad esempio", "Single-choice groups on top of the size, for example")} <em>{t("Impasto", "Dough")}</em> {t("(Classico / Senza glutine) o", "(Classic / Gluten-free) or")} <em>Mozzarella</em> {t("(Classica / Senza lattosio).", "(Classic / Lactose-free).")}
+                {" "}{t("Il cliente trova già selezionata la scelta predefinita; il supplemento si somma al prezzo del formato.", "The default choice is pre-selected for the guest; the surcharge is added to the size price.")}
             </p>
 
             <AnimatePresence initial={false}>
@@ -400,23 +408,23 @@ const VariantGroupsEditor: React.FC<VariantGroupsEditorProps> = ({ groups, onCha
                                     type="text"
                                     value={g.name}
                                     onChange={e => renameGroup(gi, e.target.value)}
-                                    placeholder="Nome gruppo (es. Impasto)"
+                                    placeholder={t("Nome gruppo (es. Impasto)", "Group name (e.g. Dough)")}
                                     className="input-style !py-2 font-semibold"
-                                    aria-label="Nome gruppo"
+                                    aria-label={t("Nome gruppo", "Group name")}
                                 />
                             </div>
                             <div className="flex items-center shrink-0">
-                                <button type="button" onClick={() => onChange(move(groups, gi, gi - 1))} disabled={gi === 0} aria-label="Sposta gruppo su"
+                                <button type="button" onClick={() => onChange(move(groups, gi, gi - 1))} disabled={gi === 0} aria-label={t("Sposta gruppo su", "Move group up")}
                                         className="p-2 rounded-md text-gray-400 hover:text-gray-700 hover:bg-white disabled:opacity-30"><ChevronUp className="w-4 h-4" /></button>
-                                <button type="button" onClick={() => onChange(move(groups, gi, gi + 1))} disabled={gi === groups.length - 1} aria-label="Sposta gruppo giù"
+                                <button type="button" onClick={() => onChange(move(groups, gi, gi + 1))} disabled={gi === groups.length - 1} aria-label={t("Sposta gruppo giù", "Move group down")}
                                         className="p-2 rounded-md text-gray-400 hover:text-gray-700 hover:bg-white disabled:opacity-30"><ChevronDown className="w-4 h-4" /></button>
-                                <button type="button" onClick={() => onChange(groups.filter((_, i) => i !== gi))} aria-label="Elimina gruppo"
+                                <button type="button" onClick={() => onChange(groups.filter((_, i) => i !== gi))} aria-label={t("Elimina gruppo", "Delete group")}
                                         className="p-2 rounded-md text-red-400 hover:text-red-600 hover:bg-red-50"><Trash2 className="w-4 h-4" /></button>
                             </div>
                         </div>
 
                         <p className="text-[11px] text-gray-400 mb-2 px-1">
-                            <span className="inline-block w-2.5 h-2.5 rounded-full border-[3px] border-primary align-middle mr-1" />scelta predefinita · supplemento in € (anche 0 o negativo)
+                            <span className="inline-block w-2.5 h-2.5 rounded-full border-[3px] border-primary align-middle mr-1" />{t("scelta predefinita · supplemento in € (anche 0 o negativo)", "default choice · surcharge in € (can be 0 or negative)")}
                         </p>
                         <div className="space-y-2">
                             <AnimatePresence initial={false}>
@@ -441,12 +449,12 @@ const VariantGroupsEditor: React.FC<VariantGroupsEditorProps> = ({ groups, onCha
                             <div className="flex flex-wrap items-center gap-2 mt-3">
                                 <button type="button" onClick={() => addChoice(gi)}
                                         className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm font-semibold text-primary-700 hover:bg-primary-50">
-                                    <Plus className="w-4 h-4" />Aggiungi scelta
+                                    <Plus className="w-4 h-4" />{t("Aggiungi scelta", "Add choice")}
                                 </button>
                                 {(Object.keys(VARIANT_PRESETS) as VariantPresetKey[]).map(k => (
                                     <button key={k} type="button" onClick={() => addChoice(gi, k)}
                                             className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold border border-dashed border-gray-300 text-gray-600 hover:border-primary-400 hover:text-primary-700">
-                                        <Plus className="w-3 h-3" />{VARIANT_PRESETS[k].label}
+                                        <Plus className="w-3 h-3" />{k === 'senza-glutine' ? t('Senza glutine', 'Gluten-free') : t('Senza lattosio', 'Lactose-free')}
                                     </button>
                                 ))}
                             </div>
@@ -459,24 +467,24 @@ const VariantGroupsEditor: React.FC<VariantGroupsEditorProps> = ({ groups, onCha
                 <div className="flex flex-wrap items-center gap-2">
                     <button type="button" onClick={() => addGroup()}
                             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border-2 border-dashed border-gray-300 text-sm font-semibold text-gray-600 hover:border-primary hover:text-primary transition-colors">
-                        <Plus className="w-4 h-4" />Nuovo gruppo
+                        <Plus className="w-4 h-4" />{t("Nuovo gruppo", "New group")}
                     </button>
-                    <span className="text-xs text-gray-400">oppure da preset:</span>
+                    <span className="text-xs text-gray-400">{t("oppure da preset:", "or from a preset:")}</span>
                     {(Object.keys(VARIANT_PRESETS) as VariantPresetKey[]).map(k => (
                         <button key={k} type="button" onClick={() => addGroup(k)} data-testid={`preset-${k}`}
                                 className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white border border-gray-200 shadow-sm text-sm font-semibold text-gray-700 hover:border-primary-300 hover:text-primary-700 transition-colors">
                             <img src={k === "senza-glutine" ? "/icons/glutine.png" : "/icons/latte.png"} alt="" className="w-4 h-4" />
-                            {VARIANT_PRESETS[k].label}
+                            {k === 'senza-glutine' ? t('Senza glutine', 'Gluten-free') : t('Senza lattosio', 'Lactose-free')}
                         </button>
                     ))}
                 </div>
             ) : (
-                <p className="text-xs text-gray-500">Raggiunto il massimo di {MAX_VARIANT_GROUPS} gruppi.</p>
+                <p className="text-xs text-gray-500">{t(`Raggiunto il massimo di ${MAX_VARIANT_GROUPS} gruppi.`, `Maximum of ${MAX_VARIANT_GROUPS} groups reached.`)}</p>
             )}
 
             {groups.length > 0 && errors.length > 0 && (
                 <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900" role="status" data-testid="variant-errors">
-                    <p className="font-semibold flex items-center gap-1.5 mb-1"><AlertTriangle className="w-4 h-4" />Da sistemare prima di salvare</p>
+                    <p className="font-semibold flex items-center gap-1.5 mb-1"><AlertTriangle className="w-4 h-4" />{t("Da sistemare prima di salvare", "Fix before saving")}</p>
                     <ul className="list-disc pl-5 space-y-0.5 text-xs">
                         {Array.from(new Set(errors)).map(e => <li key={e}>{e}</li>)}
                     </ul>

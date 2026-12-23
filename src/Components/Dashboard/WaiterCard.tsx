@@ -2,6 +2,7 @@
 import React from 'react';
 import { FaEdit, FaTrashAlt } from 'react-icons/fa';
 import { UserIcon } from '@heroicons/react/24/solid';
+import { useT } from '../../uiLang';
 
 export interface Waiter{
     id: number
@@ -18,6 +19,7 @@ interface WaiterCardProps {
 }
 
 const WaiterCard: React.FC<WaiterCardProps> = ({ waiter, onEdit, onDelete }) => {
+    const t = useT();
     return (
         <div className="bg-white p-5 rounded-xl shadow-lg flex items-center justify-between transition-all hover:shadow-xl hover:-translate-y-1">
             <div className="flex items-center gap-4">
@@ -29,7 +31,7 @@ const WaiterCard: React.FC<WaiterCardProps> = ({ waiter, onEdit, onDelete }) => 
                     <span className={`ml-2 align-middle inline-block px-2 py-0.5 rounded-full text-xs font-bold ${
                         waiter.role === 'ROLE_DELIVERY' ? 'bg-violet-100 text-violet-700' : 'bg-gray-100 text-gray-600'
                     }`}>
-                        {waiter.role === 'ROLE_DELIVERY' ? 'Rider' : 'Cameriere'}
+                        {waiter.role === 'ROLE_DELIVERY' ? 'Rider' : t('Cameriere', 'Waiter')}
                     </span>
                 </div>
             </div>
@@ -37,14 +39,14 @@ const WaiterCard: React.FC<WaiterCardProps> = ({ waiter, onEdit, onDelete }) => 
                 <button
                     onClick={() => onEdit(waiter)}
                     className="p-3 rounded-full text-gray-500 hover:bg-gray-100 hover:text-primary transition"
-                    title="Modifica"
+                    title={t('Modifica', 'Edit')}
                 >
                     <FaEdit size={18} />
                 </button>
                 <button
                     onClick={() => onDelete(waiter)}
                     className="p-3 rounded-full text-gray-500 hover:bg-red-50 hover:text-red-500 transition"
-                    title="Elimina"
+                    title={t('Elimina', 'Delete')}
                 >
                     <FaTrashAlt size={18} />
                 </button>

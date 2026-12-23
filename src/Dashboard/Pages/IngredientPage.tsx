@@ -12,6 +12,7 @@ import ManageItemsModal from "../../Components/Dashboard/ManageItemsModal";
 import AllergenIngredientTagRow from "../../Components/AllergenIngredientTagRow";
 import { allergenById } from "../../Utilities/Utilities";
 import PillToggle from "../../Components/Dashboard/PillToggle";
+import { useT } from "../../uiLang";
 
 interface IngredientPageProps {
     isNew: boolean;
@@ -39,6 +40,7 @@ const IngredientPage: React.FC<IngredientPageProps> = ({ isNew }) => {
     const { idIngredient, localname } = useParams();
     const { navigateWithHistory, previousPath } = useHistory();
     const { addNotification } = useNotification();
+    const t = useT();
 
     // Logica di caricamento dati (invariata)
     useEffect(() => {
@@ -98,14 +100,14 @@ const IngredientPage: React.FC<IngredientPageProps> = ({ isNew }) => {
 
         setMyLoading(false);
         if (success) {
-            addNotification({ message: `Ingrediente ${isNew ? 'creato' : 'aggiornato'}!`, type: "success" });
+            addNotification({ message: isNew ? t('Ingrediente creato!', 'Ingredient created!') : t('Ingrediente aggiornato!', 'Ingredient updated!'), type: "success" });
             if (andContinue) {
                 resetFields();
             } else {
                 handleNavigation(`/${localname}/Dashboard/Ingredients`);
             }
         } else {
-            addNotification({ message: "Errore durante il salvataggio.", type: "error" });
+            addNotification({ message: t("Errore durante il salvataggio.", "Error while saving."), type: "error" });
         }
     };
 
@@ -113,12 +115,12 @@ const IngredientPage: React.FC<IngredientPageProps> = ({ isNew }) => {
 
     return (
         <div className="p-4 md:p-6 bg-slate-50 min-h-screen">
-            {myLoading && <CustomLoading isTransparent={true} message={"Salvataggio..."} />}
+            {myLoading && <CustomLoading isTransparent={true} message={t("Salvataggio...", "Saving...")} />}
 
             {/* Modale per gli allergeni */}
             {isModalOpen && (
                 <ManageItemsModal
-                    title="Gestisci Allergeni"
+                    title={t("Gestisci Allergeni", "Manage Allergens")}
                     itemsMap={allergenById}
                     selectedItems={allergens}
                     onChange={setAllergens}
@@ -131,20 +133,20 @@ const IngredientPage: React.FC<IngredientPageProps> = ({ isNew }) => {
                 <div>
                     <button onClick={() => handleNavigation(`/${localname}/Dashboard/Ingredients`)} className="flex items-center gap-2 text-gray-500 hover:text-primary font-semibold transition-colors">
                         <ArrowLeft />
-                        <span>Torna a Ingredienti</span>
+                        <span>{t("Torna a Ingredienti", "Back to Ingredients")}</span>
                     </button>
                     <h1 className="text-3xl font-bold text-gray-800 mt-1">
-                        {isNew ? "Nuovo Ingrediente" : `Modifica: ${name}`}
+                        {isNew ? t("Nuovo Ingrediente", "New Ingredient") : t(`Modifica: ${name}`, `Edit: ${name}`)}
                     </h1>
                 </div>
                 <div className="flex items-center gap-2 w-full md:w-auto">
                     {isNew ? (
                         <>
-                            <button onClick={() => handleSave(false)} className="btn-primary w-full md:w-auto flex items-center justify-center"><Save className="mr-2"/>Salva e Chiudi</button>
-                            <button onClick={() => handleSave(true)} className="btn-secondary w-full md:w-auto flex items-center justify-center"><Plus className="mr-2"/>Salva e Continua</button>
+                            <button onClick={() => handleSave(false)} className="btn-primary w-full md:w-auto flex items-center justify-center"><Save className="mr-2"/>{t("Salva e Chiudi", "Save and Close")}</button>
+                            <button onClick={() => handleSave(true)} className="btn-secondary w-full md:w-auto flex items-center justify-center"><Plus className="mr-2"/>{t("Salva e Continua", "Save and Continue")}</button>
                         </>
                     ) : (
-                        <button onClick={() => handleSave(false)} className="btn-primary w-full md:w-auto flex items-center justify-center"><Save className="mr-2"/>Salva Modifiche</button>
+                        <button onClick={() => handleSave(false)} className="btn-primary w-full md:w-auto flex items-center justify-center"><Save className="mr-2"/>{t("Salva Modifiche", "Save Changes")}</button>
                     )}
                 </div>
             </div>
@@ -155,14 +157,14 @@ const IngredientPage: React.FC<IngredientPageProps> = ({ isNew }) => {
                 {/* Colonna Sinistra: Dati Principali */}
                 <div className="lg:col-span-2 space-y-8">
                     <div className="bg-white p-6 rounded-xl shadow-lg">
-                        <h3 className="text-xl font-bold text-gray-800 mb-4">Dettagli Ingrediente</h3>
+                        <h3 className="text-xl font-bold text-gray-800 mb-4">{t("Dettagli Ingrediente", "Ingredient Details")}</h3>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div>
-                                <label htmlFor="ingredient-name" className="label-style">Nome Ingrediente</label>
-                                <input type="text" id="ingredient-name" value={name} onChange={(e) => setName(e.target.value)} className="input-style" placeholder="Es. Mozzarella, Basilico..."/>
+                                <label htmlFor="ingredient-name" className="label-style">{t("Nome Ingrediente", "Ingredient Name")}</label>
+                                <input type="text" id="ingredient-name" value={name} onChange={(e) => setName(e.target.value)} className="input-style" placeholder={t("Es. Mozzarella, Basilico...", "E.g. Mozzarella, Basil...")}/>
                             </div>
                             <div>
-                                <label htmlFor="ingredient-price" className="label-style">Prezzo Aggiuntivo (€)</label>
+                                <label htmlFor="ingredient-price" className="label-style">{t("Prezzo Aggiuntivo (€)", "Extra Price (€)")}</label>
                                 <input type="number" id="ingredient-price" value={priceInput} onChange={(e) => handlePriceChange(e.target.value)} className="input-style" placeholder="0.00"/>
                             </div>
                         </div>
@@ -183,13 +185,13 @@ const IngredientPage: React.FC<IngredientPageProps> = ({ isNew }) => {
                 {/* Colonna Destra: Impostazioni */}
                 <div className="lg:col-span-1">
                     <div className="bg-white p-6 rounded-xl shadow-lg">
-                        <h3 className="text-xl font-bold text-gray-800 mb-4">Impostazioni</h3>
+                        <h3 className="text-xl font-bold text-gray-800 mb-4">{t("Impostazioni", "Settings")}</h3>
                         <div className="space-y-4">
-                            <PillToggle label="Disponibile nel menu" enabled={available} onChange={setAvailable}/>
-                            <PillToggle label="Aggiungibile dal cliente" enabled={addable} onChange={setAddable}/>
-                            <PillToggle label="Prodotto Surgelato" enabled={frozen} onChange={setFrozen}/>
+                            <PillToggle label={t("Disponibile nel menu", "Available on the menu")} enabled={available} onChange={setAvailable}/>
+                            <PillToggle label={t("Aggiungibile dal cliente", "Guests can add it")} enabled={addable} onChange={setAddable}/>
+                            <PillToggle label={t("Prodotto Surgelato", "Frozen Product")} enabled={frozen} onChange={setFrozen}/>
                         </div>
-                        <p className="text-xs text-gray-500 mt-4">Usa queste opzioni per controllare la visibilità e il comportamento dell'ingrediente.</p>
+                        <p className="text-xs text-gray-500 mt-4">{t("Usa queste opzioni per controllare la visibilità e il comportamento dell'ingrediente.", "Use these options to control the ingredient's visibility and behaviour.")}</p>
                     </div>
                 </div>
             </div>

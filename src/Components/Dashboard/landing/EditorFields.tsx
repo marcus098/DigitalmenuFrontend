@@ -6,6 +6,7 @@ import { resolveImageUrl } from '../../../Utilities/Utilities';
 import { useNotification } from '../../../Context/NotificationContext';
 import { LandingImage, LIMITS, safeImageSrc } from '../../../Client/landing/landingConfig';
 import type { AiLandingTextKind, AiLandingTone } from '../../../types';
+import { useT } from '../../../uiLang';
 
 /**
  * Campi riutilizzabili dell'editor "Personalizza Aspetto" (colori, interruttori, testi con
@@ -31,19 +32,22 @@ export const ColorInput: React.FC<{
     onRemove?: () => void;
     /** Testo mostrato quando il valore è vuoto (es. "Automatico"): abilita il pulsante di reset. */
     emptyLabel?: string;
-}> = ({ label, value, onChange, onRemove, emptyLabel }) => (
+}> = ({ label, value, onChange, onRemove, emptyLabel }) => {
+    const t = useT();
+    return (
     <div>
         <label className="label-style text-sm">{label}</label>
         <div className="flex items-center gap-3 mt-1">
             <input type="color" aria-label={label} value={/^#[0-9a-f]{6}$/i.test(value) ? value : '#000000'} onChange={e => onChange(e.target.value)} className="w-10 h-10 p-0 border-none rounded-md cursor-pointer shrink-0" />
             <input type="text" value={value} placeholder={emptyLabel} maxLength={7} onChange={e => onChange(e.target.value)} className="input-style flex-grow min-w-0" />
-            {onRemove && <button type="button" aria-label="Rimuovi colore" onClick={onRemove} className="p-2 text-gray-400 hover:text-red-500 rounded-full"><X className="w-5 h-5" /></button>}
+            {onRemove && <button type="button" aria-label={t('Rimuovi colore', 'Remove colour')} onClick={onRemove} className="p-2 text-gray-400 hover:text-red-500 rounded-full"><X className="w-5 h-5" /></button>}
             {emptyLabel && value && !onRemove && (
-                <button type="button" onClick={() => onChange('')} className="text-xs font-semibold text-gray-500 hover:text-gray-800 whitespace-nowrap">Reimposta</button>
+                <button type="button" onClick={() => onChange('')} className="text-xs font-semibold text-gray-500 hover:text-gray-800 whitespace-nowrap">{t('Reimposta', 'Reset')}</button>
             )}
         </div>
     </div>
-);
+    );
+};
 
 export const ToggleInput: React.FC<{ label: string; checked: boolean; onChange: (v: boolean) => void; description?: string }> = ({ label, checked, onChange, description }) => (
     <div className="flex items-center justify-between bg-slate-50 p-3 rounded-lg border">
@@ -154,12 +158,13 @@ export const previewUrl = (src: string | undefined | null) => {
 
 /** Riduce la foto, la carica nel bucket e restituisce il percorso (o null con notifica d'errore). */
 function useImageUpload() {
+    const t = useT();
     const { addNotification } = useNotification();
     const [busy, setBusy] = useState(false);
     const [progress, setProgress] = useState(0);
     const upload = async (file: File): Promise<string | null> => {
         if (!file.type.startsWith('image/')) {
-            addNotification({ message: 'Il file deve essere un\'immagine', type: 'error' });
+            addNotification({ message: t('Il file deve essere un\'immagine', 'The file must be an image'), type: 'error' });
             return null;
         }
         setBusy(true);
@@ -167,13 +172,13 @@ function useImageUpload() {
         try {
             const small = await downscaleImage(file);
             if (small.size > 10 * 1024 * 1024) {
-                addNotification({ message: 'Immagine troppo grande (massimo 10 MB)', type: 'error' });
+                addNotification({ message: t('Immagine troppo grande (massimo 10 MB)', 'Image too large (max 10 MB)'), type: 'error' });
                 return null;
             }
             const r = await uploadLandingImageApi(small, setProgress);
             const path = r.success ? r.data?.data?.path : null;
             if (!path) {
-                addNotification({ message: r.message || 'Caricamento della foto non riuscito', type: 'error' });
+                addNotification({ message: r.message || t('Caricamento della foto non riuscito', 'Photo upload failed'), type: 'error' });
                 return null;
             }
             return path;
@@ -184,12 +189,15 @@ function useImageUpload() {
     return { busy, progress, upload };
 }
 
-const UploadOverlay: React.FC<{ progress: number }> = ({ progress }) => (
+const UploadOverlay: React.FC<{ progress: number }> = ({ progress }) => {
+    const t = useT();
+    return (
     <div className="absolute inset-0 bg-white/80 flex flex-col items-center justify-center gap-2 text-xs font-semibold text-gray-600" aria-live="polite">
         <Loader2 className="w-6 h-6 animate-spin" />
-        {progress > 0 && progress < 100 ? `Caricamento ${progress}%` : 'Caricamento…'}
+        {progress > 0 && progress < 100 ? t(`Caricamento ${progress}%`, `Uploading ${progress}%`) : t('Caricamento…', 'Uploading…')}
     </div>
-);
+    );
+};
 
 /** Una foto: carica / sostituisci / rimuovi + testo alternativo (e didascalia, se richiesta). */
 export const ImageSlot: React.FC<{
@@ -199,6 +207,7 @@ export const ImageSlot: React.FC<{
     withCaption?: boolean;
     aspect?: string;
 }> = ({ label, image, onChange, withCaption, aspect = '16 / 9' }) => {
+    const t = useT();
     const inputRef = useRef<HTMLInputElement>(null);
     const { busy, progress, upload } = useImageUpload();
     const url = previewUrl(image?.src);
@@ -219,16 +228,16 @@ export const ImageSlot: React.FC<{
                 ) : (
                     <button type="button" onClick={() => inputRef.current?.click()} disabled={busy} className="w-full h-full flex flex-col items-center justify-center text-gray-500 hover:bg-slate-200/60">
                         <ImageIcon className="w-9 h-9 text-gray-400" />
-                        <span className="mt-1 text-xs font-semibold">Carica foto</span>
+                        <span className="mt-1 text-xs font-semibold">{t('Carica foto', 'Upload photo')}</span>
                     </button>
                 )}
                 {busy && <UploadOverlay progress={progress} />}
                 {url && !busy && (
                     <div className="absolute top-2 right-2 flex gap-1.5">
-                        <button type="button" onClick={() => inputRef.current?.click()} className="p-2 bg-black/55 rounded-full text-white hover:bg-black/75" title="Sostituisci" aria-label="Sostituisci foto">
+                        <button type="button" onClick={() => inputRef.current?.click()} className="p-2 bg-black/55 rounded-full text-white hover:bg-black/75" title={t('Sostituisci', 'Replace')} aria-label={t('Sostituisci foto', 'Replace photo')}>
                             <Replace className="w-4 h-4" />
                         </button>
-                        <button type="button" onClick={() => onChange(null)} className="p-2 bg-black/55 rounded-full text-white hover:bg-red-600" title="Rimuovi" aria-label="Rimuovi foto">
+                        <button type="button" onClick={() => onChange(null)} className="p-2 bg-black/55 rounded-full text-white hover:bg-red-600" title={t('Rimuovi', 'Remove')} aria-label={t('Rimuovi foto', 'Remove photo')}>
                             <Trash2 className="w-4 h-4" />
                         </button>
                     </div>
@@ -236,9 +245,9 @@ export const ImageSlot: React.FC<{
             </div>
             {image && (
                 <div className="grid grid-cols-1 gap-2 mt-2">
-                    <input type="text" value={image.alt} maxLength={LIMITS.short} onChange={e => onChange({ ...image, alt: e.target.value })} className="input-style text-sm" placeholder="Descrizione della foto (per chi non vede, es. Sala con tavoli in legno)" aria-label="Testo alternativo" />
+                    <input type="text" value={image.alt} maxLength={LIMITS.short} onChange={e => onChange({ ...image, alt: e.target.value })} className="input-style text-sm" placeholder={t('Descrizione della foto (per chi non vede, es. Sala con tavoli in legno)', 'Photo description (for visually impaired visitors, e.g. Dining room with wooden tables)')} aria-label={t('Testo alternativo', 'Alt text')} />
                     {withCaption && (
-                        <input type="text" value={image.caption || ''} maxLength={LIMITS.short} onChange={e => onChange({ ...image, caption: e.target.value })} className="input-style text-sm" placeholder="Didascalia (facoltativa)" aria-label="Didascalia" />
+                        <input type="text" value={image.caption || ''} maxLength={LIMITS.short} onChange={e => onChange({ ...image, caption: e.target.value })} className="input-style text-sm" placeholder={t('Didascalia (facoltativa)', 'Caption (optional)')} aria-label={t('Didascalia', 'Caption')} />
                     )}
                 </div>
             )}
@@ -255,6 +264,7 @@ export const ImageListEditor: React.FC<{
     update: (fn: (items: LandingImage[]) => LandingImage[]) => void;
     withCaption?: boolean;
 }> = ({ label, items, max, update, withCaption }) => {
+    const t = useT();
     const inputRef = useRef<HTMLInputElement>(null);
     const { busy, progress, upload } = useImageUpload();
     const [queue, setQueue] = useState<{ done: number; total: number } | null>(null);
@@ -292,15 +302,15 @@ export const ImageListEditor: React.FC<{
                     <li key={im.src + i} className="flex gap-3 p-2 bg-slate-50 border rounded-lg">
                         <img src={previewUrl(im.src)} alt="" className="w-20 h-20 object-cover rounded-md shrink-0 bg-slate-200" />
                         <div className="flex-1 min-w-0 space-y-1.5">
-                            <input type="text" value={im.alt} maxLength={LIMITS.short} onChange={e => update(cur => cur.map((x, k) => (k === i ? { ...x, alt: e.target.value } : x)))} className="input-style text-sm" placeholder="Descrizione della foto" aria-label={`Testo alternativo foto ${i + 1}`} />
+                            <input type="text" value={im.alt} maxLength={LIMITS.short} onChange={e => update(cur => cur.map((x, k) => (k === i ? { ...x, alt: e.target.value } : x)))} className="input-style text-sm" placeholder={t('Descrizione della foto', 'Photo description')} aria-label={t(`Testo alternativo foto ${i + 1}`, `Photo ${i + 1} alt text`)} />
                             {withCaption && (
-                                <input type="text" value={im.caption || ''} maxLength={LIMITS.short} onChange={e => update(cur => cur.map((x, k) => (k === i ? { ...x, caption: e.target.value } : x)))} className="input-style text-sm" placeholder="Didascalia (facoltativa)" aria-label={`Didascalia foto ${i + 1}`} />
+                                <input type="text" value={im.caption || ''} maxLength={LIMITS.short} onChange={e => update(cur => cur.map((x, k) => (k === i ? { ...x, caption: e.target.value } : x)))} className="input-style text-sm" placeholder={t('Didascalia (facoltativa)', 'Caption (optional)')} aria-label={t(`Didascalia foto ${i + 1}`, `Photo ${i + 1} caption`)} />
                             )}
                         </div>
                         <div className="flex flex-col gap-1 shrink-0">
-                            <button type="button" onClick={() => move(i, -1)} disabled={i === 0} className="p-1.5 rounded text-gray-500 hover:bg-white disabled:opacity-30" aria-label="Sposta prima"><ArrowLeft className="w-4 h-4" /></button>
-                            <button type="button" onClick={() => move(i, 1)} disabled={i === items.length - 1} className="p-1.5 rounded text-gray-500 hover:bg-white disabled:opacity-30" aria-label="Sposta dopo"><ArrowRight className="w-4 h-4" /></button>
-                            <button type="button" onClick={() => update(cur => cur.filter((_, k) => k !== i))} className="p-1.5 rounded text-gray-400 hover:text-red-600 hover:bg-white" aria-label="Rimuovi foto"><Trash2 className="w-4 h-4" /></button>
+                            <button type="button" onClick={() => move(i, -1)} disabled={i === 0} className="p-1.5 rounded text-gray-500 hover:bg-white disabled:opacity-30" aria-label={t('Sposta prima', 'Move earlier')}><ArrowLeft className="w-4 h-4" /></button>
+                            <button type="button" onClick={() => move(i, 1)} disabled={i === items.length - 1} className="p-1.5 rounded text-gray-500 hover:bg-white disabled:opacity-30" aria-label={t('Sposta dopo', 'Move later')}><ArrowRight className="w-4 h-4" /></button>
+                            <button type="button" onClick={() => update(cur => cur.filter((_, k) => k !== i))} className="p-1.5 rounded text-gray-400 hover:text-red-600 hover:bg-white" aria-label={t('Rimuovi foto', 'Remove photo')}><Trash2 className="w-4 h-4" /></button>
                         </div>
                     </li>
                 ))}
@@ -308,11 +318,11 @@ export const ImageListEditor: React.FC<{
             {items.length < max && (
                 <button type="button" onClick={() => inputRef.current?.click()} disabled={busy} className="btn-secondary text-sm w-full justify-center items-center mt-2 flex gap-2 disabled:opacity-60">
                     {busy
-                        ? <><Loader2 className="w-4 h-4 animate-spin" /> {queue && queue.total > 1 ? `Foto ${Math.min(queue.done + 1, queue.total)}/${queue.total}` : 'Caricamento'}{progress > 0 && progress < 100 ? ` · ${progress}%` : '…'}</>
-                        : <><Plus className="w-4 h-4" /> Aggiungi foto</>}
+                        ? <><Loader2 className="w-4 h-4 animate-spin" /> {queue && queue.total > 1 ? `Foto ${Math.min(queue.done + 1, queue.total)}/${queue.total}` : t('Caricamento', 'Uploading')}{progress > 0 && progress < 100 ? ` · ${progress}%` : '…'}</>
+                        : <><Plus className="w-4 h-4" /> {t('Aggiungi foto', 'Add photos')}</>}
                 </button>
             )}
-            <p className="text-[11px] text-gray-400 mt-1">Le foto grandi vengono ridotte automaticamente prima del caricamento.</p>
+            <p className="text-[11px] text-gray-400 mt-1">{t('Le foto grandi vengono ridotte automaticamente prima del caricamento.', 'Large photos are automatically resized before upload.')}</p>
         </div>
     );
 };
@@ -329,6 +339,7 @@ export const AiAssist: React.FC<{
     hasText: boolean;
     onResult: (r: { title: string; text: string }) => void;
 }> = ({ kind, hasText, onResult }) => {
+    const t = useT();
     const { aiEnabled, venueName } = useEditorEnv();
     const { addNotification } = useNotification();
     const [open, setOpen] = useState(false);
@@ -340,7 +351,7 @@ export const AiAssist: React.FC<{
     const run = async () => {
         const name = venueName.trim();
         if (!name) {
-            addNotification({ message: 'Indica prima il nome del locale (tab Contenuti)', type: 'error' });
+            addNotification({ message: t('Indica prima il nome del locale (tab Contenuti)', 'Enter the venue name first (Content tab)'), type: 'error' });
             return;
         }
         setBusy(true);
@@ -348,13 +359,13 @@ export const AiAssist: React.FC<{
         setBusy(false);
         const data = r.success ? r.data : null;
         if (!data || (!data.text?.trim() && !data.title?.trim())) {
-            addNotification({ message: r.message || "L'assistente AI non è disponibile in questo momento", type: 'error' });
+            addNotification({ message: r.message || t("L'assistente AI non è disponibile in questo momento", 'The AI assistant is not available right now'), type: 'error' });
             return;
         }
-        if (hasText && !window.confirm("Sostituire il testo attuale con quello scritto dall'AI?")) return;
+        if (hasText && !window.confirm(t("Sostituire il testo attuale con quello scritto dall'AI?", 'Replace the current text with the AI-written one?'))) return;
         onResult({ title: data.title || '', text: data.text || '' });
         setOpen(false);
-        addNotification({ message: 'Testo scritto: rileggilo prima di salvare', type: 'success' });
+        addNotification({ message: t('Testo scritto: rileggilo prima di salvare', 'Text written: review it before saving'), type: 'success' });
     };
 
     if (!open) {
@@ -363,9 +374,9 @@ export const AiAssist: React.FC<{
                 type="button"
                 onClick={() => setOpen(true)}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-violet-50 text-violet-700 hover:bg-violet-100 transition-colors whitespace-nowrap"
-                title="AxiomAI scrive una proposta partendo dal nome del locale e dalle tue note"
+                title={t('AxiomAI scrive una proposta partendo dal nome del locale e dalle tue note', 'AxiomAI drafts a proposal from the venue name and your notes')}
             >
-                ✨ Scrivi con AI
+                ✨ {t('Scrivi con AI', 'Write with AI')}
             </button>
         );
     }
@@ -374,7 +385,7 @@ export const AiAssist: React.FC<{
         <div className="w-full mt-1 p-3 rounded-lg border border-violet-200 bg-violet-50/60 space-y-2">
             <div className="flex items-center justify-between">
                 <p className="text-xs font-bold text-violet-800">✨ AxiomAI</p>
-                <button type="button" onClick={() => setOpen(false)} className="p-1 text-violet-500 hover:text-violet-800" aria-label="Chiudi"><X className="w-4 h-4" /></button>
+                <button type="button" onClick={() => setOpen(false)} className="p-1 text-violet-500 hover:text-violet-800" aria-label={t('Chiudi', 'Close')}><X className="w-4 h-4" /></button>
             </div>
             <textarea
                 value={notes}
@@ -382,18 +393,18 @@ export const AiAssist: React.FC<{
                 rows={2}
                 onChange={e => setNotes(e.target.value)}
                 className="input-style text-sm"
-                placeholder="Note facoltative: cucina, specialità, atmosfera, avviso da dare… L'AI non inventa premi né date."
-                aria-label="Note per l'AI"
+                placeholder={t("Note facoltative: cucina, specialità, atmosfera, avviso da dare… L'AI non inventa premi né date.", 'Optional notes: cuisine, specialities, atmosphere, a notice to share… The AI never invents awards or dates.')}
+                aria-label={t("Note per l'AI", 'Notes for the AI')}
             />
             <div className="flex flex-wrap items-center gap-2">
-                <select aria-label="Tono" value={tone} onChange={e => setTone(e.target.value as AiLandingTone)} disabled={busy} className="text-xs border border-gray-300 rounded-lg px-2 py-1.5 bg-white text-gray-600">
-                    <option value="classico">Classico</option>
-                    <option value="elegante">Elegante</option>
-                    <option value="semplice">Semplice</option>
-                    <option value="giovane">Giovane</option>
+                <select aria-label={t('Tono', 'Tone')} value={tone} onChange={e => setTone(e.target.value as AiLandingTone)} disabled={busy} className="text-xs border border-gray-300 rounded-lg px-2 py-1.5 bg-white text-gray-600">
+                    <option value="classico">{t('Classico', 'Classic')}</option>
+                    <option value="elegante">{t('Elegante', 'Elegant')}</option>
+                    <option value="semplice">{t('Semplice', 'Simple')}</option>
+                    <option value="giovane">{t('Giovane', 'Youthful')}</option>
                 </select>
                 <button type="button" onClick={run} disabled={busy} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-violet-600 text-white hover:bg-violet-700 disabled:opacity-60">
-                    {busy ? <><Loader2 className="w-3.5 h-3.5 animate-spin" /> Sto scrivendo…</> : 'Genera'}
+                    {busy ? <><Loader2 className="w-3.5 h-3.5 animate-spin" /> {t('Sto scrivendo…', 'Writing…')}</> : t('Genera', 'Generate')}
                 </button>
             </div>
         </div>

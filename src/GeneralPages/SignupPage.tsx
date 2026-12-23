@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import {registerAgency} from "../Utilities/api";
+import {trackLead} from "../Utilities/analytics";
 import {getRecaptchaToken, useRecaptcha} from "../Utilities/recaptcha";
 import {useT} from "../uiLang";
 import UiLangToggle from "../Components/UiLangToggle";
@@ -56,6 +57,7 @@ const SignupPage: React.FC = () => {
         const recaptchaToken = await getRecaptchaToken("signup");
         if (recaptchaToken) data.append("recaptchaToken", recaptchaToken)
         const response = await registerAgency(data);
+        if (response.success) trackLead("registrazione");
         if (!response.success && response.status === 403) {
             alert(response.message || t('Verifica di sicurezza non superata. Ricarica la pagina e riprova.', 'Security check failed. Reload the page and try again.'));
         }

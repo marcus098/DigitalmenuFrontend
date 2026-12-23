@@ -7,6 +7,8 @@
 // le successive della single-page app si mandano a mano con indirizzo ripulito. Provato: con la misurazione
 // avanzata predefinita GA non manda pagine viste da solo sui cambi di rotta.
 
+import { pairOf } from '../Landing/lang';
+
 export const GA_MEASUREMENT_ID = process.env.REACT_APP_GA_ID || 'G-MHTDBZY99Y';
 
 type Gtag = (...args: unknown[]) => void;
@@ -85,6 +87,7 @@ const load = () => {
     s.async = true;
     s.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(GA_MEASUREMENT_ID)}`;
     document.head.appendChild(s);
+    document.addEventListener('click', onContactClick, true);
 };
 
 const deleteGaCookies = () => {
@@ -142,3 +145,29 @@ export const trackPageView = (pathname: string): void => {
     window.gtag('set', fields);
     window.gtag('event', 'page_view', { ...fields, page_title: document.title });
 };
+
+/** Pagine del sito vetrina: solo qui un contatto riguarda DineUp. Nei menu dei locali il telefono è quello del ristorante. */
+const isSitePage = (path: string): boolean => !!pairOf(path) || path === '/signup' || path === '/invito';
+const contactPath = (): string => window.location.pathname.replace(/^\/invito\/.*/, '/invito');
+
+/** Evento con indirizzo ripulito: niente parametri dopo "?" né "#", che possono contenere codici. */
+function trackContactEvent(name: string, method: string): void {
+    if (!(enabled && window.gtag && window.location.search === '' && isSitePage(contactPath()))) return;
+    const path = contactPath();
+    window.gtag('event', name, { method, page_path: path, page_location: window.location.origin + path });
+}
+
+/** Modulo inviato davvero (dopo la risposta positiva del server): evento generate_lead. */
+export function trackLead(method: string): void {
+    trackContactEvent('generate_lead', method);
+}
+
+/** Clic su telefono, WhatsApp o email: evento contact_click. A Google va solo il tipo, mai il numero o l'indirizzo. */
+function onContactClick(event: MouseEvent): void {
+    const href = (event.target as Element | null)?.closest?.('a[href]')?.getAttribute('href') ?? '';
+    const method = /^tel:/i.test(href) ? 'phone'
+        : /^mailto:/i.test(href) ? 'email'
+        : /^https?:\/\/(wa\.me|api\.whatsapp\.com)\//i.test(href) ? 'whatsapp'
+        : null;
+    if (method) trackContactEvent('contact_click', method);
+}

@@ -1,6 +1,7 @@
 import React, { useId, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { sendContactRequestApi } from '../Utilities/contactApi';
+import { trackLead } from '../Utilities/analytics';
 import { CONTACT_EMAIL } from './brand';
 import { type Lang, useLang } from './lang';
 
@@ -134,6 +135,7 @@ const ContactForm: React.FC<{ inviteCode?: string }> = ({ inviteCode }) => {
         });
         if (res.success) {
             setStatus('sent');
+            trackLead('contatti');
             setFields(EMPTY);
             requestAnimationFrame(() => successRef.current?.focus());
         } else {

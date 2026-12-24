@@ -90,10 +90,12 @@ const PageLoader = () => (
   </div>
 );
 
+// NotificationProvider sta fuori da DataProvider: così anche i messaggi dei dati (nuovo ordine, errori su ordini
+// e tavoli) finiscono nel riquadro che la pagina mostra
 const WaiterRoutes = () => (
   <LoginProvider>
-    <DataProvider dashboard={false} waiters={true}>
-      <NotificationProvider>
+    <NotificationProvider>
+      <DataProvider dashboard={false} waiters={true}>
         <MenuThemeProvider>
           <Suspense fallback={<PageLoader />}>
             <Routes>
@@ -104,16 +106,16 @@ const WaiterRoutes = () => (
           </Suspense>
           <NotificationDisplay />
         </MenuThemeProvider>
-      </NotificationProvider>
-    </DataProvider>
+      </DataProvider>
+    </NotificationProvider>
   </LoginProvider>
 );
 
 const ClientRoutes = () => (
   // sito protetto da password: schermata "Anteprima riservata" finché non si inserisce la password
   <SiteAccessGate>
-    <DataProvider dashboard={false}>
-      <NotificationProvider>
+    <NotificationProvider>
+      <DataProvider dashboard={false}>
         <MenuThemeProvider>
           <Suspense fallback={<PageLoader />}>
             <Routes>
@@ -134,8 +136,8 @@ const ClientRoutes = () => (
           </Suspense>
           <NotificationDisplay />
         </MenuThemeProvider>
-      </NotificationProvider>
-    </DataProvider>
+      </DataProvider>
+    </NotificationProvider>
   </SiteAccessGate>
 );
 
@@ -143,8 +145,8 @@ const DashboardRoutes = () => (
   <LoginProvider>
     <EntitlementsProvider>
     <HistoryProvider>
-      <DataProvider dashboard={true}>
-        <NotificationProvider>
+      <NotificationProvider>
+        <DataProvider dashboard={true}>
           <Suspense fallback={<PageLoader />}>
             <Routes>
               <Route path={"/"} element={<Layout />}>
@@ -179,8 +181,8 @@ const DashboardRoutes = () => (
               </Route>
             </Routes>
           </Suspense>
-        </NotificationProvider>
-      </DataProvider>
+        </DataProvider>
+      </NotificationProvider>
     </HistoryProvider>
     </EntitlementsProvider>
   </LoginProvider>

@@ -7,9 +7,10 @@ const NotificationDisplay: React.FC = () => {
     const t = useT();
 
     useEffect(() => {
-        // Set up timers for all notifications
-        notifications.forEach((_, index) => {
-            setTimeout(() => removeNotification(index), 6000); // 6000 milliseconds = 6 seconds
+        // 6 secondi per ogni messaggio. Il timer toglie il suo messaggio, non una posizione: altrimenti
+        // quello di un messaggio già sparito porta via il successivo appena comparso
+        notifications.forEach((notification) => {
+            setTimeout(() => removeNotification(notification), 6000);
         });
     }, [notifications, removeNotification]);
 
@@ -39,7 +40,7 @@ const NotificationDisplay: React.FC = () => {
                         <span>{notification.message}</span>
                         {/* Optionally you can add a close button */}
                         <button
-                            onClick={() => removeNotification(index)}
+                            onClick={() => removeNotification(notification)}
                             aria-label={t('Chiudi', 'Close')}
                             className="ml-4 text-white hover:text-gray-200"
                         >

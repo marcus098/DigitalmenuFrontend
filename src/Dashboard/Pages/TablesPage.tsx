@@ -19,6 +19,8 @@ import TableInfo from "../Popup/TableInfo";
 import GroupSessionModal from "../../Components/Dashboard/GroupSessionModal";
 import CloseTableModal from "../../Components/Dashboard/CloseTableModal";
 import {TableDto} from "../../types";
+import {forceFreeTableApi} from "../../Utilities/api";
+import {serverMessage} from "../../Utilities/helper";
 import {useT} from "../../uiLang";
 
 
@@ -40,7 +42,7 @@ const toTable = (tableDto: TableDto): Table => ({
 
 const TablesPage: React.FC = () => {
     // STATI COMPLETI
-    const { loading, tablesMap, setBusyTable, forceFreeTableContext, addTableFunc, updateTablesFunc, updateSingleTableFunc, deleteTable, forceDeleteTable, refreshTables } = useData();
+    const { loading, tablesMap, setBusyTable, addTableFunc, updateTablesFunc, updateSingleTableFunc, deleteTable, forceDeleteTable, refreshTables } = useData();
     const { addNotification } = useNotification();
     const t = useT();
     // Modifica della sala (aggiungi/modifica tavoli, sposta/ridimensiona) solo per il titolare
@@ -228,25 +230,23 @@ const TablesPage: React.FC = () => {
 
     const handleForceConfirmDelete = async () => {
         if(!selectedTable) return
-        const response = await forceDeleteTable(Number(selectedTable.id))
+        const response = await forceDeleteTable(Number(selectedTable.id))   // in caso di errore la notifica la mostra già il contesto
         if(response){
             addNotification({message: t("Tavolo eliminato!", "Table deleted!"), type: "success"})
             setIsForceDeletePopupOpen(false)
-        }else{
-            addNotification({message: t("Errore!", "Error!"), type: "error"})
         }
     }
 
     // Chiusura del tavolo dopo la conferma: /freeAndClose libera il tavolo anche con ordini aperti
     // (li segna completati) e chiude la sessione al tavolo. Il semplice /free risponderebbe 402 con
     // ordini aperti, quindi la conferma (che avvisa di ordini e conto) passa sempre da qui.
-    const closeTable = async (id: number): Promise<boolean> => {
-        const ok = await forceFreeTableContext(id)   // in caso di errore la notifica la mostra già il contesto
-        if (ok) {
-            addNotification({message: t("Tavolo chiuso!", "Table closed!"), type: "success"})
-            refreshTables()
-        }
-        return ok
+    // Con ordini già pagati online e mai accettati il server non chiude: il motivo si legge nella finestra.
+    const closeTable = async (id: number): Promise<string | null> => {
+        const response = await forceFreeTableApi(id)
+        if (!response.success) return serverMessage(response, t("Tavolo non chiuso: riprova", "Table not closed: please try again"))
+        addNotification({message: t("Tavolo chiuso!", "Table closed!"), type: "success"})
+        refreshTables()
+        return null
     }
 
     const setBusy = async (id: number, seats?: number) => {

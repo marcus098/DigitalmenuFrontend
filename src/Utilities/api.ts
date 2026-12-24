@@ -98,10 +98,10 @@ const GET_FILES = (folderId: number) => "/api/filemanager/files/" + folderId
 const DOWNLOAD_FILE = (id: number) => "/api/filemanager/files/download/" + id
 const ADD_FILE = "/api/filemanager/files/add"
 const DELETE_FILE = (id: number) => "/api/filemanager/files/delete/" + id
-const RENAME_FILE = (id: number, name: string) => "/api/filemanager/files/rename/" + id + "/" + name
+const RENAME_FILE = (id: number, name: string) => "/api/filemanager/files/rename/" + id + "/" + encodeURIComponent(name)
 const FORCE_DELETE_FOLDER = (id: number) => "/api/filemanager/folders/forcedelete/" + id
 const DELETE_FOLDER = (id: number) => "/api/filemanager/folders/delete/" + id
-const ADD_FOLDER = (name: string) => "/api/filemanager/folders/add/" + name
+const ADD_FOLDER = (name: string) => "/api/filemanager/folders/add/" + encodeURIComponent(name)
 const RENAME_FOLDER = (id: number, name: string) => "/api/filemanager/folders/rename/" + id + "/" + encodeURIComponent(name)
 const GET_ALL_FOLDERS = "/api/filemanager/folders/getall"
 const GET_RESERVATIONS = "/api/reservations"
@@ -375,7 +375,7 @@ export const confirmWaiterApi = async (id: number) => {
 }
 
 export const confirmEmailApi = async (code: string) => {
-    return apiCall<Response<string>>({method: GET, url: CONFIRM_EMAIL(code), fixed: true})
+    return apiCall<boolean>({method: GET, url: CONFIRM_EMAIL(code), fixed: true})
 }
 
 export const resendConfirmationLinkApi = async (id: number, code: string) => {

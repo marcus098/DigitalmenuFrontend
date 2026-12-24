@@ -108,6 +108,11 @@ export type ApiCallResult<T> = {
 };
 
 
+/** Messaggio del server se è scritto per chi legge (errori 4xx con un testo), altrimenti `fallback`. */
+export const serverMessage = (response: { status: number; message?: string }, fallback: string): string =>
+    response.status >= 400 && response.status < 500 && response.message && !/^(Request failed|<)/.test(response.message)
+        ? response.message : fallback;
+
 export const clientApiCall = async <T>(
     apiCallInterface: ClientApiCallInterface
 ): Promise<ApiCallResult<T>> => {

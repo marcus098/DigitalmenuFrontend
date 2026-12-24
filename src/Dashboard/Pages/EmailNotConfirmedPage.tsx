@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router';
 import { resendConfirmationLinkApi } from '../../Utilities/api'; // Dovrai creare questa API
-import { useNotification } from '../../Context/NotificationContext';
+import { serverMessage } from '../../Utilities/helper';
 import { tr, useT } from '../../uiLang';
 
 const EmailNotConfirmedPage: React.FC = () => {
@@ -9,7 +9,6 @@ const EmailNotConfirmedPage: React.FC = () => {
     const [loading, setLoading] = useState<boolean>(false);
     const [message, setMessage] = useState<string>('');
     const [messageType, setMessageType] = useState<'success' | 'error' | ''>('');
-    const { addNotification } = useNotification();
     const t = useT();
 
     // Effettua un controllo iniziale o pre-popola, se necessario, usando id/code
@@ -21,35 +20,24 @@ const EmailNotConfirmedPage: React.FC = () => {
     }, [id, code]);
 
     const handleResend = async () => {
-        if (!id || !code) {
-            addNotification({ message: t('Impossibile inviare il link. ID o Codice mancanti.', 'Unable to send the link. ID or code missing.'), type: 'error' });
-            return;
-        }
+        if (!id || !code) return;
 
         setLoading(true);
         setMessage('');
         setMessageType('');
 
-        try {
-            // Chiamata API per rinviare il link di conferma, usando id e code
-            const response = await resendConfirmationLinkApi(Number(id), code);
-
-            if (response.success && response.status === 200) {
-                setMessage(t('Un nuovo link di conferma è stato inviato alla tua email. Controlla anche la cartella spam!', 'A new confirmation link has been sent to your email. Check your spam folder too!'));
-                setMessageType('success');
-                addNotification({ message: t('Nuovo link inviato!', 'New link sent!'), type: 'success' });
-            } else {
-                setMessage(response.message || t('Errore durante l\'invio del nuovo link di conferma.', 'Error while sending the new confirmation link.'));
-                setMessageType('error');
-                addNotification({ message: response.message || t('Errore durante l\'invio.', 'Error while sending.'), type: 'error' });
-            }
-        } catch (error) {
-            console.error('Errore nell\'invio del nuovo link di conferma:', error);
-            setMessage(t('Si è verificato un errore inaspettato durante l\'invio del link.', 'An unexpected error occurred while sending the link.'));
+        // Chiamata API per rinviare il link di conferma, usando id e code
+        const response = await resendConfirmationLinkApi(Number(id), code);
+        setLoading(false);
+        if (response.success) {
+            setMessage(t("Ti abbiamo inviato un nuovo link di conferma. Aprilo entro 24 ore, poi accedi. Vale solo l'ultimo link ricevuto; controlla anche la cartella spam.", 'We have sent you a new confirmation link. Open it within 24 hours, then sign in. Only the latest link works; check your spam folder too.'));
+            setMessageType('success');
+        } else {
+            setMessage(response.status === -1 || response.status > 500
+                ? t('Il server non risponde: controlla la connessione e riprova tra qualche minuto.', 'The server is not responding: check your connection and try again in a few minutes.')
+                // Il server risponde 500 senza motivo se l'email è già confermata o se questa pagina è di un accesso precedente
+                : serverMessage(response, t("Link non inviato: forse l'email è già confermata o questa pagina è vecchia. Accedi di nuovo: se serve, potrai chiedere un altro link.", 'Link not sent: your email may already be confirmed, or this page is outdated. Sign in again: if needed, you can request another link.')));
             setMessageType('error');
-            addNotification({ message: t('Si è verificato un errore inaspettato.', 'An unexpected error occurred.'), type: 'error' });
-        } finally {
-            setLoading(false);
         }
     };
 
@@ -57,14 +45,14 @@ const EmailNotConfirmedPage: React.FC = () => {
         <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-orange-400 via-red-300 to-yellow-400">
             <div className="w-full max-w-lg bg-white p-8 rounded-2xl shadow-2xl text-center">
                 <h2 className="text-3xl font-extrabold text-red-600 mb-4">
-                    {t('La tua Email Non È Stata Confermato', 'Your email has not been confirmed')}
+                    {t('La tua email non è ancora confermata', 'Your email has not been confirmed')}
                 </h2>
                 <p className="text-gray-700 text-lg mb-4">
-                    {t('Per favore, controlla la tua casella di posta (e anche la cartella **spam** o **posta indesiderata**) per il link di conferma.', 'Please check your inbox (and also your **spam** or **junk** folder) for the confirmation link.')}
+                    {t('Per favore, controlla la tua casella di posta (e anche la cartella spam o posta indesiderata) per il link di conferma.', 'Please check your inbox (and also your spam or junk folder) for the confirmation link.')}
                 </p>
 
                 {message && (
-                    <div className={`mb-4 p-3 rounded-lg ${messageType === 'success' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
+                    <div role={messageType === 'error' ? 'alert' : 'status'} className={`mb-4 p-3 rounded-lg ${messageType === 'success' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
                         {message}
                     </div>
                 )}

@@ -223,36 +223,90 @@ docker compose exec postgres-backup sh -c '/backup.sh'
 
 Controlla nel bucket B2 sotto `BACKUP_S3_PREFIX/` che il dump sia arrivato.
 
-### Restore di un dump
+### Ripristino di PostgreSQL
+
+Il ripristino **sostituisce** i dati di adesso con quelli della copia. Le copie sono nel
+formato di `pg_restore`: si usano con lo script già presente nel container, non con `psql`.
+PostgreSQL e MongoDB si riferiscono agli stessi locali e pagamenti: conviene ripristinarli
+tutti e due alla stessa notte.
 
 ```bash
-# 1. Scarica dump dal bucket B2 (con aws-cli o B2 CLI)
-aws s3 cp s3://BACKUP_BUCKET/postgres-backups/2026-06-22T03-00-00.dump.gz . \
-  --endpoint-url https://s3.eu-central-003.backblazeb2.com
+cd ~/DigitalmenuFrontend
 
-# 2. (Se cifrato con BACKUP_PASSPHRASE)
-gpg --decrypt --batch --passphrase "$BACKUP_PASSPHRASE" \
-  2026-06-22T03-00-00.dump.gz.gpg > dump.gz
-
-# 3. Ferma il backend (per evitare scritture concorrenti)
+# 1. Ferma chi scrive
 docker compose stop backend webflux
 
-# 4. Restore
-gunzip -c dump.gz | docker compose exec -T postgres \
-  psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"
+# 2. Copia di sicurezza di com'è adesso, se PostgreSQL risponde ancora
+docker compose exec postgres-backup sh /backup.sh
+
+# 3. Elenco delle copie (non cambia niente)
+docker compose exec postgres-backup sh -c   '. ./env.sh; aws $aws_args s3 ls "s3://$S3_BUCKET/$S3_PREFIX/"'
+
+# 4. Ripristina: la data è la parte del nome tra "digitalmenu_" e ".dump".
+#    Senza data prende la più recente, cioè quella appena fatta al passo 2.
+#    Scarica, decifra se serve e carica.
+docker compose exec postgres-backup sh /restore.sh 2026-12-24T00:00:00
 
 # 5. Riparti
 docker compose start backend webflux
 ```
 
-### Mongo backup
+### Copia di MongoDB
 
-**Non ancora automatizzato.** Workaround manuale:
-```bash
-docker compose exec mongodb mongodump --archive --gzip > mongo-$(date +%F).gz
-# Carica su B2 a mano o con rclone
+Ordini, conti chiusi, sessioni dei tavoli e stampanti stanno in MongoDB: li copia
+il servizio `mongo-backup`, con la stessa pianificazione, lo stesso bucket, la
+stessa durata (`BACKUP_KEEP_DAYS`) e la stessa cifratura (`BACKUP_PASSPHRASE`) di
+PostgreSQL. I file finiscono in `BACKUP_MONGO_S3_PREFIX/` (di base `mongo-backups/`):
+
 ```
-TODO: aggiungere container dedicato (issue #X).
+mongo-backups/digitalmenu_2026-12-24T00-00-00.archive.gz        # .gpg in fondo se cifrata
+```
+
+La prima volta (e dopo ogni modifica di `deploy/mongo-backup/`):
+
+```bash
+docker compose up -d --build mongo-backup
+docker compose exec mongo-backup sh /backup.sh   # copia subito, per provare
+docker compose logs mongo-backup
+```
+
+Nel log deve comparire `copia riuscita`. Se la copia non riesce si legge `ERRORE` e
+le copie vecchie restano dove sono: si eliminano solo dopo una copia riuscita.
+Controllo rapido delle ultime notti:
+
+```bash
+docker compose logs --since 72h mongo-backup | grep -E 'riuscita|ERRORE|ATTENZIONE'
+```
+
+### Ripristino di MongoDB
+
+Il ripristino **sostituisce** le raccolte presenti nella copia: gli ordini arrivati
+dopo si perdono. PostgreSQL e MongoDB si riferiscono agli stessi locali, tavoli e
+pagamenti: se si ripristina uno, conviene ripristinare anche l'altro alla stessa notte.
+
+```bash
+cd ~/DigitalmenuFrontend
+
+# 1. Elenco delle copie (non cambia niente)
+docker compose exec mongo-backup sh /restore.sh
+
+# 2. Ferma chi scrive
+docker compose stop backend webflux
+
+# 3. Copia di sicurezza di com'è adesso, se MongoDB risponde ancora
+docker compose exec mongo-backup sh /backup.sh
+
+# 4. Ripristina (scarica, decifra se serve e carica)
+docker compose exec mongo-backup sh /restore.sh digitalmenu_2026-12-24T00-00-00.archive.gz
+
+# 5. Riparti
+docker compose start backend webflux
+```
+
+Su un server nuovo: prima il file `.env` con le stesse variabili `BACKUP_*`, poi
+`docker compose up -d mongodb mongo-backup` e i passi 1 e 4. Senza la
+`BACKUP_PASSPHRASE` usata per crearle, le copie cifrate non si aprono: va
+conservata fuori dal server.
 
 ---
 
@@ -334,7 +388,7 @@ Se dopo un riavvio tutte le chiavi risultano illeggibili, `APP_SECRETS_ENCRYPTIO
 è cambiata: ripristina quella del backup.
 
 ### Backup non parte
-`docker compose logs postgres-backup` — di solito sono credenziali B2
+`docker compose logs postgres-backup mongo-backup` — di solito sono credenziali B2
 mancanti o bucket inesistente. Le credenziali write-only sono consigliate
 ma se non funzionano usa temporaneamente le stesse di `BUCKET_S3_*`.
 

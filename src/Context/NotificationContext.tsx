@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useCallback, useContext, useState } from 'react';
 
 interface Notification {
     message: string;
@@ -8,7 +8,7 @@ interface Notification {
 interface NotificationContextType {
     notifications: Notification[];
     addNotification: (notification: Notification) => void;
-    removeNotification: (index: number) => void;
+    removeNotification: (notification: Notification) => void;
 }
 
 // Usa React.PropsWithChildren per includere children nel tipo
@@ -17,19 +17,20 @@ const NotificationContext = createContext<NotificationContextType | undefined>(u
 export const NotificationProvider: React.FC<React.PropsWithChildren<{}>> = ({ children }) => {
     const [notifications, setNotifications] = useState<Notification[]>([]);
 
-    const addNotification = (notification: Notification) => {
-        // Evita toast duplicati identici (es. errore 403 mostrato sia dalla pagina sia dal banner di supporto)
-        setNotifications((prev) =>
-            prev.some((n) => n.message === notification.message && n.type === notification.type)
-                ? prev
-                : [...prev, notification]
-        );
+    // Funzioni stabili: alcune pagine ricaricano i dati quando cambiano, e un nuovo ordine non deve azzerare un modulo aperto
+    const addNotification = useCallback((notification: Notification) => {
+        // Evita toast duplicati identici (es. errore 403 mostrato sia dalla pagina sia dal banner di supporto):
+        // quello nuovo prende il posto del vecchio e il suo tempo riparte
+        setNotifications((prev) => [
+            ...prev.filter((n) => n.message !== notification.message || n.type !== notification.type),
+            notification,
+        ]);
         console.log(notification)
-    };
+    }, []);
 
-    const removeNotification = (index: number) => {
-        setNotifications((prev) => prev.filter((_, i) => i !== index));
-    };
+    const removeNotification = useCallback((notification: Notification) => {
+        setNotifications((prev) => prev.filter((n) => n !== notification));
+    }, []);
 
     return (
         <NotificationContext.Provider value={{ notifications, addNotification, removeNotification }}>

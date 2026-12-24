@@ -69,7 +69,6 @@ export interface DataContextType{
     freeTableContext: (id: number) => Promise<string>
     /** Rilegge i tavoli dal server (stato occupato/libero, coperti, codice) */
     refreshTables: () => Promise<void>
-    forceFreeTableContext: (id: number) => Promise<boolean>
     setBusyTable: (id: number, seats: number) => Promise<BusyTableResult>
     updateStyle: (updateStyle: UpdateStyle, logoFile: File | null, heroFile: File | null, onError?: (message: string) => void) => Promise<boolean>
     getWaiters: () => Promise<WaiterDto[] | null>

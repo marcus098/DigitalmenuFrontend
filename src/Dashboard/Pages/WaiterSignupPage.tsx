@@ -2,12 +2,9 @@ import React, {useEffect, useState} from 'react';
 import {getAgencyByIdApi, registerWaiterApi} from "../../Utilities/api";
 import {SignupWaiter} from "../../types";
 import {useParams, useSearchParams} from "react-router";
-import {useNotification} from "../../Context/NotificationContext";
+import {MIN_PASSWORD_LENGTH, passwordTooShortText, signupErrorText} from "../../Utilities/signupError";
 import {getRecaptchaToken, useRecaptcha} from "../../Utilities/recaptcha";
 import {useT} from "../../uiLang";
-
-/** Stessa regola del server (SignupWaiter.validate) */
-const MIN_PASSWORD_LENGTH = 7;
 
 const WaiterSignupPage: React.FC = () => {
     const [formData, setFormData] = useState({
@@ -22,6 +19,8 @@ const WaiterSignupPage: React.FC = () => {
     });
     const [isShowSuccess, setIsShowSuccess] = useState<boolean>(false)
     const [passwordTooShort, setPasswordTooShort] = useState<boolean>(false)
+    const [error, setError] = useState<string | null>(null)
+    const [sending, setSending] = useState<boolean>(false)
     useRecaptcha()
     const [loading, setLoading] = useState<boolean>(true)
     const [localname, setLocalname] = useState<string>("")
@@ -29,7 +28,6 @@ const WaiterSignupPage: React.FC = () => {
     // Link di invito per i rider: /urlInvite/:id/:code?ruolo=rider
     const [searchParams] = useSearchParams()
     const isRider = searchParams.get("ruolo") === "rider"
-    const { addNotification } = useNotification()
     const t = useT()
 
     useEffect(() => {
@@ -73,7 +71,9 @@ const WaiterSignupPage: React.FC = () => {
             return;
         }
 
-        // Il messaggio sta sotto il campo: questa pagina non mostra le notifiche
+        // I messaggi stanno nel modulo: questa pagina non mostra le notifiche
+        if (sending) return;
+        setError(null);
         const tooShort = formData.password.length < MIN_PASSWORD_LENGTH;
         setPasswordTooShort(tooShort);
         if (tooShort) {
@@ -94,12 +94,14 @@ const WaiterSignupPage: React.FC = () => {
             code: code,
             ...(isRider ? {role: 'ROLE_DELIVERY' as const} : {})
         }
+        setSending(true)
         const recaptchaToken = await getRecaptchaToken("signup_staff");
         const response = await registerWaiterApi(registerWaiter, recaptchaToken);
+        setSending(false)
         if(response.success){
             setIsShowSuccess(true)
         }else{
-            addNotification({message: response.status === 403 && response.message ? response.message : t("Errore", "Error"), type: "error"})
+            setError(signupErrorText(response, t("Questo link d'invito non è più valido: chiedi al titolare del locale di mandartene uno nuovo.", 'This invitation link is no longer valid: ask the venue owner to send you a new one.')))
         }
     };
 
@@ -186,7 +188,7 @@ const WaiterSignupPage: React.FC = () => {
                             <p id="password-hint" role={passwordTooShort ? 'alert' : undefined}
                                className={`mt-1 text-xs ${passwordTooShort ? 'font-semibold text-red-600' : 'text-gray-500'}`}>
                                 {passwordTooShort
-                                    ? t(`La password deve avere almeno ${MIN_PASSWORD_LENGTH} caratteri.`, `The password must be at least ${MIN_PASSWORD_LENGTH} characters long.`)
+                                    ? passwordTooShortText()
                                     : t(`Almeno ${MIN_PASSWORD_LENGTH} caratteri`, `At least ${MIN_PASSWORD_LENGTH} characters`)}
                             </p>
                         </div>
@@ -232,11 +234,13 @@ const WaiterSignupPage: React.FC = () => {
                                 {t("Accetto l'", 'I accept the ')}<a href="/privacy" target="_blank" rel="noopener noreferrer" className="text-orange-500 hover:underline">{t('informativa privacy', 'privacy policy')}</a> *
                             </label>
                         </div>
+                        {error && <p role="alert" className="mb-4 text-sm font-semibold text-red-600">{error}</p>}
                         <button
                             type="submit"
-                            className="w-full bg-orange-500 text-white py-3 px-4 rounded-lg shadow-lg hover:bg-orange-600 focus:outline-none focus:ring-4 focus:ring-orange-400 focus:ring-offset-2 transition-transform transform hover:scale-105 duration-300"
+                            disabled={sending}
+                            className="disabled:opacity-60 w-full bg-orange-500 text-white py-3 px-4 rounded-lg shadow-lg hover:bg-orange-600 focus:outline-none focus:ring-4 focus:ring-orange-400 focus:ring-offset-2 transition-transform transform hover:scale-105 duration-300"
                         >
-                            {t('Registrati', 'Sign up')}
+                            {sending ? t('Invio in corso…', 'Sending…') : t('Registrati', 'Sign up')}
                         </button>
                         <p className="mt-4 text-sm text-center text-gray-600">
                             {t('Hai già un account?', 'Already have an account?')}{' '}

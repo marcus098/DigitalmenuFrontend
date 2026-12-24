@@ -32,6 +32,9 @@ export interface DocFolder {
 }
 
 
+/** Il nome viaggia nell'indirizzo e il server rifiuta questi caratteri anche codificati (Spring StrictHttpFirewall). */
+const REFUSED_IN_NAME = /[/\\%;]/;
+
 const DocumentsPage: React.FC = () => {
     // La logica di stato principale rimane invariata
     const [folders, setFolders] = useState<FolderDto[]>([]);
@@ -222,7 +225,14 @@ const DocumentsPage: React.FC = () => {
         setLoading(false)
     }
 
+    const isNameAllowed = (name: string) => {
+        if (!REFUSED_IN_NAME.test(name)) return true
+        addNotification({message: t("Nome non valido: togli i caratteri / \\ % ;", "Invalid name: remove the characters / \\ % ;"), type: "warning"})
+        return false
+    }
+
     const renameFolder = async(id: number, name: string) => {
+        if (!isNameAllowed(name)) return
         setLoading(true)
 
         const response = await renameFolderApi(id, name);
@@ -244,6 +254,7 @@ const DocumentsPage: React.FC = () => {
     }
 
     const renameFile = async(id: number, name: string) => {
+        if (!isNameAllowed(name)) return
         setLoading(true)
         const response = await renameFileApi(id, name);
         if(response && response.success && response.data?.data){
@@ -275,6 +286,7 @@ const DocumentsPage: React.FC = () => {
     }
 
     const handleCreateFolder = async(folderName: string) => {
+        if (!isNameAllowed(folderName)) return
         setLoading(true)
         const response = await addFolderApi(folderName);
         if(response && response.success && response.data?.data){

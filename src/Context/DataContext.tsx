@@ -10,7 +10,7 @@ import {
     ProductDto,
     StyleDto,
     BusyTableResult, TableDto, UpdateCategory, UpdateIngredient, UpdateProduct, UpdateStyle, UpdateTables, WaiterDto,
-    CheckoutResult, VariantGroup,
+    CheckoutResult, VariantGroup, IS_ADMIN, IS_DELIVERY, IS_WAITER,
 } from "../types";
 import {CheckoutRequest} from "../ComandType";
 import {
@@ -27,7 +27,6 @@ import {
     deleteProductApi,
     deleteTableApi, deleteWaiterApi,
     forceDeleteTableApi,
-    forceFreeTableApi,
     freeTableApi,
     getAll,
     getToken, getWaitersApi, getWaitersInviteUrlApi,
@@ -42,6 +41,7 @@ import {
     updateProductApi, updateSingleTableApi, updateStyleApi, updateTablesApi,
     setVariantAvailableApi
 } from "../Utilities/api";
+import {serverMessage} from "../Utilities/helper";
 import {serializeVariantGroups} from "../Components/Dashboard/variantUtils";
 import {useParams} from "react-router";
 import {allergens, sortedByPosition} from "../Utilities/Utilities";
@@ -175,11 +175,16 @@ export const DataProvider: React.FC<{ children: React.ReactNode, dashboard: bool
     const publicSseRef = useRef<SseHandle>(newSseHandle());
     const comandsRef = useRef<Comand[]>([]);
     const comandsRefetchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    // Ordini già visti o già annunciati: ognuno dà al massimo un avviso, dal vivo o al ritorno della connessione
+    const seenOrdersRef = useRef<Set<string>>(new Set());
+    const firstListRef = useRef(true);
     const [initialLoaded, setInitialLoaded] = useState(false);
 
     // Read agencyId from LoginContext (available only inside DashboardRoutes).
     const loginCtx = useContext(LoginContext);
     const agencyId = loginCtx?.user?.idAgency;
+    // Il rider vede solo le consegne, che si aggiornano da sole: gli avvisi sugli ordini non sono per lui
+    const isRider = !!loginCtx?.checkVariable(IS_DELIVERY) && !loginCtx.checkVariable(IS_ADMIN) && !loginCtx.checkVariable(IS_WAITER);
 
     useEffect(() => {
         comandsRef.current = comands;
@@ -211,10 +216,46 @@ export const DataProvider: React.FC<{ children: React.ReactNode, dashboard: bool
         }
 
         if (dashboard && tmp.comands){
-            setComandList(visibleComands(tmp.comands))
+            showComands(tmp.comands)
         }
 
     }
+
+    // Avvisi per gli ordini mai visti: uno solo per tipo, riassuntivo se sono più di uno.
+    // Quelli "su richiesta" hanno anche il suono (il locale ha pochi minuti per rispondere).
+    const announceNewOrders = (list: { id?: string | null, status?: string }[], silent = false) => {
+        let newOrders = 0;
+        let newApprovals = 0;
+        for (const c of list) {
+            if (!c.id || seenOrdersRef.current.has(c.id)) continue;
+            seenOrdersRef.current.add(c.id);
+            if (c.status === 'AWAIT_APPROVAL') newApprovals++;
+            else if (c.status === 'AWAIT' || c.status === 'PENDING') newOrders++;
+        }
+        if (silent || isRider) return;
+        if (newOrders > 0) {
+            addNotification({
+                message: newOrders === 1 ? tr("Nuovo ordine ricevuto", "New order received") : tr(`${newOrders} nuovi ordini ricevuti`, `${newOrders} new orders received`),
+                type: "info"
+            })
+        }
+        if (newApprovals > 0) {
+            playAlertSound();
+            addNotification({
+                message: newApprovals === 1 ? tr("Nuovo ordine da approvare", "New order to approve") : tr(`${newApprovals} ordini da approvare`, `${newApprovals} orders to approve`),
+                type: "warning"
+            })
+        }
+    };
+
+    // Elenco completo dal server: il primo non dà avvisi, i successivi annunciano gli ordini arrivati nel frattempo
+    // (per esempio mentre la connessione in tempo reale era caduta).
+    const showComands = (list: Comand[]) => {
+        const next = visibleComands(list);
+        setComandList(next);
+        announceNewOrders(next, firstListRef.current);
+        firstListRef.current = false;
+    };
 
     // Full refetch (senza toggle di `loading`): usato dopo una riconnessione SSE
     // per recuperare gli eventi persi mentre la connessione era giù.
@@ -237,20 +278,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode, dashboard: bool
             comandsRefetchTimerRef.current = null;
             try {
                 const response = await getAll(true);
-                if (isMountedRef.current && response?.data?.comands) {
-                    const next = visibleComands(response.data.comands);
-                    // Nuovi ordini "su richiesta": avviso sonoro + notifica (il locale ha pochi minuti per rispondere)
-                    const before = new Set(comandsRef.current.map(c => c.id));
-                    const newApprovals = next.filter(c => c.status === 'AWAIT_APPROVAL' && !before.has(c.id)).length;
-                    setComandList(next)
-                    if (newApprovals > 0) {
-                        playAlertSound();
-                        addNotification({
-                            message: newApprovals === 1 ? tr("Nuovo ordine da approvare", "New order to approve") : tr(`${newApprovals} ordini da approvare`, `${newApprovals} orders to approve`),
-                            type: "warning"
-                        })
-                    }
-                }
+                if (isMountedRef.current && response?.data?.comands) showComands(response.data.comands)
             } catch (err) {
                 console.error("[SSE] comands refetch failed", err);
             }
@@ -327,7 +355,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode, dashboard: bool
     const mergeOrderEvents = (events: { id?: string, status?: string, paid?: boolean, deliveryStage?: string, edited?: boolean, version?: number }[]) => {
         const known = new Set(comandsRef.current.map(c => c.id));
         const updates = new Map<string, { status: Comand['status'], paid?: boolean, deliveryStage?: string }>();
-        let newOrders = 0;
+        const fresh: { id?: string, status?: string }[] = [];
         let unknown = false;
         setOrderEventTick(t => t + 1);
 
@@ -347,7 +375,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode, dashboard: bool
                 }
             } else if (!isClosedStatus(e.status)) {
                 unknown = true;
-                if (e.status === 'AWAIT' || e.status === 'PENDING') newOrders++;
+                fresh.push(e);
             }
         }
 
@@ -363,12 +391,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode, dashboard: bool
                 })));
         }
         if (unknown) scheduleComandsRefetch();
-        if (newOrders > 0) {
-            addNotification({
-                message: newOrders === 1 ? tr("Nuovo ordine ricevuto", "New order received") : tr(`${newOrders} nuovi ordini ricevuti`, `${newOrders} new orders received`),
-                type: "info"
-            })
-        }
+        announceNewOrders(fresh);
     };
 
     const closeSSE = (h: SseHandle) => {
@@ -386,7 +409,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode, dashboard: bool
     };
 
     // Apre un EventSource con riconnessione a backoff esponenziale.
-    // Alla riconnessione (non alla prima apertura) esegue un refetch completo.
+    // Alla riconnessione (non alla prima apertura riuscita al primo colpo) esegue un refetch completo.
     const openSSE = (h: SseHandle, buildUrl: () => string | null, onPayload: (payload: any) => void) => {
         closeSSE(h);
         const url = buildUrl();
@@ -411,6 +434,8 @@ export const DataProvider: React.FC<{ children: React.ReactNode, dashboard: bool
 
         es.onerror = () => {
             closeSSE(h);
+            // Anche se non si era mai aperta: alla prossima apertura si recupera quello che è arrivato nel frattempo
+            h.connected = true;
             if (!isMountedRef.current) return;
             const delay = h.delay;
             h.delay = Math.min(delay * 2, SSE_MAX_RETRY_MS);
@@ -790,7 +815,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode, dashboard: bool
             addNotification({message: tr("Ordine accettato", "Order accepted"), type: "success"})
             return true
         }
-        addNotification({message: response.message || tr("Impossibile accettare l'ordine", "Could not accept the order"), type: "error"})
+        addNotification({message: serverMessage(response, tr("Impossibile accettare l'ordine", "Could not accept the order")), type: "error"})
         scheduleComandsRefetch()
         return false
     }
@@ -803,7 +828,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode, dashboard: bool
             addNotification({message: tr("Ordine rifiutato", "Order rejected"), type: "success"})
             return true
         }
-        addNotification({message: response.message || tr("Impossibile rifiutare l'ordine", "Could not reject the order"), type: "error"})
+        addNotification({message: serverMessage(response, tr("Impossibile rifiutare l'ordine", "Could not reject the order")), type: "error"})
         scheduleComandsRefetch()
         return false
     }
@@ -824,7 +849,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode, dashboard: bool
             setComandList([...tmp])
             return true
         }else{
-            addNotification({message: "Errore", type: "error"})
+            addNotification({message: tr("Stato dell'ordine non cambiato: riprova", "Order status not changed: please try again"), type: "error"})
             return false
         }
     }
@@ -835,7 +860,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode, dashboard: bool
         setComandList(prev => visibleComands(prev.map(c => c.id === updated.id ? updated : c)))
     }
 
-    // In caso di errore restituisce il messaggio: lo mostra la Cassa (le notifiche di questo contesto non si vedono lì)
+    // In caso di errore restituisce il messaggio e non lo notifica: lo mostra la Cassa
     const checkoutComand = async (idComand: string, req: CheckoutRequest): Promise<CheckoutResult | string> => {
         const response = await checkoutComandApi(idComand, req)
         if(response.success && response.data){
@@ -1121,26 +1146,6 @@ export const DataProvider: React.FC<{ children: React.ReactNode, dashboard: bool
         }
     }
 
-    const forceFreeTableContext = async(id: number): Promise<boolean> => {
-        const response = await forceFreeTableApi(id)
-        if(response.status === 200) {
-            const tmp = new Map(tablesMap)
-            const table = tmp.get(id)
-
-            if(table){
-                tmp.set(id, { ...table, busy: false, seats: 0, code: response.data?.data || "" })
-            }else{
-                window.location.reload()
-            }
-
-            setTablesMap(new Map(tmp))
-
-            return true
-        }
-        addNotification({message: "Errore", type: "error"})
-        return false
-    }
-
     // Apre il tavolo (sessione vera lato server): la risposta contiene il codice d'accesso
     // di 4 caratteri da dare ai clienti. 409 = tavolo già aperto (es. da un altro cameriere).
     const setBusyTable = async(id: number, seats: number): Promise<BusyTableResult> => {
@@ -1194,7 +1199,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode, dashboard: bool
             setTablesMap(new Map(tmp))
             return true
         }
-        addNotification({message: "Errore", type: "error"})
+        addNotification({message: serverMessage(response, tr("Tavolo non eliminato: riprova", "Table not deleted: please try again")), type: "error"})
         return false
     }
 
@@ -1358,7 +1363,6 @@ export const DataProvider: React.FC<{ children: React.ReactNode, dashboard: bool
         deleteWaiter,
         confirmWaiter,
         freeTableContext,
-        forceFreeTableContext,
         deleteTable,
         forceDeleteTable,
         setBusyTable,

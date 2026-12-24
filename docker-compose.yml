@@ -234,6 +234,31 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
+  # ── Nightly MongoDB backup → S3/Backblaze B2 ────────────────────────────────
+  # Ordini, conti chiusi, sessioni dei tavoli e stampanti. Stessa pianificazione, bucket, durata e cifratura della
+  # copia di PostgreSQL, ma in una cartella sua: la pulizia di postgres-backup elimina le copie vecchie di TUTTO ciò
+  # che inizia con BACKUP_S3_PREFIX, anche se la copia di MongoDB non riesce più da giorni.
+  # Ripristino: deploy.md, "Ripristino di MongoDB".
+  mongo-backup:
+    build: ./deploy/mongo-backup
+    environment:
+      SCHEDULE: ${BACKUP_SCHEDULE:-@daily}
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-30}
+      AWS_DEFAULT_REGION: ${BACKUP_S3_REGION:-${BUCKET_S3_REGION}}
+      AWS_ACCESS_KEY_ID: ${BACKUP_S3_ACCESSKEY:-${BUCKET_S3_ACCESSKEY}}
+      AWS_SECRET_ACCESS_KEY: ${BACKUP_S3_SECRETKEY:-${BUCKET_S3_SECRETKEY}}
+      S3_BUCKET: ${BACKUP_S3_BUCKET}
+      S3_PREFIX: ${BACKUP_MONGO_S3_PREFIX:-mongo-backups}
+      S3_ENDPOINT: ${BACKUP_S3_ENDPOINT:-${BUCKET_S3_ENDPOINT}}
+      # Lo stesso database usato da backend e webflux (SPRING_DATA_MONGODB_URI)
+      MONGODB_URI: mongodb://mongodb:27017/${POSTGRES_DB}
+      MONGODB_DATABASE: ${POSTGRES_DB}
+      PASSPHRASE: ${BACKUP_PASSPHRASE:-}
+    depends_on:
+      mongodb:
+        condition: service_started
+    restart: unless-stopped
+
 volumes:
   postgres_data:
   mongo_data:

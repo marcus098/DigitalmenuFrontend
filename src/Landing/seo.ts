@@ -125,8 +125,8 @@ export const productJsonLd = (description: string, lang: Lang) => ({
         price: '5',
         priceCurrency: 'EUR',
         description: lang === 'en'
-            ? 'Base plan: QR digital menu and venue website. The first 6 months are free, then €5 a month (VAT excluded).'
-            : 'Piano Base: menu digitale con QR e sito del locale. I primi 6 mesi sono gratis, poi 5 € al mese (IVA esclusa).',
+            ? 'Base plan: QR digital menu and venue website. The first 6 months are free, then €5 a month (no VAT added).'
+            : 'Piano Base: menu digitale con QR e sito del locale. I primi 6 mesi sono gratis, poi 5 € al mese (prezzo finale).',
     },
     publisher: { '@type': 'Organization', name: 'Axiom Group', url: 'https://axiomgroup.it' },
 });

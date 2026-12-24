@@ -231,7 +231,7 @@ const FounderInvitePage: React.FC = () => {
                                 <p className="eyebrow">Dopo i sei mesi</p>
                                 <h2 id="dopo-title" className="h2 mt-5">Il conto, senza sorprese</h2>
                                 <p className="lead mt-5 max-w-[440px]">
-                                    Se {BRAND_NAME} ti è servito, tieni solo quello che usi. Prezzi al mese, IVA esclusa,
+                                    Se {BRAND_NAME} ti è servito, tieni solo quello che usi. Prezzi al mese già finali
                                     e nessuna percentuale sui tuoi incassi.
                                 </p>
                             </div>

@@ -63,7 +63,7 @@ const FAQ_IT: Faq[] = [
     },
     {
         q: 'Quanto costa?',
-        a: 'La Base (menu digitale con QR e sito del locale) è gratis per i primi 6 mesi, poi costa 5 € al mese. Sala 39 €, Online 19 €, Fedeltà 15 € al mese, ognuno con la Base compresa; il pacchetto Completo, con AxiomAI, 70 € al mese. Con il pagamento annuale hai 2 mesi gratis: per esempio la Base costa 50 € all’anno invece di 60 €. Prezzi IVA esclusa e nessuna commissione sugli ordini. Per più locali o esigenze particolari ti facciamo una proposta su misura.',
+        a: 'La Base (menu digitale con QR e sito del locale) è gratis per i primi 6 mesi, poi costa 5 € al mese. Sala 39 €, Online 19 €, Fedeltà 15 € al mese, ognuno con la Base compresa; il pacchetto Completo, con AxiomAI, 70 € al mese. Con il pagamento annuale hai 2 mesi gratis: per esempio la Base costa 50 € all’anno invece di 60 €. Sono prezzi finali, senza IVA da aggiungere, e non c’è nessuna commissione sugli ordini. Per più locali o esigenze particolari ti facciamo una proposta su misura.',
     },
     {
         q: 'Posso disdire quando voglio?',
@@ -114,7 +114,7 @@ const FAQ_EN: Faq[] = [
     },
     {
         q: 'How much does it cost?',
-        a: 'Base (QR digital menu and venue website) is free for the first 6 months, then €5 a month. Sala €39, Online €19, Loyalty €15 a month, each with Base included; the Complete package, with AxiomAI, €70 a month. Pay yearly and get 2 months free: Base, for example, is €50 a year instead of €60. Prices exclude VAT and there is no commission on orders. For several venues or special requirements we’ll make you a tailored offer.',
+        a: 'Base (QR digital menu and venue website) is free for the first 6 months, then €5 a month. Sala €39, Online €19, Loyalty €15 a month, each with Base included; the Complete package, with AxiomAI, €70 a month. Pay yearly and get 2 months free: Base, for example, is €50 a year instead of €60. These are final prices, with no VAT added, and there is no commission on orders. For several venues or special requirements we’ll make you a tailored offer.',
     },
     {
         q: 'Can I cancel at any time?',

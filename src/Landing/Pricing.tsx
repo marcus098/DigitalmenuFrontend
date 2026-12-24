@@ -4,7 +4,7 @@ import { AI_NAME, BRAND_NAME } from './brand';
 import { type Lang, useLang } from './lang';
 
 /**
- * Listino pubblico (IVA esclusa), in italiano e in inglese. I pacchetti corrispondono ai moduli del backend
+ * Listino pubblico, in italiano e in inglese. Prezzi finali: regime forfettario, in fattura non c'è IVA. I pacchetti corrispondono ai moduli del backend
  * (AppModule: SALA, ONLINE, LOYALTY, AI; PlanCode: FREE, SALA, COMPLETO, CUSTOM).
  * Annuale = 10 mensilità (2 mesi gratis), pagato in un'unica soluzione.
  * Se cambiano i prezzi, aggiornare anche le FAQ "Quanto costa?" (LandingPage.tsx, seoPages.ts),
@@ -13,7 +13,7 @@ import { type Lang, useLang } from './lang';
 type Plan = {
     id: string;
     name: string;
-    /** Prezzo mensile in euro (IVA esclusa). */
+    /** Prezzo mensile finale in euro. */
     monthly: number;
     note: string;
     pitch: string;
@@ -172,7 +172,7 @@ const UI = {
         customTitle: 'Su misura',
         customText: 'Più locali, una catena, solo alcuni moduli insieme o un’esigenza particolare? Ti prepariamo una proposta su misura.',
         contact: 'Contattaci',
-        fine: `Prezzi IVA esclusa. L’annuale vale 10 mensilità, pagate in anticipo. I pagamenti online passano dal tuo account Stripe o SumUp con le commissioni del tuo contratto: ${BRAND_NAME} non trattiene nulla sugli ordini. Stampanti e hardware non inclusi.`,
+        fine: `Prezzi finali, senza IVA da aggiungere. L’annuale vale 10 mensilità, pagate in anticipo. I pagamenti online passano dal tuo account Stripe o SumUp con le commissioni del tuo contratto: ${BRAND_NAME} non trattiene nulla sugli ordini. Stampanti e hardware non inclusi.`,
     },
     en: {
         perMonth: '/month', perYear: '/year',
@@ -187,7 +187,7 @@ const UI = {
         customTitle: 'Tailored',
         customText: 'Several venues, a chain, just a few modules together or a special requirement? We’ll put together a tailored offer.',
         contact: 'Contact us',
-        fine: `Prices exclude VAT. Yearly billing equals 10 monthly payments, paid upfront. Online payments go through your own Stripe or SumUp account at the fees of your own contract: ${BRAND_NAME} takes nothing from your orders. Printers and hardware not included.`,
+        fine: `Final prices, no VAT added. Yearly billing equals 10 monthly payments, paid upfront. Online payments go through your own Stripe or SumUp account at the fees of your own contract: ${BRAND_NAME} takes nothing from your orders. Printers and hardware not included.`,
     },
 };
 

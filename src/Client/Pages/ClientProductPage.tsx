@@ -9,6 +9,7 @@ import AllergenModal from '../../Components/Client/AllergenModal';
 import ProductCustomizationDrawer from '../../Components/ProductCustomizationDrawer';
 import ShimmerButton from '../../Components/ui/ShimmerButton';
 import useCartCount from '../../Utilities/useCartCount';
+import { useCanOrder } from '../../Utilities/entitlements';
 import { ArrowLeft, ChefHat } from 'lucide-react';
 import { FrozenMark, MenuAllergenDetails, MenuAllergenFooter } from '../../Components/Client/MenuAllergens';
 import { getProductAllergens } from '../../Utilities/Utilities';
@@ -40,6 +41,7 @@ const ClientProductPage: React.FC = () => {
     const { productsMap, ingredientsMap, loading, setSelectedAllergens, styles, waiters } =
         useData();
     const cartCount = useCartCount(waiters ? 'waiter' : undefined);
+    const { canOrder } = useCanOrder();
 
     const primaryColor = styles?.primary?.trim() || 'var(--menu-accent)';
 
@@ -229,7 +231,7 @@ const ClientProductPage: React.FC = () => {
                                 )}
                             </div>
 
-                            <ShimmerButton
+                            {canOrder && <ShimmerButton
                                 onClick={() => setIsDrawerOpen(true)}
                                 className="px-6 py-3.5 rounded-2xl"
                                 style={{
@@ -241,7 +243,7 @@ const ClientProductPage: React.FC = () => {
                                 }}
                             >
                                 Aggiungi al carrello
-                            </ShimmerButton>
+                            </ShimmerButton>}
                         </motion.div>
 
                         <MenuAllergenFooter showFrozenLegend={frozen} className="mt-10 space-y-1" />

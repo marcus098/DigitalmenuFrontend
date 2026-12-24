@@ -16,6 +16,7 @@ import useDeliverySettings from '../../Hooks/useDeliverySettings';
 import { getOrderChannel, OrderChannel, setOrderChannel } from '../delivery/deliveryUtils';
 import { MenuMastheadTitle, MenuRule } from '../../Components/Client/MenuPrimitives';
 import MenuSearch from '../../Components/Client/MenuSearch';
+import { useCanOrder } from '../../Utilities/entitlements';
 
 const ClientCategoriesPage: React.FC = () => {
     const { loading, categoriesMap, waiters, setSelectedAllergens, styles } = useData();
@@ -28,6 +29,7 @@ const ClientCategoriesPage: React.FC = () => {
 
     const primaryColor = styles?.primary?.trim() || 'var(--menu-accent)';
     const { look } = useMenuLook();
+    const { canOrder } = useCanOrder();
     const centered = look.align === 'center';
 
     // Senza tavolo: il cliente sceglie asporto o consegna a domicilio (se il locale la offre)
@@ -175,7 +177,7 @@ const ClientCategoriesPage: React.FC = () => {
                         </>
                     )}
 
-                    {noTable && deliveryEnabled && deliverySettings && tableGateState === 'ok' && (
+                    {noTable && canOrder && deliveryEnabled && deliverySettings && tableGateState === 'ok' && (
                         <div className="px-4 md:px-6 pt-6">
                             <OrderChannelPicker settings={deliverySettings} value={channel} onChange={changeChannel} />
                         </div>

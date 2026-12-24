@@ -2,10 +2,11 @@ import React, { useState } from 'react';
 import { ArrowRight, Check } from 'lucide-react';
 import { AI_NAME, BRAND_NAME } from './brand';
 import { type Lang, useLang } from './lang';
+import { euro, PRICES } from './prices';
 
 /**
  * Listino pubblico, in italiano e in inglese. Prezzi finali: regime forfettario, in fattura non c'è IVA. I pacchetti corrispondono ai moduli del backend
- * (AppModule: SALA, ONLINE, LOYALTY, AI; PlanCode: FREE, SALA, COMPLETO, CUSTOM).
+ * (AppModule: SALA, ONLINE, LOYALTY, AI; PlanCode: FREE, BASE, SALA, COMPLETO, CUSTOM). Gli importi sono in prices.ts.
  * Annuale = 10 mensilità (2 mesi gratis), pagato in un'unica soluzione.
  * Se cambiano i prezzi, aggiornare anche le FAQ "Quanto costa?" (LandingPage.tsx, seoPages.ts),
  * seo.ts (productJsonLd) e il volantino in Commerciale/DineUp/volantino.
@@ -20,8 +21,6 @@ type Plan = {
     items: string[];
     featured?: boolean;
 };
-
-const PRICES = { base: 5, sala: 39, online: 19, fedelta: 15, completo: 70 } as const;
 
 const PLANS: Record<Lang, { base: Plan; modules: Plan[]; complete: Plan }> = {
     it: {
@@ -193,7 +192,6 @@ const UI = {
 
 type Billing = 'monthly' | 'yearly';
 
-const euro = (n: number, lang: Lang) => (lang === 'en' ? `€${n.toLocaleString('en-GB')}` : `${n.toLocaleString('it-IT')} €`);
 /** Annuale: 12 mesi al prezzo di 10. */
 const yearly = (monthly: number) => monthly * 10;
 

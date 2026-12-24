@@ -18,6 +18,8 @@ export interface SuperadminStats {
     suspended: number;
     cancelled: number;
     blocked: number;
+    /** Locali con il Base da incassare; assente = server che non lo manda ancora. */
+    baseDue?: number;
     ordersToday: number;
     ordersLast30Days: number;
 }
@@ -44,6 +46,10 @@ export interface AgencySummary {
     trial: boolean;
     trialEndAt: string | null;
     billingEndAt: string | null;
+    /** Fino a quando il Base è gratis (data assegnata, anche passata); undefined = server che non la manda ancora. */
+    baseFreeUntil?: string | null;
+    /** Base da pagare (mesi gratuiti finiti, o Base scaduto): locale da contattare. */
+    baseDue?: boolean;
     blocked: boolean;
     paymentProvider: AgencyPaymentProvider;
     tablesCount: number;
@@ -102,6 +108,7 @@ export interface SubscriptionUpdate {
     trial: boolean;
     trialEndAt: string | null;
     billingEndAt: string | null;
+    baseFreeUntil?: string | null;
 }
 
 export interface ImpersonateResponse {

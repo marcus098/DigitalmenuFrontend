@@ -10,6 +10,8 @@ import { Clock, Wallet, ArrowLeft, History, PlusCircle, MinusCircle } from 'luci
 import { comandProductUnitPrice, comandTotal, getOrCreateClientSessionId, getTableSession } from '../../Utilities/Utilities';
 import { TableSessionComandLite } from '../../types';
 import VariantSummary from '../../Components/Client/VariantSummary';
+import OrdersClosed from '../../Components/Client/OrdersClosed';
+import { useCanOrder } from '../../Utilities/entitlements';
 
 const STATUS_LABEL: Record<string, string> = {
     AWAIT: 'In attesa',
@@ -104,6 +106,7 @@ const HistoryOrdersPage: React.FC = () => {
     const { localname } = useParams();
     const navigate = useNavigate();
     const cartCount = useCartCount();
+    const { canOrder } = useCanOrder();
     const myClientSessionId = getOrCreateClientSessionId();
 
     useEffect(() => {
@@ -155,6 +158,8 @@ const HistoryOrdersPage: React.FC = () => {
     const visibleComande = isSessionMode && onlyMine
         ? comande.filter(c => c.id && comandClientMap.get(c.id) === myClientSessionId)
         : comande;
+
+    if (!canOrder && !isLoading && comande.length === 0) return <OrdersClosed />;
 
     return (
         <div style={{ background: 'var(--menu-bg)' }}>

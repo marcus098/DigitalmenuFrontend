@@ -56,7 +56,7 @@ const TemplateLanding: React.FC<LandingProps> = (p) => {
                     ? <Btn variant="ghost" ghostColor={heroText} onClick={() => p.scrollTo('prenota')}>Prenota un tavolo</Btn>
                     : <Btn variant="secondary" onClick={() => p.scrollTo('prenota')}>Prenota un tavolo</Btn>
             )}
-            <Btn variant="ghost" ghostColor={onPhoto ? heroText : undefined} onClick={p.goToTakeaway}>Asporto</Btn>
+            {p.goToTakeaway && <Btn variant="ghost" ghostColor={onPhoto ? heroText : undefined} onClick={p.goToTakeaway}>Asporto</Btn>}
             {p.goToDelivery && <Btn variant="ghost" ghostColor={onPhoto ? heroText : undefined} onClick={p.goToDelivery}>Consegna a domicilio</Btn>}
         </div>
     );
@@ -386,8 +386,11 @@ const VenueLandingPage: React.FC = () => {
     // cliccare "Sfoglia il menù" e atterrare su /Categories / Products mantenendo lo
     // stesso draftTheme via postMessage (vedi MenuThemeProvider + usePreviewStyles).
     const goToMenu     = () => navigate(`/${localname}/Categories`);
-    const goToTakeaway = () => { localStorage.removeItem('rf_table_id'); if (localname) setOrderChannel(localname, 'TAKEAWAY'); navigate(`/${localname}/Categories`); };
-    const goToDelivery = deliveryEnabled && localname
+    // Asporto e domicilio sono del modulo Online: senza, i pulsanti porterebbero a un menu da cui non si ordina
+    const goToTakeaway = venueModules.has('ONLINE')
+        ? () => { localStorage.removeItem('rf_table_id'); if (localname) setOrderChannel(localname, 'TAKEAWAY'); navigate(`/${localname}/Categories`); }
+        : undefined;
+    const goToDelivery = goToTakeaway && deliveryEnabled && localname
         ? () => { localStorage.removeItem('rf_table_id'); setOrderChannel(localname, 'DELIVERY'); navigate(`/${localname}/Categories`); }
         : undefined;
     const scrollTo     = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });

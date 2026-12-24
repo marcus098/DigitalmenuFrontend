@@ -7,6 +7,9 @@ import { TableSessionState } from '../../types';
 import { Comand } from '../../ComandType';
 import { getClientOrderApi } from '../../Utilities/api';
 import ComandLines from '../../Components/Client/ComandLines';
+import OrdersClosed from '../../Components/Client/OrdersClosed';
+import { useVenueModules } from '../../Utilities/entitlements';
+import { useMenuT } from '../menuI18n';
 import { Check, ChefHat, Clock, PartyPopper, ReceiptText } from 'lucide-react';
 
 const COMAND_STATUS_LABEL: Record<string, string> = {
@@ -26,6 +29,11 @@ const TableLivePage: React.FC = () => {
     const { localname } = useParams();
     const navigate = useNavigate();
     const { styles } = useData();
+    const venueModules = useVenueModules();
+    const t = useMenuT();
+    // Ordini chiusi: chi è al tavolo vede ancora quello che ha già ordinato, ma non può aggiungere né pagare
+    const canOrder = venueModules.has('SALA');
+    const canPay = venueModules.has('ONLINE');
 
     const stored = useMemo(() => getTableSession(), []);
     const clientSessionId = useMemo(() => getOrCreateClientSessionId(), []);
@@ -82,6 +90,8 @@ const TableLivePage: React.FC = () => {
         return () => { cancelled = true; };
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [comandIdsKey]);
+
+    if (!canOrder && !state) return <OrdersClosed />;
 
     if (!stored || !loaded || !state) {
         return (
@@ -175,7 +185,7 @@ const TableLivePage: React.FC = () => {
                     <div className="rounded-2xl overflow-hidden" style={{ background: 'var(--menu-surface)', border: '1px solid var(--menu-border)' }}>
                         {filteredComands.map((c, idx) => {
                             const label = clientLabelById.get(c.clientSessionId) ?? 'Cliente';
-                            const statusLabel = COMAND_STATUS_LABEL[c.status] ?? c.status;
+                            const statusLabel = c.status === 'AWAIT_PAYMENT' && !canPay ? t('notSent') : COMAND_STATUS_LABEL[c.status] ?? c.status;
                             const isMine = c.clientSessionId === clientSessionId;
                             const Icon = c.status === 'COMPLETED' ? Check : c.status === 'PROGRESS' ? ChefHat : Clock;
                             return (
@@ -196,7 +206,7 @@ const TableLivePage: React.FC = () => {
                                             </p>
                                         </div>
                                     </div>
-                                    {isMine && c.status === 'AWAIT_PAYMENT' ? (
+                                    {isMine && c.status === 'AWAIT_PAYMENT' && canPay ? (
                                         <button
                                             onClick={() => navigate(`/${localname}/payment/${c.comandId}`)}
                                             className="text-xs font-bold px-3 py-1.5 rounded-full"
@@ -237,8 +247,13 @@ const TableLivePage: React.FC = () => {
                     </div>
                 )}
 
+                {!canOrder && (
+                    <p role="status" className="mt-6 text-sm text-center" style={{ color: 'var(--menu-text)', fontFamily: 'var(--menu-font-body)' }}>
+                        {t('ordersClosed')}
+                    </p>
+                )}
                 <button
-                    onClick={() => navigate(`/${localname}/Categories?table=${stored.tableId}`)}
+                    onClick={() => navigate(`/${localname}/Categories${canOrder ? `?table=${stored.tableId}` : ''}`)}
                     className="w-full mt-6 py-3 rounded-2xl text-sm font-semibold"
                     style={{
                         background: primaryColor,
@@ -248,7 +263,7 @@ const TableLivePage: React.FC = () => {
                         cursor: 'pointer',
                     }}
                 >
-                    Aggiungi altro ordine
+                    {canOrder ? 'Aggiungi altro ordine' : t('backToMenu')}
                 </button>
 
                 <button

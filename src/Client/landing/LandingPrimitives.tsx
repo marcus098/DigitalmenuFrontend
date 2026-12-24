@@ -1,6 +1,10 @@
 import React, { useState } from 'react';
 import { CheckCircle2, Loader2 } from 'lucide-react';
 import { createReservationPublicApi } from '../../Utilities/api';
+import { serverMessage } from '../../Utilities/helper';
+import { MODULE_NOT_ACTIVE } from '../../Utilities/entitlements';
+import { useNotification } from '../../Context/NotificationContext';
+import { useMenuT } from '../menuI18n';
 import { CategoryDto, FeatureCard } from '../../types';
 import { FEATURE_ICON_MAP } from '../../Utilities/featureIcons';
 import { localIsoDate } from '../../Utilities/dates';
@@ -44,7 +48,8 @@ export interface LandingProps {
     heroBgColor: string;
     heroOverlayOpacity: number;
     goToMenu: () => void;
-    goToTakeaway: () => void;
+    /** Solo se il locale riceve ordini online */
+    goToTakeaway?: () => void;
     /** Solo se il locale offre la consegna a domicilio */
     goToDelivery?: () => void;
     scrollTo: (id: string) => void;
@@ -172,6 +177,8 @@ export const BookingForm: React.FC<{ localname: string }> = ({ localname }) => {
     const [done, setDone] = useState(false);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const { addNotification } = useNotification();
+    const t = useMenuT();
 
     const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
         setForm(prev => ({ ...prev, [k]: e.target.value }));
@@ -191,7 +198,9 @@ export const BookingForm: React.FC<{ localname: string }> = ({ localname }) => {
         });
         setBusy(false);
         if (res.success) setDone(true);
-        else setError(res.message || 'Errore nell\'invio. Riprova.');
+        // Il locale non prende più prenotazioni: il modulo sparisce dalla pagina, resta l'avviso
+        else if (res.code === MODULE_NOT_ACTIVE) addNotification({ message: t('bookingsClosed'), type: 'warning' });
+        else setError(serverMessage(res, 'Errore nell\'invio. Riprova.'));
     };
 
     const inputStyle: React.CSSProperties = { borderRadius: 'var(--menu-radius)', minHeight: 46, fontSize: '0.95rem' };

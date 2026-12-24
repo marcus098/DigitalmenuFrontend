@@ -100,7 +100,7 @@ export type ApiCallResult<T> = {
     success: boolean;
     status: number;
     message?: string;
-    /** Codice dell'errore inviato dal server (es. VERSION_CONFLICT) */
+    /** Codice dell'errore inviato dal server (es. VERSION_CONFLICT, MODULE_NOT_ACTIVE) */
     code?: string;
     reloadToken?: boolean;
     newToken?: string;
@@ -145,12 +145,15 @@ export const clientApiCall = async <T>(
         };
     } catch (error: any) {
         const status = error.response?.status ?? -1;
-        const message = error.response?.data?.message || error.message || "Unknown error";
+        const body = error.response?.data;
+        const message = body?.message || error.message || "Unknown error";
+        const code = body?.code ?? body?.error;
 
         return {
             success: false,
             status,
             message,
+            ...(typeof code === 'string' ? {code} : {}),
             reloadToken: false,
             data: null,
         };

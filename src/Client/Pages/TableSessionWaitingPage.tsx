@@ -7,12 +7,15 @@ import { setNotReadyApi, submitTableSessionApi } from '../../Utilities/api';
 import { useTableSessionSSE } from '../../Hooks/useTableSessionSSE';
 import { TableSessionState } from '../../types';
 import { ArrowLeft, Check, Clock, Send, Users } from 'lucide-react';
+import OrdersClosed from '../../Components/Client/OrdersClosed';
+import { MODULE_NOT_ACTIVE, useVenueModules } from '../../Utilities/entitlements';
 
 const TableSessionWaitingPage: React.FC = () => {
     const { localname } = useParams();
     const navigate = useNavigate();
     const { addNotification } = useNotification();
     const { styles } = useData();
+    const venueModules = useVenueModules();
 
     const stored = useMemo(() => getTableSession(), []);
     const clientSessionId = useMemo(() => getOrCreateClientSessionId(), []);
@@ -83,10 +86,12 @@ const TableSessionWaitingPage: React.FC = () => {
         } else if (errBody?.error === 'ALREADY_SUBMITTED') {
             addNotification({ type: 'info', message: 'Ordine già inviato.' });
             navigate(`/${localname}/table-live`);
-        } else {
+        } else if (result.code !== MODULE_NOT_ACTIVE) {
             addNotification({ type: 'error', message: 'Errore nell\'invio. Riprova.' });
         }
     };
+
+    if (!venueModules.has('SALA')) return <OrdersClosed />;
 
     if (!stored || !loaded || !state) {
         return (

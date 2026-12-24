@@ -15,7 +15,7 @@ import DemoVenuePanel from './DemoVenuePanel';
 import SitePasswordControl from '../Components/SitePasswordControl';
 import { AgencyDetail, AgencyNote, AgencySummary, SubscriptionStatus, SubscriptionUpdate } from './types';
 import {
-    AuditList, Badge, ErrorBox, formatDate, formatDateTime, Modal, PROVIDER_LABEL, relativeTime, Spinner, STATUS_LABEL, StatusBadges,
+    AuditList, Badge, ErrorBox, formatDate, formatDateTime, Modal, PROVIDER_LABEL, relativeTime, Spinner, STATUS_EFFECT, STATUS_LABEL, StatusBadges,
 } from './components';
 
 const REASON_MIN = 3;
@@ -36,6 +36,7 @@ const formFromSummary = (s: AgencySummary): SubscriptionUpdate => ({
     trial: s.trial,
     trialEndAt: toDateInput(s.trialEndAt),
     billingEndAt: toDateInput(s.billingEndAt),
+    baseFreeUntil: s.baseFreeUntil === undefined ? undefined : toDateInput(s.baseFreeUntil),
 });
 
 const sortNotes = (notes: AgencyNote[]) =>
@@ -134,6 +135,7 @@ const SuperadminAgencyPage: React.FC = () => {
             trial: form.trial,
             trialEndAt: form.trial ? fromDateInput(form.trialEndAt ?? '') : null,
             billingEndAt: fromDateInput(form.billingEndAt ?? ''),
+            ...(form.baseFreeUntil === undefined ? {} : { baseFreeUntil: fromDateInput(form.baseFreeUntil ?? '') }),
         };
         setSavingSub(true);
         const res = await updateAgencySubscription(id, body);
@@ -231,7 +233,7 @@ const SuperadminAgencyPage: React.FC = () => {
                 <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-3">
                         <h1 className="text-2xl md:text-3xl font-bold text-gray-800 break-words">{s.name}</h1>
-                        <StatusBadges status={s.subscriptionStatus} blocked={s.blocked} deleted={s.deleted} />
+                        <StatusBadges status={s.subscriptionStatus} blocked={s.blocked} baseDue={s.baseDue} deleted={s.deleted} />
                     </div>
                     <p className="text-gray-500 mt-1">/{s.localname} · ID {s.id}</p>
                     <dl className="mt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-2 text-sm">
@@ -321,7 +323,7 @@ const SuperadminAgencyPage: React.FC = () => {
                                     {s.effectiveModules?.length
                                         ? ` (${s.effectiveModules.map(m => MODULE_LABELS[m] ?? m).join(', ')})`
                                         : ' (solo menu e sito)'}.
-                                    {' '}Durante la prova sono attivi tutti i moduli; a prova o abbonamento scaduti il locale scende al gratuito.
+                                    {' '}Durante la prova sono attivi tutti i moduli; a prova o abbonamento scaduti restano menu e sito (piano Base).
                                 </p>
                                 <label className="block">
                                     <span className="label-style">Stato</span>
@@ -334,6 +336,7 @@ const SuperadminAgencyPage: React.FC = () => {
                                             <option key={st} value={st}>{STATUS_LABEL[st]}</option>
                                         ))}
                                     </select>
+                                    <span className="mt-1 block text-xs text-gray-500">{STATUS_EFFECT[form.subscriptionStatus]}</span>
                                 </label>
                                 <div className="block">
                                     <span className="label-style">Periodo di prova</span>
@@ -365,6 +368,13 @@ const SuperadminAgencyPage: React.FC = () => {
                                     <span className="label-style">Scadenza fatturazione</span>
                                     <input type="date" className="input-style mt-1" value={form.billingEndAt ?? ''} onChange={e => setField('billingEndAt', e.target.value)} />
                                 </label>
+                                {form.baseFreeUntil !== undefined && (
+                                    <label className="block">
+                                        <span className="label-style">Base gratis fino al</span>
+                                        <input type="date" className="input-style mt-1" value={form.baseFreeUntil ?? ''} onChange={e => setField('baseFreeUntil', e.target.value)} />
+                                        <span className="mt-1 block text-xs text-gray-500">Dopo questa data il Base va pagato: il titolare vede un avviso, ma non si spegne niente.</span>
+                                    </label>
+                                )}
                             </div>
                             <div className="flex justify-end">
                                 <button type="submit" disabled={savingSub} className="btn-primary inline-flex items-center gap-2 disabled:opacity-50">

@@ -52,6 +52,7 @@ const ClientStickyHeader: React.FC<ClientStickyHeaderProps> = ({
     const { canOrder } = useCanOrder();
     const showHistory = canOrder && !!localname && !pathname.startsWith('/Waiters') && !pathname.endsWith('/history') && isAtTable();
     return (
+        <>
         <header
             className="sticky top-0 z-30 menu-page"
             style={{ borderBottom: '1px solid var(--menu-rule)', height: 57 }}
@@ -163,6 +164,13 @@ const ClientStickyHeader: React.FC<ClientStickyHeaderProps> = ({
                 </div>
             </div>
         </header>
+        {/* Carrello già pieno, ma il locale non riceve più ordini: si dice, invece di farlo sparire e basta */}
+        {!canOrder && cartItemCount > 0 && (
+            <p role="status" className="px-4 py-2.5 text-center text-sm" style={{ background: 'var(--menu-surface)', color: 'var(--menu-text)', fontFamily: 'var(--menu-font-body)', borderBottom: '1px solid var(--menu-rule)' }}>
+                {t('ordersClosed')}
+            </p>
+        )}
+        </>
     );
 };
 

@@ -41,6 +41,15 @@ export const STATUS_LABEL: Record<SubscriptionStatus, string> = {
     CANCELLED: 'Disdetto',
 };
 
+const MENU_ONLY = 'I clienti vedono il menu, ma non possono ordinare, prenotare né pagare online: il sito non dice perché. Titolare e personale non entrano.';
+/** Che cosa succede ai clienti del locale in ogni stato. */
+export const STATUS_EFFECT: Record<SubscriptionStatus, string> = {
+    TRIAL: 'I clienti usano menu, ordini, prenotazioni e pagamenti.',
+    ACTIVE: 'I clienti usano il menu e le funzioni del pacchetto.',
+    SUSPENDED: MENU_ONLY,
+    CANCELLED: MENU_ONLY,
+};
+
 export const PROVIDER_LABEL: Record<AgencyPaymentProvider, string> = { NONE: '—', STRIPE: 'Stripe', SUMUP: 'SumUp' };
 
 export const AUDIT_LABEL: Record<AuditAction, string> = {
@@ -84,10 +93,13 @@ const STATUS_TONE: Record<SubscriptionStatus, Tone> = {
     CANCELLED: 'slate',
 };
 
-export const StatusBadges: React.FC<{ status: SubscriptionStatus; blocked?: boolean; deleted?: boolean }> = ({ status, blocked, deleted }) => (
+export const BASE_DUE_LABEL = 'Base da incassare';
+
+export const StatusBadges: React.FC<{ status: SubscriptionStatus; blocked?: boolean; baseDue?: boolean; deleted?: boolean }> = ({ status, blocked, baseDue, deleted }) => (
     <span className="inline-flex flex-wrap gap-1">
         <Badge tone={STATUS_TONE[status] ?? 'slate'}>{STATUS_LABEL[status] ?? status}</Badge>
         {blocked && <Badge tone="red">Bloccato</Badge>}
+        {baseDue && <Badge tone="blue">{BASE_DUE_LABEL}</Badge>}
         {deleted && <Badge tone="slate">Eliminato</Badge>}
     </span>
 );

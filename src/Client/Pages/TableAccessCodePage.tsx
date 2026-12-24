@@ -7,6 +7,8 @@ import { getOrCreateClientSessionId, saveTableSession } from '../../Utilities/Ut
 import { JoinResponse, TableLookup } from '../../types';
 import { Lock, RefreshCw, Users } from 'lucide-react';
 import { tableLabel } from '../../Dashboard/tableLabel';
+import OrdersClosed from '../../Components/Client/OrdersClosed';
+import { MODULE_NOT_ACTIVE, useVenueModules } from '../../Utilities/entitlements';
 
 const CODE_LENGTH = 4;
 
@@ -16,6 +18,7 @@ const TableAccessCodePage: React.FC = () => {
     const navigate = useNavigate();
     const { addNotification } = useNotification();
     const { styles } = useData();
+    const venueModules = useVenueModules();
 
     const tableIdParam = searchParams.get('table');
     const tableId = tableIdParam ? Number(tableIdParam) : NaN;
@@ -39,7 +42,7 @@ const TableAccessCodePage: React.FC = () => {
             setLookup(result.data);
         } else {
             setLookup(null);
-            addNotification({ type: 'error', message: 'Tavolo non trovato' });
+            if (result.code !== MODULE_NOT_ACTIVE) addNotification({ type: 'error', message: 'Tavolo non trovato' });
         }
         setLookupLoading(false);
     }, [localname, tableId, addNotification]);
@@ -78,6 +81,8 @@ const TableAccessCodePage: React.FC = () => {
             setErrorMsg("Errore di connessione. Riprova.");
         }
     };
+
+    if (!venueModules.has('SALA')) return <OrdersClosed />;
 
     if (lookupLoading) {
         return (

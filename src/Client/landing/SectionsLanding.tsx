@@ -206,7 +206,7 @@ function resolveButton(b: LandingButton, c: Ctx): ResolvedButton | null {
     const label = b.label.trim() || DEFAULT_BUTTON_LABEL[b.action];
     switch (b.action) {
         case 'menu': return { label, onClick: c.p.goToMenu };
-        case 'takeaway': return { label, onClick: c.p.goToTakeaway };
+        case 'takeaway': return c.p.goToTakeaway ? { label, onClick: c.p.goToTakeaway } : null;
         case 'reserve': {
             if (!c.bookingOn || !c.reservationsId) return null;
             const id = c.reservationsId;
@@ -292,7 +292,8 @@ const HeroView: React.FC<{ s: HeroSection; c: Ctx }> = ({ s, c }) => {
 
     const ctas = (onPhoto: boolean) => {
         const list = s.buttons.map(b => resolveButton(b, c)).filter((b): b is ResolvedButton => !!b);
-        if (!list.length && !s.showTakeaway) return null;
+        const takeaway = s.showTakeaway && !!p.goToTakeaway;
+        if (!list.length && !takeaway) return null;
         return (
             <div className={`flex flex-col sm:flex-row flex-wrap gap-3 mt-8 ${centered ? 'sm:justify-center' : ''}`}>
                 {list.map((b, i) => (
@@ -302,8 +303,8 @@ const HeroView: React.FC<{ s: HeroSection; c: Ctx }> = ({ s, c }) => {
                             ? <Btn key={i} variant="ghost" ghostColor={heroText} onClick={b.onClick} href={b.href}>{b.label}</Btn>
                             : <Btn key={i} variant="secondary" onClick={b.onClick} href={b.href}>{b.label}</Btn>
                 ))}
-                {s.showTakeaway && <Btn variant="ghost" ghostColor={onPhoto ? heroText : undefined} onClick={p.goToTakeaway}>Asporto</Btn>}
-                {s.showTakeaway && p.goToDelivery && <Btn variant="ghost" ghostColor={onPhoto ? heroText : undefined} onClick={p.goToDelivery}>Consegna a domicilio</Btn>}
+                {takeaway && <Btn variant="ghost" ghostColor={onPhoto ? heroText : undefined} onClick={p.goToTakeaway}>Asporto</Btn>}
+                {takeaway && p.goToDelivery && <Btn variant="ghost" ghostColor={onPhoto ? heroText : undefined} onClick={p.goToDelivery}>Consegna a domicilio</Btn>}
             </div>
         );
     };

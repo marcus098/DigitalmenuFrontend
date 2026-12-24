@@ -1,4 +1,4 @@
-import { useCanOrder } from '../../Utilities/entitlements';
+import { MODULE_NOT_ACTIVE, useCanOrder } from '../../Utilities/entitlements';
 import React, { useEffect, useMemo, useState } from 'react';
 import { motion, type Variants } from 'framer-motion';
 import { useNavigate, useParams } from 'react-router';
@@ -19,6 +19,7 @@ import useCartCount from '../../Utilities/useCartCount';
 import { localIsoDate } from '../../Utilities/dates';
 import { ArrowLeft, ShoppingBasket, CheckCircle, Bike } from 'lucide-react';
 import useDeliverySettings from '../../Hooks/useDeliverySettings';
+import OrdersClosed from '../../Components/Client/OrdersClosed';
 import OrderChannelPicker from '../../Components/Client/OrderChannelPicker';
 import SlotPicker from '../../Components/Client/SlotPicker';
 import PhoneVerification from '../../Components/Client/PhoneVerification';
@@ -63,11 +64,8 @@ const CartPage: React.FC<CartPageProps> = ({ waiter }) => {
     const { addNotification } = useNotification();
     const { loading, setSelectedAllergens, styles } = useData();
     const cartCount = useCartCount(waiter ? 'waiter' : undefined);
-    // Locale con il menu di sola consultazione: il carrello non esiste, si torna al menu
-    const { loaded: modulesLoaded, canOrder } = useCanOrder();
-    useEffect(() => {
-        if (!waiter && modulesLoaded && !canOrder) navigate(`/${localname}/Categories`, { replace: true });
-    }, [waiter, modulesLoaded, canOrder, localname]);
+    // Locale con il menu di sola consultazione: al posto del carrello l'avviso (OrdersClosed)
+    const { canOrder } = useCanOrder();
 
     const primaryColor = styles?.primary?.trim() || 'var(--menu-accent)';
     const tableSession = !waiter ? getTableSession() : null;
@@ -169,10 +167,12 @@ const CartPage: React.FC<CartPageProps> = ({ waiter }) => {
         navigate(pay ? `/${localname}/payment/${id}` : `/${localname}/order-status/${id}`);
     };
 
-    const orderErrorMessage = (status: number, message?: string) =>
-        (status === 409 || status === 400) && message && !message.startsWith('Request failed')
-            ? message
-            : "Errore nell'invio dell'ordine. Riprova.";
+    const showOrderError = (result: { status: number; message?: string; code?: string }, fallback = "Errore nell'invio dell'ordine. Riprova.") => {
+        // Il locale non riceve più ordini: la pagina mostra già l'avviso
+        if (result.code === MODULE_NOT_ACTIVE) return;
+        const readable = (result.status === 409 || result.status === 400) && result.message && !result.message.startsWith('Request failed');
+        addNotification({ message: readable ? result.message! : fallback, type: 'error' });
+    };
 
     const selectedSlot = useMemo(() => {
         if (!takeawayForm.time) return null;
@@ -198,7 +198,7 @@ const CartPage: React.FC<CartPageProps> = ({ waiter }) => {
             if (result.success && result.data) {
                 navigate(`/${localname}/table-session`);
             } else {
-                addNotification({ message: "Errore nell'invio del 'pronto'. Riprova.", type: 'error' });
+                showOrderError({ status: 0, code: result.code }, "Errore nell'invio del 'pronto'. Riprova.");
             }
             return;
         }
@@ -238,7 +238,7 @@ const CartPage: React.FC<CartPageProps> = ({ waiter }) => {
                 window.dispatchEvent(new CustomEvent(CART_UPDATED_EVENT));
                 goAfterOrder(result.data);
             } else {
-                addNotification({ message: orderErrorMessage(result.status, result.message), type: 'error' });
+                showOrderError(result);
             }
             return;
         }
@@ -256,7 +256,7 @@ const CartPage: React.FC<CartPageProps> = ({ waiter }) => {
             window.dispatchEvent(new CustomEvent(CART_UPDATED_EVENT));
             goAfterOrder(result.data);
         } else {
-            addNotification({ message: orderErrorMessage(result.status, result.message), type: 'error' });
+            showOrderError(result);
         }
     };
 
@@ -266,6 +266,7 @@ const CartPage: React.FC<CartPageProps> = ({ waiter }) => {
     );
 
     if (loading) return <CustomLoading />;
+    if (!waiter && !canOrder) return <OrdersClosed />;
 
     return (
         <div style={{ background: 'var(--menu-bg)', minHeight: '100vh' }}>

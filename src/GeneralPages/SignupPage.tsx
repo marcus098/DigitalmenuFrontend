@@ -3,7 +3,8 @@ import {registerAgency} from "../Utilities/api";
 import {trackLead} from "../Utilities/analytics";
 import {getRecaptchaToken, useRecaptcha} from "../Utilities/recaptcha";
 import {MIN_PASSWORD_LENGTH, passwordTooShortText, signupErrorText} from "../Utilities/signupError";
-import {useT} from "../uiLang";
+import {BASE_FREE_MONTHS, euro, PRICES, TRIAL_DAYS} from "../Landing/prices";
+import {useT, useUiLang} from "../uiLang";
 import UiLangToggle from "../Components/UiLangToggle";
 
 /** Lato massimo del logo inviato: in PNG resta sotto 1 MB. Una versione più grande si carica poi da Template. */
@@ -51,6 +52,7 @@ const SignupPage: React.FC = () => {
     const [isShowSuccess, setIsShowSuccess] = useState<boolean>(false);
     useRecaptcha();
     const t = useT();
+    const price = euro(PRICES.base, useUiLang());
 
     const handleLogoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const picked = e.target.files?.[0];
@@ -121,6 +123,10 @@ const SignupPage: React.FC = () => {
             :
             <div className="w-full max-w-lg bg-white p-8 rounded-2xl shadow-2xl">
                 <h2 className="text-3xl font-extrabold text-center mb-6 text-gray-800">{t('Registra il tuo locale', 'Register your venue')}</h2>
+                <p className="-mt-3 mb-6 text-center text-sm text-gray-600">
+                    {t(`${TRIAL_DAYS} giorni con tutte le funzioni, poi resta il piano Base: gratis fino a ${BASE_FREE_MONTHS} mesi dall'iscrizione, poi ${price} al mese. Nessuna carta richiesta.`,
+                        `${TRIAL_DAYS} days with all features, then you keep the Base plan: free until ${BASE_FREE_MONTHS} months from sign-up, then ${price} per month. No card required.`)}
+                </p>
                 <form onSubmit={handleFormSubmit}>
                     <div className="mb-4 text-center">
                         {logo ? (

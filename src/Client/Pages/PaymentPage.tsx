@@ -12,6 +12,9 @@ import VariantSummary from '../../Components/Client/VariantSummary';
 import { comandProductUnitPrice } from '../../Utilities/Utilities';
 import ClientStickyHeader from '../../Components/Client/ClientStickyHeader';
 import CustomLoading from '../../Components/CustomLoading';
+import OrdersClosed from '../../Components/Client/OrdersClosed';
+import { MODULE_NOT_ACTIVE } from '../../Utilities/entitlements';
+import { useMenuT } from '../menuI18n';
 import { CheckCircleIcon, ExclamationTriangleIcon, ClockIcon } from '@heroicons/react/24/outline';
 
 // ── Stripe.js: ogni locale usa il PROPRIO account, quindi la publishable key arriva dal server.
@@ -159,8 +162,9 @@ const CheckoutForm: React.FC<CheckoutFormProps> = ({ totalCents, returnUrl, manu
 /**
  * loading/confirming: spinner · form: Stripe Elements · sumup: Card Widget SumUp
  * redirecting: verso l'hosted checkout SumUp · pending: SumUp non ha ancora confermato
+ * closed: il locale non accetta pagamenti online in questo momento
  */
-type Phase = 'loading' | 'confirming' | 'redirecting' | 'form' | 'sumup' | 'pending' | 'success' | 'error';
+type Phase = 'loading' | 'confirming' | 'redirecting' | 'form' | 'sumup' | 'pending' | 'success' | 'error' | 'closed';
 type Provider = 'STRIPE' | 'SUMUP';
 
 const PaymentPage: React.FC = () => {
@@ -168,6 +172,7 @@ const PaymentPage: React.FC = () => {
     const [searchParams, setSearchParams] = useSearchParams();
     const navigate = useNavigate();
     const { styles } = useData();
+    const t = useMenuT();
 
     const [comand, setComand] = useState<Comand | null>(null);
     const [provider, setProvider] = useState<Provider | null>(null);
@@ -297,6 +302,10 @@ const PaymentPage: React.FC = () => {
             amountCents: 0,
             currency: 'eur',
         });
+        if (intentRes.code === MODULE_NOT_ACTIVE) {
+            setPhase('closed');
+            return;
+        }
         if (!intentRes.success || !intentRes.data) {
             setError(intentErrorMessage(intentRes.status, intentRes.message));
             setPhase('error');
@@ -450,6 +459,10 @@ const PaymentPage: React.FC = () => {
                 message={phase === 'confirming' ? 'Verifica del pagamento…' : phase === 'redirecting' ? 'Reindirizzamento a SumUp…' : ''}
             />
         );
+    }
+
+    if (phase === 'closed') {
+        return <OrdersClosed title={t('paymentsClosed')} hint={t(comand?.status === 'AWAIT_PAYMENT' ? 'orderNotSent' : 'payAtVenue')} />;
     }
 
     const stripePromise = stripePk ? getStripe(stripePk) : null;

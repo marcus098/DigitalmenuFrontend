@@ -24,6 +24,8 @@ import {
     forgetPhoneToken, formatKm, loadDeliveryDraft, phoneVerificationOn, quoteDelivery, saveDeliveryDraft, saveOrderAddress, setOrderChannel,
 } from '../delivery/deliveryUtils';
 import SlotPicker from '../../Components/Client/SlotPicker';
+import OrdersClosed from '../../Components/Client/OrdersClosed';
+import { MODULE_NOT_ACTIVE, useVenueModules } from '../../Utilities/entitlements';
 
 const DeliveryMap = lazy(() => import('../delivery/DeliveryMap'));
 
@@ -46,6 +48,7 @@ const DeliveryCheckoutPage: React.FC = () => {
     const { loading, styles, setSelectedAllergens, menuLang, productsMap } = useData();
     const cartCount = useCartCount();
     const { settings, loading: settingsLoading, deliveryEnabled } = useDeliverySettings(localname);
+    const venueModules = useVenueModules();
 
     const draft = useMemo(() => loadDeliveryDraft(localname), [localname]);
     const [step, setStep] = useState<Step>(1);
@@ -238,6 +241,7 @@ const DeliveryCheckoutPage: React.FC = () => {
             navigate(r.data.paymentRequired ? `/${localname}/payment/${r.data.id}` : `/${localname}/order-status/${r.data.id}`);
             return;
         }
+        if (r.code === MODULE_NOT_ACTIVE) return; // la pagina mostra già l'avviso (OrdersClosed)
         const serverMsg = r.message && !r.message.startsWith('Request failed') && r.message !== 'Unknown error' ? r.message : null;
         if (r.status === 401 && smsVerification) {
             // token scaduto o revocato: nuova verifica
@@ -254,6 +258,7 @@ const DeliveryCheckoutPage: React.FC = () => {
 
     // ── Render ───────────────────────────────────────────────────────────────
     if (loading || settingsLoading) return <CustomLoading />;
+    if (!venueModules.has('ONLINE')) return <OrdersClosed />;
 
     const card: React.CSSProperties = { background: 'var(--menu-surface)', border: '1px solid var(--menu-border)', borderRadius: 'var(--menu-radius)' };
     const muted: React.CSSProperties = { color: 'var(--menu-muted)', fontFamily: 'var(--menu-font-body)', fontSize: '0.82rem' };

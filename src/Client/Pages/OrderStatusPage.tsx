@@ -13,6 +13,8 @@ import DeliveryOrderStatus from '../../Components/Client/DeliveryOrderStatus';
 import type { ComandDelivery } from '../../deliveryTypes';
 import { formatCents, useDeliveryT } from '../delivery/deliveryI18n';
 import { loadOrderAddress } from '../delivery/deliveryUtils';
+import { useMenuT } from '../menuI18n';
+import { useVenueModules } from '../../Utilities/entitlements';
 
 type OrderStatus = 'submitted' | 'in_preparation' | 'ready';
 
@@ -62,6 +64,8 @@ const OrderStatusPage: React.FC = () => {
     const esRef = useRef<EventSource | null>(null);
     const isDeliveryRef = useRef(false);
     const dt = useDeliveryT();
+    const t = useMenuT();
+    const canPay = useVenueModules().has('ONLINE');
 
     const { setSelectedAllergens, styles } = useData();
     const navigate = useNavigate();
@@ -204,9 +208,25 @@ const OrderStatusPage: React.FC = () => {
     isDeliveryRef.current = !!delivery || comand?.type === 'DELIVERY';
     const awaitingPayment = backendStatus === 'AWAIT_PAYMENT';
     const awaitingApproval = backendStatus === 'AWAIT_APPROVAL';
-    const canPayOnline = paymentsEnabled && !paid && !deleted && !awaitingApproval && !awaitingPayment && !!comandId && !delivery;
+    const canPayOnline = canPay && paymentsEnabled && !paid && !deleted && !awaitingApproval && !awaitingPayment && !!comandId && !delivery;
 
     const renderSpecialState = () => {
+        if (awaitingPayment && !canPay) {
+            return (
+                <div role="status" className="text-center py-10">
+                    <XCircle className="w-14 h-14 mx-auto mb-4" style={{ color: 'var(--menu-muted)' }} />
+                    <h1 className="text-2xl font-extrabold" style={{ color: 'var(--menu-text)' }}>{t('ordersClosed')}</h1>
+                    <p className="mt-2" style={{ color: 'var(--menu-muted)' }}>{t('orderNotSent')}</p>
+                    <button
+                        onClick={() => navigate(`/${localname}/Categories`)}
+                        className="mt-6 px-6 py-2 font-bold rounded-xl hover:opacity-90"
+                        style={{ background: 'var(--menu-accent)', color: 'var(--menu-accent-text)' }}
+                    >
+                        {t('backToMenu')}
+                    </button>
+                </div>
+            );
+        }
         if (awaitingPayment) {
             return (
                 <div className="text-center py-10">

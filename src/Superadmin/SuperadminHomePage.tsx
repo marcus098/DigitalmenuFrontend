@@ -3,14 +3,18 @@ import { useNavigate } from 'react-router';
 import { Search, RefreshCw, StickyNote, ChevronRight } from 'lucide-react';
 import { getAgencies, getSuperadminStats } from './superadminApi';
 import { AgencySummary, SubscriptionStatus, SuperadminStats } from './types';
-import { ErrorBox, formatDate, PROVIDER_LABEL, relativeTime, Spinner, STATUS_LABEL, StatusBadges } from './components';
+import { BASE_DUE_LABEL, ErrorBox, formatDate, PROVIDER_LABEL, relativeTime, Spinner, STATUS_LABEL, StatusBadges } from './components';
 
-const FILTERS: { value: SubscriptionStatus | ''; label: string }[] = [
+/** Il Base da incassare non è uno stato: si sceglie qui tra tutti i locali, in base a `baseDue`. */
+type Filter = SubscriptionStatus | '' | 'BASE_DUE';
+
+const FILTERS: { value: Filter; label: string }[] = [
     { value: '', label: 'Tutti' },
     { value: 'TRIAL', label: STATUS_LABEL.TRIAL },
     { value: 'ACTIVE', label: STATUS_LABEL.ACTIVE },
     { value: 'SUSPENDED', label: STATUS_LABEL.SUSPENDED },
     { value: 'CANCELLED', label: STATUS_LABEL.CANCELLED },
+    { value: 'BASE_DUE', label: BASE_DUE_LABEL },
 ];
 
 const StatCard: React.FC<{ label: string; value: number | undefined; tone?: string }> = ({ label, value, tone = 'text-gray-800' }) => (
@@ -28,7 +32,7 @@ const SuperadminHomePage: React.FC = () => {
     const [error, setError] = useState<string | null>(null);
     const [query, setQuery] = useState('');
     const [debouncedQuery, setDebouncedQuery] = useState('');
-    const [status, setStatus] = useState<SubscriptionStatus | ''>('');
+    const [status, setStatus] = useState<Filter>('');
     const requestId = useRef(0);
 
     // Ricerca con debounce
@@ -40,11 +44,11 @@ const SuperadminHomePage: React.FC = () => {
     const loadAgencies = useCallback(async () => {
         const id = ++requestId.current;
         setLoading(true);
-        const res = await getAgencies(debouncedQuery, status);
+        const res = await getAgencies(debouncedQuery, status === 'BASE_DUE' ? '' : status);
         if (id !== requestId.current) return; // risposta superata da una ricerca più recente
         setLoading(false);
         if (res.ok) {
-            setAgencies(res.data ?? []);
+            setAgencies((res.data ?? []).filter(a => status !== 'BASE_DUE' || a.baseDue));
             setError(null);
         } else {
             setError(res.message);
@@ -104,7 +108,8 @@ const SuperadminHomePage: React.FC = () => {
                     />
                 </div>
                 <div className="flex flex-wrap gap-2" role="group" aria-label="Filtra per stato">
-                    {FILTERS.map(f => (
+                    {/* Il filtro del Base compare solo se il server manda il dato */}
+                    {FILTERS.filter(f => f.value !== 'BASE_DUE' || stats?.baseDue !== undefined).map(f => (
                         <button
                             key={f.value || 'all'}
                             type="button"
@@ -114,7 +119,7 @@ const SuperadminHomePage: React.FC = () => {
                                 ? 'bg-primary-500 border-primary-500 text-white'
                                 : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50'}`}
                         >
-                            {f.label}
+                            {f.label}{f.value === 'BASE_DUE' && ` (${stats?.baseDue})`}
                         </button>
                     ))}
                 </div>
@@ -159,7 +164,7 @@ const SuperadminHomePage: React.FC = () => {
                                             <p className="text-xs text-gray-400">/{a.localname}</p>
                                         </td>
                                         <td className="px-4 py-3 text-gray-600 max-w-[200px] truncate" title={a.adminEmail ?? ''}>{a.adminEmail ?? '—'}</td>
-                                        <td className="px-4 py-3"><StatusBadges status={a.subscriptionStatus} blocked={a.blocked} deleted={a.deleted} /></td>
+                                        <td className="px-4 py-3"><StatusBadges status={a.subscriptionStatus} blocked={a.blocked} baseDue={a.baseDue} deleted={a.deleted} /></td>
                                         <td className="px-4 py-3 text-gray-600">{a.subscriptionNumber || '—'}</td>
                                         <td className="px-4 py-3 text-gray-600 whitespace-nowrap">{formatDate(a.activeFrom)}</td>
                                         <td className="px-4 py-3 text-gray-600 whitespace-nowrap">{formatDate(a.billingEndAt)}</td>
@@ -194,7 +199,7 @@ const SuperadminHomePage: React.FC = () => {
                                     </div>
                                     <ChevronRight className="w-5 h-5 text-gray-300 shrink-0" />
                                 </div>
-                                <div className="mt-2"><StatusBadges status={a.subscriptionStatus} blocked={a.blocked} deleted={a.deleted} /></div>
+                                <div className="mt-2"><StatusBadges status={a.subscriptionStatus} blocked={a.blocked} baseDue={a.baseDue} deleted={a.deleted} /></div>
                                 <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
                                     <dt className="text-gray-400">N. abbonamento</dt><dd className="text-gray-700 truncate">{a.subscriptionNumber || '—'}</dd>
                                     <dt className="text-gray-400">Attivo dal</dt><dd className="text-gray-700">{formatDate(a.activeFrom)}</dd>

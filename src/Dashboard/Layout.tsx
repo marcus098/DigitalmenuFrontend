@@ -16,7 +16,7 @@ import UpgradeNotice from "../Components/UpgradeNotice";
 import {useEffect} from "react";
 import Header from "../Components/Header";
 import Footer from "../Components/Footer";
-import {useT, useUiLocale} from "../uiLang";
+import PlanStrip from "./PlanStrip";
 
 // Pagine della dashboard aperte al cameriere: tutto il resto (menu in modifica, cassa, analytics,
 // camerieri, impostazioni...) è solo del titolare e il backend risponderebbe comunque con un errore.
@@ -27,10 +27,7 @@ const RIDER_PAGES = ["consegne", "profile"];
 const Layout: React.FC = () => {
     const { loading, isSuperadmin, checkVariable } = useLoginContext()
     const { screen } = useUtilitiesContext()
-    const { hasAny, trial, endsAt } = useEntitlements()
-    const t = useT()
-    const locale = useUiLocale()
-    const trialEnd = trial && endsAt ? new Date(endsAt).toLocaleDateString(locale, { day: 'numeric', month: 'long' }) : null
+    const { hasAny } = useEntitlements()
     const { localname } = useParams()
     const location = useLocation()
 
@@ -61,11 +58,7 @@ const Layout: React.FC = () => {
                     <div className="sticky top-0 z-40">
                         <ImpersonationBanner />
                         <Header />
-                        {trialEnd && checkVariable(IS_ADMIN) && (
-                            <div className="bg-primary-50 border-b border-primary-100 px-4 py-1.5 text-center text-xs text-primary-800">
-                                {t(`Prova gratuita: tutte le funzioni sono attive fino al ${trialEnd}. Dopo, il locale passa al pacchetto gratuito (menu e sito).`, `Free trial: all features are active until ${trialEnd}. After that, the venue moves to the free plan (menu and website).`)}
-                            </div>
-                        )}
+                        {checkVariable(IS_ADMIN) && <PlanStrip />}
                     </div>
 
                     {/* Sidebar per Desktop */}

@@ -11,6 +11,7 @@ import {
     addAgencyNote, clearAgencySitePassword, deleteNote, getAgencyDetail, getAgencySitePassword, impersonateAgency,
     setAgencySitePassword, setNotePinned, updateAgencySubscription,
 } from './superadminApi';
+import DemoVenuePanel from './DemoVenuePanel';
 import SitePasswordControl from '../Components/SitePasswordControl';
 import { AgencyDetail, AgencyNote, AgencySummary, SubscriptionStatus, SubscriptionUpdate } from './types';
 import {
@@ -258,6 +259,8 @@ const SuperadminAgencyPage: React.FC = () => {
                     </button>
                 </div>
             </div>
+
+            <DemoVenuePanel key={id} id={id} name={s.name} isDemo={s.plan === 'DEMO' && !s.deleted} onActivated={load} onDeleted={() => navigate('/superadmin')} />
 
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 items-start">
                 <div className="space-y-6">

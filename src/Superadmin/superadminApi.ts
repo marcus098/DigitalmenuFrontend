@@ -59,6 +59,12 @@ export const getAuditLog = (agencyId?: number | null, limit = 100) => {
     return call<AuditEntry[]>('GET', '/audit?' + params.toString());
 };
 
+/** Locale demo → cliente: l'account passa al titolare; la password provvisoria arriva solo in questa risposta. */
+export const activateDemoVenue = (id: number, body: { ownerEmail: string; ownerName: string; ownerSurname: string; ownerPhone: string }) =>
+    call<{ email: string; password: string }>('POST', `/demo-venues/${id}/activate`, body);
+
+export const deleteDemoVenue = (id: number) => call<boolean>('DELETE', `/demo-venues/${id}`);
+
 /** Sito protetto da password (anteprima riservata): la password non viene mai restituita, solo se è impostata. */
 export const getAgencySitePassword = (id: number) => call<{ protected: boolean }>('GET', `/agencies/${id}/site-password`);
 

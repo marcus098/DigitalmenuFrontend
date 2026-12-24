@@ -158,7 +158,11 @@ const ProductCustomizationDrawer: React.FC<ProductCustomizationDrawerProps> = ({
         }
     };
 
-    const includedIngredients = useMemo(() => dish?.ingredients.map(id => ingredientsMap.get(id)).filter(Boolean) as IngredientDto[] || [], [dish, ingredientsMap]);
+    // Un ingrediente finito non si può scegliere (ma conta per gli allergeni, vedi MenuAllergenDetails);
+    // nella modifica di un ordine dal gestionale (onConfirm) si vedono tutti
+    const showSoldOut = !!onConfirm;
+    const includedIngredients = useMemo(() => (dish?.ingredients.map(id => ingredientsMap.get(id)).filter(Boolean) as IngredientDto[] || [])
+        .filter(i => showSoldOut || i.available !== false), [dish, ingredientsMap, showSoldOut]);
     const allExtraIngredients = useMemo(() => Array.from(ingredientsMap.values()).filter(i => i.addable && i.available && !dish?.ingredients.includes(i.id)), [dish, ingredientsMap]);
     const filteredExtraIngredients = useMemo(() => allExtraIngredients.filter(ing => ing.name.toLowerCase().includes(extraSearchTerm.toLowerCase())), [allExtraIngredients, extraSearchTerm]);
     const selectedExtrasCount = selectedIngredients.filter(id => !dish?.ingredients.includes(id)).length;

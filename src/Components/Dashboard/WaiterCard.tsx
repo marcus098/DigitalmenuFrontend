@@ -1,6 +1,6 @@
 // src/Components/WaiterCard.tsx
 import React from 'react';
-import { FaEdit, FaTrashAlt } from 'react-icons/fa';
+import { FaCheck, FaEdit, FaTrashAlt } from 'react-icons/fa';
 import { UserIcon } from '@heroicons/react/24/solid';
 import { useT } from '../../uiLang';
 
@@ -10,16 +10,20 @@ export interface Waiter{
     email: string
     /** ROLE_WAITER | ROLE_DELIVERY (rider), se il server lo restituisce */
     role?: string
+    /** false = registrato ma in attesa di approvazione: non può ancora accedere */
+    confirmed?: boolean
 }
 
 interface WaiterCardProps {
     waiter: Waiter;
     onEdit: (waiter: Waiter) => void;
     onDelete: (waiter: Waiter) => void;
+    onApprove: (waiter: Waiter) => void;
 }
 
-const WaiterCard: React.FC<WaiterCardProps> = ({ waiter, onEdit, onDelete }) => {
+const WaiterCard: React.FC<WaiterCardProps> = ({ waiter, onEdit, onDelete, onApprove }) => {
     const t = useT();
+    const pending = waiter.confirmed === false;
     return (
         <div className="bg-white p-5 rounded-xl shadow-lg flex items-center justify-between transition-all hover:shadow-xl hover:-translate-y-1">
             <div className="flex items-center gap-4">
@@ -33,9 +37,21 @@ const WaiterCard: React.FC<WaiterCardProps> = ({ waiter, onEdit, onDelete }) => 
                     }`}>
                         {waiter.role === 'ROLE_DELIVERY' ? 'Rider' : t('Cameriere', 'Waiter')}
                     </span>
+                    {pending && (
+                        <p className="text-sm font-semibold text-amber-700">{t('In attesa di approvazione', 'Waiting for approval')}</p>
+                    )}
                 </div>
             </div>
             <div className="flex items-center gap-2">
+                {pending && (
+                    <button
+                        onClick={() => onApprove(waiter)}
+                        className="bg-primary text-white px-4 py-2 rounded-lg shadow-sm hover:bg-primary-dark font-semibold flex items-center gap-2"
+                    >
+                        <FaCheck size={14} />
+                        <span>{t('Approva', 'Approve')}</span>
+                    </button>
+                )}
                 <button
                     onClick={() => onEdit(waiter)}
                     className="p-3 rounded-full text-gray-500 hover:bg-gray-100 hover:text-primary transition"

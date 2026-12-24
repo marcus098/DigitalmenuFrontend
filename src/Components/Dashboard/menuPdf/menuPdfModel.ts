@@ -109,7 +109,7 @@ export function buildPdfMenu(
         .map((c): PdfCategory => {
             const products = Array.from(productsMap.values())
                 .filter(p => p.idCategory === c.id)
-                .sort((a, b) => (a.positionProgressive ?? 0) - (b.positionProgressive ?? 0))
+                .sort((a, b) => (a.position_progressive ?? 0) - (b.position_progressive ?? 0))
                 .filter(p => options.includeSoldOut || p.available !== false)
                 .map((p): PdfProduct => {
                     const ptr = tr('PRODUCT', p.id);

@@ -43,7 +43,7 @@ export interface DataContextType{
     /** Sostituisce una comanda in lista con quella restituita dal server (modifica righe) */
     replaceComand: (comand: Comand) => void
     /** Chiusura conto in cassa (sconto salvato + tessera). null = errore (già notificato). */
-    checkoutComand: (idComand: string, req: CheckoutRequest) => Promise<CheckoutResult | null>
+    checkoutComand: (idComand: string, req: CheckoutRequest) => Promise<CheckoutResult | string>
     /** Accetta un ordine "su richiesta" (AWAIT_APPROVAL → PENDING) */
     approveComand: (idComand: string) => Promise<boolean>
     /** Rifiuta un ordine "su richiesta" con motivo opzionale */
@@ -222,7 +222,8 @@ export interface ProductDto{
     traces?: number[]
     ingredients: number[]
     available: boolean
-    positionProgressive: number
+    /** Posizione nella categoria: stesso nome del server (ProductDto) e dell'app */
+    position_progressive: number
     /** Gruppi di varianti oltre al formato (vedi docs/VARIANTI_PRODOTTO.md nel backend) */
     variantGroups?: VariantGroup[]
 }
@@ -562,6 +563,10 @@ export interface WaiterDto {
     surname: string
     email: string
     phone: string
+    /** ROLE_WAITER | ROLE_DELIVERY (rider) */
+    role?: string
+    /** false = in attesa di approvazione del titolare */
+    confirmed?: boolean
     sessionUpdating?: string
     changeType?: string
 }

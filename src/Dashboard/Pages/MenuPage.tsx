@@ -99,7 +99,7 @@ const MenuPage: React.FC = () => {
         return category.products
             .map(p => productsMap.get(p.longValue))
             .filter((p): p is ProductDto => p !== undefined && p.name.toLowerCase().includes(searchTerm.toLowerCase()))
-            .sort((a, b) => a.positionProgressive - b.positionProgressive) || [];
+            .sort((a, b) => (a.position_progressive ?? 0) - (b.position_progressive ?? 0)) || [];
     }, [selectedCategory, categoriesMap, productsMap, searchTerm]);
 
     const handleDeleteClick = (name: string, id: number) => {

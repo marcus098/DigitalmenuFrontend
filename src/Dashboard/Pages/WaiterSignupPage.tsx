@@ -6,6 +6,9 @@ import {useNotification} from "../../Context/NotificationContext";
 import {getRecaptchaToken, useRecaptcha} from "../../Utilities/recaptcha";
 import {useT} from "../../uiLang";
 
+/** Stessa regola del server (SignupWaiter.validate) */
+const MIN_PASSWORD_LENGTH = 7;
+
 const WaiterSignupPage: React.FC = () => {
     const [formData, setFormData] = useState({
         image: '',
@@ -18,6 +21,7 @@ const WaiterSignupPage: React.FC = () => {
         privacyAccepted: false,
     });
     const [isShowSuccess, setIsShowSuccess] = useState<boolean>(false)
+    const [passwordTooShort, setPasswordTooShort] = useState<boolean>(false)
     useRecaptcha()
     const [loading, setLoading] = useState<boolean>(true)
     const [localname, setLocalname] = useState<string>("")
@@ -66,6 +70,14 @@ const WaiterSignupPage: React.FC = () => {
         e.preventDefault();
         if (!formData.privacyAccepted) {
             alert(t("Per continuare devi accettare l'informativa privacy.", 'To continue you must accept the privacy policy.'));
+            return;
+        }
+
+        // Il messaggio sta sotto il campo: questa pagina non mostra le notifiche
+        const tooShort = formData.password.length < MIN_PASSWORD_LENGTH;
+        setPasswordTooShort(tooShort);
+        if (tooShort) {
+            document.getElementById('password')?.focus();
             return;
         }
 
@@ -167,8 +179,16 @@ const WaiterSignupPage: React.FC = () => {
                                 onChange={handleInputChange}
                                 className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-orange-500 focus:border-orange-500 sm:text-sm focus:outline-none focus:ring-2"
                                 placeholder={t('Inserisci la tua password', 'Enter your password')}
+                                aria-describedby="password-hint"
+                                aria-invalid={passwordTooShort}
                                 required
                             />
+                            <p id="password-hint" role={passwordTooShort ? 'alert' : undefined}
+                               className={`mt-1 text-xs ${passwordTooShort ? 'font-semibold text-red-600' : 'text-gray-500'}`}>
+                                {passwordTooShort
+                                    ? t(`La password deve avere almeno ${MIN_PASSWORD_LENGTH} caratteri.`, `The password must be at least ${MIN_PASSWORD_LENGTH} characters long.`)
+                                    : t(`Almeno ${MIN_PASSWORD_LENGTH} caratteri`, `At least ${MIN_PASSWORD_LENGTH} characters`)}
+                            </p>
                         </div>
                         <div className="mb-4">
                             <label htmlFor="restaurantName" className="block text-sm font-semibold text-gray-600">

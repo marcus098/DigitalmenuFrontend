@@ -83,6 +83,10 @@ export const getProductAllergens = (
     return { declared, fromIngredients, effective, traces, frozen };
 };
 
+/** Copia della mappa nell'ordine scelto dal ristoratore (a parità di posizione, l'elemento più vecchio prima). */
+export const sortedByPosition = <T extends { id: number }>(map: Map<number, T>, position: (item: T) => number | undefined): Map<number, T> =>
+    new Map(Array.from(map).sort(([, a], [, b]) => (position(a) ?? 0) - (position(b) ?? 0) || a.id - b.id));
+
 export const setCookie = (name: string, value: any, days: number): void => {
     let expires = "";
     if (days) {

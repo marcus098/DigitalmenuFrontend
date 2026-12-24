@@ -76,7 +76,9 @@ const WaitersPage: React.FC = () => {
     const [isSubmitting, setIsSubmitting] = useState(false);
 
     const filteredWaiters = useMemo(() => {
-        return waiters.filter(w => w.name.toLowerCase().includes(searchTerm.toLowerCase()));
+        // Chi aspetta l'approvazione per primo, come nell'app
+        return waiters.filter(w => w.name.toLowerCase().includes(searchTerm.toLowerCase()))
+            .sort((a, b) => Number(a.confirmed !== false) - Number(b.confirmed !== false));
     }, [waiters, searchTerm]);
 
     const handleAddClick = async (rider = false) => {
@@ -117,9 +119,10 @@ const WaitersPage: React.FC = () => {
         setSelectedWaiter(null);
     };
 
-    const confirmWaiterFunc = async(id: number) => {
-        const response = await confirmWaiter(id)
+    const confirmWaiterFunc = async(waiter: Waiter) => {
+        const response = await confirmWaiter(waiter.id)
         if(response){
+            addNotification({message: t(`Account approvato: ${waiter.name} può accedere.`, `Account approved: ${waiter.name} can now sign in.`), type: "success"})
             await loadWaiters()
         }else{
             addNotification({message: t("Errore", "Error"), type: "error"})
@@ -170,7 +173,7 @@ const WaitersPage: React.FC = () => {
                 {filteredWaiters.length > 0 ? (
                     <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-5">
                         {filteredWaiters.map((waiter) => (
-                            <WaiterCard key={waiter.id} waiter={waiter} onEdit={handleEditClick} onDelete={handleDeleteClick} />
+                            <WaiterCard key={waiter.id} waiter={waiter} onEdit={handleEditClick} onDelete={handleDeleteClick} onApprove={confirmWaiterFunc} />
                         ))}
                     </div>
                 ) : (

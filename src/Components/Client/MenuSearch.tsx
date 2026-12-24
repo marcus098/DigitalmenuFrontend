@@ -35,7 +35,8 @@ interface SearchHit {
 
 const buildIndexText = (p: ProductDto, ingredientsMap: Map<number, IngredientDto>): string => [
     p.description,
-    ...(p.ingredients ?? []).map(id => ingredientsMap.get(id)?.name),
+    // Cercando un ingrediente finito non si propone il piatto per quello
+    ...(p.ingredients ?? []).map(id => ingredientsMap.get(id)).filter(i => i?.available !== false).map(i => i?.name),
     ...(p.options ?? []).map(o => o.name),
     ...(p.variantGroups ?? []).flatMap(g => [g.name, ...(g.choices ?? []).map(c => c.name)]),
 ].map(normalizeSearch).filter(Boolean).join(' | ');

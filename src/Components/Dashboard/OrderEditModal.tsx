@@ -66,7 +66,7 @@ const OrderEditModal: React.FC<OrderEditModalProps> = ({order, onClose}) => {
         const q = search.trim().toLowerCase();
         return Array.from(productsMap.values())
             .filter(p => (category == null || p.idCategory === category) && (!q || p.name.toLowerCase().includes(q)))
-            .sort((a, b) => (a.positionProgressive ?? 0) - (b.positionProgressive ?? 0) || a.name.localeCompare(b.name, 'it'));
+            .sort((a, b) => (a.position_progressive ?? 0) - (b.position_progressive ?? 0) || a.name.localeCompare(b.name, 'it'));
     }, [productsMap, search, category]);
 
     const updateLine = (key: string, patch: Partial<EditLine>) =>

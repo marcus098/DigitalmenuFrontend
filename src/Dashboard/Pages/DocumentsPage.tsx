@@ -139,7 +139,7 @@ const DocumentsPage: React.FC = () => {
     const deleteFile = async(id: number) => {
         setLoading(true)
 
-        const response = await deleteFileApi(1);
+        const response = await deleteFileApi(id);
         if(response && response.success && response.data?.data){
             const newList: FileDto[] = []
             for(const f of files){
@@ -158,7 +158,6 @@ const DocumentsPage: React.FC = () => {
         setLoading(true)
 
         const response = await deleteFolderApi(id);
-        console.log(response)
         if(response && response.success && response.data?.data){
             const newList: FolderDto[] = []
             for(const f of folders){
@@ -168,6 +167,9 @@ const DocumentsPage: React.FC = () => {
             }
             setFolders([...newList])
             addNotification({message: t("Cartella eliminata!", "Folder deleted!"), type: "success"})
+        }else if(response && response.success && response.data?.data === false){
+            // Il server non elimina una cartella che contiene ancora file
+            addNotification({message: t("La cartella contiene dei file: eliminali prima, poi elimina la cartella.", "This folder still contains files: delete them first, then delete the folder."), type: "warning"})
         }else{
             addNotification({message: t("Errore", "Error"), type: "error"})
         }
@@ -221,10 +223,9 @@ const DocumentsPage: React.FC = () => {
     }
 
     const renameFolder = async(id: number, name: string) => {
-        if(!currentFolderId) return
         setLoading(true)
 
-        const response = await renameFolderApi(currentFolderId, "");
+        const response = await renameFolderApi(id, name);
         if(response && response.success && response.data?.data){
             const newList: FolderDto[] = []
             for(const f of folders){

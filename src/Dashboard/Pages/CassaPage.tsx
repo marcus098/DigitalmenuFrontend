@@ -886,6 +886,16 @@ const CassaPage: React.FC = () => {
         home:     activeComands.filter(c => comandKind(c) === 'home').length,
     }), [activeComands]);
 
+    // Conto aperto: se il cliente paga online nel frattempo il pannello lo dice subito, senza chiedere altri soldi
+    const shownComand = useMemo(() => {
+        if (!selected) return null;
+        const live = activeComands.find(c => c.id === selected.id);
+        // Servita e pagata online: esce dall'elenco da incassare, il pagamento è tra quelli online
+        const paid = live ? live.paid : selected.paid
+            || payments.some(p => p.comandId === selected.id && (p.status === 'AUTHORIZED' || p.status === 'COMPLETED'));
+        return paid !== selected.paid ? { ...selected, paid } : selected;
+    }, [selected, activeComands, payments]);
+
     const handleSelect = (c: Comand) => {
         setSelected(c);
         setCheckout(freshState());
@@ -915,7 +925,11 @@ const CassaPage: React.FC = () => {
                 earn: state.earn,
                 paymentMethod: state.paymentMethod,
             });
-            if (!res) return;
+            if (typeof res === 'string') {
+                addNotification({ type: 'error', message: res });
+                scheduleRefresh(500);
+                return;
+            }
             const closedId = selected.id;
             setClosedIds(prev => new Set(prev).add(closedId));
             const co = res.checkout;
@@ -1092,12 +1106,12 @@ const CassaPage: React.FC = () => {
                             </div>
 
                             {/* Checkout detail panel (sticky on desktop) */}
-                            {selected && (
+                            {shownComand && (
                                 <div className="bg-white rounded-2xl border border-gray-100 shadow-sm flex flex-col
                                                 lg:sticky lg:top-6 lg:self-start lg:max-h-[calc(100vh-7rem)] lg:overflow-hidden">
                                     <CheckoutPanel
-                                        comand={selected}
-                                        label={comandLabel(selected, tablesMap as any)}
+                                        comand={shownComand}
+                                        label={comandLabel(shownComand, tablesMap as any)}
                                         state={checkout}
                                         onChange={setCheckout}
                                         onClose={() => setSelected(null)}

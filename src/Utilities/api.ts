@@ -102,7 +102,7 @@ const RENAME_FILE = (id: number, name: string) => "/api/filemanager/files/rename
 const FORCE_DELETE_FOLDER = (id: number) => "/api/filemanager/folders/forcedelete/" + id
 const DELETE_FOLDER = (id: number) => "/api/filemanager/folders/delete/" + id
 const ADD_FOLDER = (name: string) => "/api/filemanager/folders/add/" + name
-const RENAME_FOLDER = (id: number, name: string) => "/api/filemanager/folders/rename/" + id + "/" + name
+const RENAME_FOLDER = (id: number, name: string) => "/api/filemanager/folders/rename/" + id + "/" + encodeURIComponent(name)
 const GET_ALL_FOLDERS = "/api/filemanager/folders/getall"
 const GET_RESERVATIONS = "/api/reservations"
 const GET_RESERVATIONS_RANGE = (from: string, to: string) => `/api/reservations/range?from=${from}&to=${to}`

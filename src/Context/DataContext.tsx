@@ -44,7 +44,7 @@ import {
 } from "../Utilities/api";
 import {serializeVariantGroups} from "../Components/Dashboard/variantUtils";
 import {useParams} from "react-router";
-import {allergens} from "../Utilities/Utilities";
+import {allergens, sortedByPosition} from "../Utilities/Utilities";
 import {tr} from "../uiLang";
 import {Comand} from "../ComandType";
 import {useNotification} from "./NotificationContext";
@@ -285,7 +285,8 @@ export const DataProvider: React.FC<{ children: React.ReactNode, dashboard: bool
     };
 
     // "Esaurito" in tempo reale. Dashboard: si aggiorna il flag. Menu cliente: il catalogo pubblico contiene
-    // solo elementi disponibili, quindi un esaurito sparisce e un ritorno disponibile ricarica il menu.
+    // solo prodotti e categorie disponibili, quindi un esaurito sparisce e un ritorno disponibile ricarica il menu.
+    // Gli ingredienti invece restano sempre: i loro allergeni vanno dichiarati finché il piatto è ordinabile.
     const applyAvailability = (events: { kind: 'PRODUCT' | 'CATEGORY' | 'INGREDIENT', id: number, available: boolean, groupId?: string, choiceId?: string, choiceAvailable?: boolean }[]) => {
         const apply = <T extends { available?: boolean }>(kind: string, setter: React.Dispatch<React.SetStateAction<Map<number, T>>>) => {
             const list = events.filter(e => e.kind === kind)
@@ -304,7 +305,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode, dashboard: bool
                         }
                         continue
                     }
-                    if (dashboard || waiters) {
+                    if (dashboard || waiters || kind === 'INGREDIENT') {
                         if (current) next.set(e.id, { ...current, available: e.available })
                     } else if (!e.available) {
                         next.delete(e.id)
@@ -689,7 +690,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode, dashboard: bool
             setProductsMap(tmp)
             let categoryTmp = categoriesMap.get(response.data.data.idCategory)
             if(categoryTmp && categoryTmp.products){
-                categoryTmp.products.push({longValue: response.data.data.id, intValue: response.data.data.positionProgressive})
+                categoryTmp.products.push({longValue: response.data.data.id, intValue: response.data.data.position_progressive})
                 const tmpMap = new Map(categoriesMap)
                 tmpMap.set(categoryTmp.id, categoryTmp)
                 setCategoriesMap(tmpMap)
@@ -707,7 +708,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode, dashboard: bool
         const tmpProducts = new Map(productsMap)
         for(const p of ordered){
             const product = tmpProducts.get(p.id)
-            if(product) tmpProducts.set(p.id, {...product, positionProgressive: p.order})
+            if(product) tmpProducts.set(p.id, {...product, position_progressive: p.order})
         }
         setProductsMap(tmpProducts)
 
@@ -834,18 +835,19 @@ export const DataProvider: React.FC<{ children: React.ReactNode, dashboard: bool
         setComandList(prev => visibleComands(prev.map(c => c.id === updated.id ? updated : c)))
     }
 
-    const checkoutComand = async (idComand: string, req: CheckoutRequest): Promise<CheckoutResult | null> => {
+    // In caso di errore restituisce il messaggio: lo mostra la Cassa (le notifiche di questo contesto non si vedono lì)
+    const checkoutComand = async (idComand: string, req: CheckoutRequest): Promise<CheckoutResult | string> => {
         const response = await checkoutComandApi(idComand, req)
         if(response.success && response.data){
             // Come changeComandStatus: la comanda chiusa esce dalla lista attiva
             setComandList(comands.filter(c => c.id !== idComand))
             return response.data
         }
-        const msg = response.status === 409 ? tr("Conto già chiuso o comanda non chiudibile in questo stato", "Bill already closed, or the ticket cannot be closed in this state")
+        return response.status === 409 && response.message?.startsWith('Ordine appena pagato online')
+            ? tr("Ordine appena pagato online: non incassarlo di nuovo", "This order has just been paid online: do not charge it again")
+            : response.status === 409 ? tr("Conto già chiuso o comanda non chiudibile in questo stato", "Bill already closed, or the ticket cannot be closed in this state")
             : response.message && !response.message.startsWith('Request failed') ? response.message
             : tr("Errore nella chiusura del conto", "Error closing the bill")
-        addNotification({message: msg, type: "error"})
-        return null
     }
 
     const updateProduct = async (updateProduct: UpdateProduct & { variantGroups?: VariantGroup[] }, file?: File) => {
@@ -1290,24 +1292,28 @@ export const DataProvider: React.FC<{ children: React.ReactNode, dashboard: bool
     }
 
 
+    // Categorie e piatti nell'ordine scelto dal ristoratore: menu, gestionale e PDF scorrono queste mappe
+    const orderedCategories = useMemo(() => sortedByPosition(categoriesMap, c => c.progressiveNumber), [categoriesMap])
+    const orderedProducts = useMemo(() => sortedByPosition(productsMap, p => p.position_progressive), [productsMap])
+
     // Mappe con nomi e descrizioni nella lingua scelta (i testi non tradotti restano in italiano)
     const shownCategories = useMemo(() => {
         const t = menuTexts?.texts.CATEGORY
-        if (!t) return categoriesMap
-        const out = new Map(categoriesMap)
+        if (!t) return orderedCategories
+        const out = new Map(orderedCategories)
         out.forEach((c, id) => {
             const tr = t[String(id)]
             if (tr) out.set(id, {...c, name: tr.NAME ?? c.name, description: tr.DESCRIPTION ?? c.description})
         })
         return out
-    }, [categoriesMap, menuTexts])
+    }, [orderedCategories, menuTexts])
 
     const shownProducts = useMemo(() => {
         const t = menuTexts?.texts.PRODUCT
         // Varianti: VARIANT[idProdotto]["gruppo" | "gruppo/scelta"] (vedi translateVariantGroups)
         const v = (menuTexts?.texts as Record<string, Record<string, Record<string, string>> | undefined> | undefined)?.VARIANT
-        if (!t && !v) return productsMap
-        const out = new Map(productsMap)
+        if (!t && !v) return orderedProducts
+        const out = new Map(orderedProducts)
         out.forEach((p, id) => {
             const tr = t?.[String(id)]
             const vt = v?.[String(id)]
@@ -1319,7 +1325,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode, dashboard: bool
             })
         })
         return out
-    }, [productsMap, menuTexts])
+    }, [orderedProducts, menuTexts])
 
     const shownIngredients = useMemo(() => {
         const t = menuTexts?.texts.INGREDIENT

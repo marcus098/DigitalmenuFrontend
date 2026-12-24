@@ -26,7 +26,7 @@ const TableAccessCodePage: React.FC = () => {
     const [joining, setJoining] = useState<boolean>(false);
     const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-    const primaryColor = styles?.primary?.trim() || '#f97316';
+    const primaryColor = styles?.primary?.trim() || 'var(--menu-accent)';
 
     const fetchLookup = useCallback(async () => {
         if (!localname || Number.isNaN(tableId)) {

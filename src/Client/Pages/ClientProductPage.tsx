@@ -41,7 +41,7 @@ const ClientProductPage: React.FC = () => {
         useData();
     const cartCount = useCartCount(waiters ? 'waiter' : undefined);
 
-    const primaryColor = styles?.primary?.trim() || '#f97316';
+    const primaryColor = styles?.primary?.trim() || 'var(--menu-accent)';
 
     useEffect(() => {
         if (!loading && idProduct) {

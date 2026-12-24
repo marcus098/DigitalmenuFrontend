@@ -33,7 +33,7 @@ const TableLivePage: React.FC = () => {
     const [loaded, setLoaded] = useState<boolean>(false);
     const [onlyMine, setOnlyMine] = useState<boolean>(false);
 
-    const primaryColor = styles?.primary?.trim() || '#f97316';
+    const primaryColor = styles?.primary?.trim() || 'var(--menu-accent)';
 
     useEffect(() => {
         if (!stored) {

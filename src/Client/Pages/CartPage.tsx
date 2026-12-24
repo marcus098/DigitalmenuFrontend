@@ -69,7 +69,7 @@ const CartPage: React.FC<CartPageProps> = ({ waiter }) => {
         if (!waiter && modulesLoaded && !canOrder) navigate(`/${localname}/Categories`, { replace: true });
     }, [waiter, modulesLoaded, canOrder, localname]);
 
-    const primaryColor = styles?.primary?.trim() || '#f97316';
+    const primaryColor = styles?.primary?.trim() || 'var(--menu-accent)';
     const tableSession = !waiter ? getTableSession() : null;
     const isGroupSession = !waiter && !!tableSession;
     const isTakeaway = !waiter && !isGroupSession && !localStorage.getItem('rf_table_id');

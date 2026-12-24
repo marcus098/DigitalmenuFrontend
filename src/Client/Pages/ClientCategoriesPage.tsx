@@ -26,7 +26,7 @@ const ClientCategoriesPage: React.FC = () => {
     const [isAllergenModalOpen, setIsAllergenModalOpen] = useState(false);
     const [tableGateState, setTableGateState] = useState<'idle' | 'checking' | 'closed' | 'ok'>('idle');
 
-    const primaryColor = styles?.primary?.trim() || '#f97316';
+    const primaryColor = styles?.primary?.trim() || 'var(--menu-accent)';
     const { look } = useMenuLook();
     const centered = look.align === 'center';
 

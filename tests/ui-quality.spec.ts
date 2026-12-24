@@ -95,19 +95,22 @@ async function checkTextContrast(page: Page, minRatio = 3): Promise<{
 
 test.describe('Client Menu – visual quality', () => {
 
-    test('page loads with dark background', async ({ page }) => {
+    test('menu title is readable on the template background', async ({ page }) => {
+        // I template possono essere chiari o scuri: conta che il titolo si legga (WCAG AA 4,5:1)
         await page.goto('/demo/Categories');
-        await page.waitForTimeout(500);
-        const bg = await page.evaluate(() =>
-            window.getComputedStyle(document.body).backgroundColor
-        );
+        const title = page.locator('h1').first();
+        await expect(title).toBeVisible();
+        const { fg, bg } = await title.evaluate(el => {
+            let node: HTMLElement | null = el as HTMLElement;
+            let bg = 'rgba(0, 0, 0, 0)';
+            while (node && /, 0\)$|^transparent$/.test(bg)) {
+                bg = window.getComputedStyle(node).backgroundColor;
+                node = node.parentElement;
+            }
+            return { fg: window.getComputedStyle(el).color, bg };
+        });
         await page.screenshot({ path: 'tests/screenshots/categories-load.png' });
-        // Body should be dark (< 50 per channel) on client menu pages
-        const rgb = parseRgb(bg);
-        if (rgb) {
-            const isDark = rgb.every(c => c < 80);
-            expect(isDark).toBe(true);
-        }
+        expect(contrastRatio(fg, bg)).toBeGreaterThanOrEqual(4.5);
     });
 
     test('no zero-size animated elements remain invisible after 1 s', async ({ page }) => {

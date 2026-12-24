@@ -21,7 +21,7 @@ const TableSessionWaitingPage: React.FC = () => {
     const [busy, setBusy] = useState<boolean>(false);
     const [loaded, setLoaded] = useState<boolean>(false);
 
-    const primaryColor = styles?.primary?.trim() || '#f97316';
+    const primaryColor = styles?.primary?.trim() || 'var(--menu-accent)';
 
     useEffect(() => {
         if (!stored) {

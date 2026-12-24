@@ -1,4 +1,4 @@
-import { useVenueModules } from '../../Utilities/entitlements';
+import { useCanOrder, useVenueModules } from '../../Utilities/entitlements';
 import React, { useEffect } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { useData } from '../../Context/DataContext';
@@ -32,6 +32,7 @@ import { setOrderChannel } from '../delivery/deliveryUtils';
 
 const TemplateLanding: React.FC<LandingProps> = (p) => {
     const { look } = useMenuLook();
+    const { canOrder } = useCanOrder();
     const centered = look.align === 'center';
     const wrap = `${look.width === 'narrow' ? 'max-w-3xl' : 'max-w-6xl'} mx-auto px-5 md:px-8`;
     const visibleCats = p.categories.filter(c => c.id > 0 && c.available);
@@ -196,7 +197,7 @@ const TemplateLanding: React.FC<LandingProps> = (p) => {
                             </button>
                         ))}
                         <span className="ml-2">
-                            <Btn onClick={p.goToMenu}>Ordina</Btn>
+                            <Btn onClick={p.goToMenu}>{canOrder ? 'Ordina' : 'Menù'}</Btn>
                         </span>
                     </nav>
                 </div>

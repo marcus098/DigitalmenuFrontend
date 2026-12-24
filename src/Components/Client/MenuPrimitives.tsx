@@ -32,7 +32,8 @@ export function formatEuro(value: number): string {
 export const MenuPrice: React.FC<{ value: number; from?: boolean; size?: string }> = ({ value, from, size = '1.05rem' }) => {
     const { look } = useMenuLook();
     const base: React.CSSProperties = { fontSize: size, lineHeight: 1.1 };
-    const label = (
+    // Prezzo non ancora inserito (0): un trattino, non "€0" che sembrerebbe un piatto gratis
+    const label = !(value > 0) ? '—' : (
         <>
             {from && <span style={{ fontSize: '0.72em', opacity: 0.8, marginRight: 4 }}>da</span>}
             <span aria-hidden="true" style={{ marginRight: 1 }}>€</span>

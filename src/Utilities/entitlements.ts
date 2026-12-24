@@ -72,7 +72,11 @@ export const getVenueModules = (localname: string): Promise<AppModule[]> => {
                 const body: any = r.data;
                 return isModuleList(body?.modules) ? body.modules : ALL_MODULES;
             })
-            .catch(() => ALL_MODULES);
+            .catch(() => {
+                // errore o sito ancora protetto (401 prima della password): non si ricorda, si richiede dopo lo sblocco
+                publicCache.delete(key);
+                return ALL_MODULES;
+            });
         publicCache.set(key, p);
     }
     return p;

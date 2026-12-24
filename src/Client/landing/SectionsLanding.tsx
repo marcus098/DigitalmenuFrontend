@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUp, BookOpen, ChevronLeft, ChevronRight, Clock, ExternalLink, Mail, MapPin, MessageCircle, Phone, Star } from 'lucide-react';
 import { useData } from '../../Context/DataContext';
 import { resolveImageUrl } from '../../Utilities/Utilities';
+import { useCanOrder } from '../../Utilities/entitlements';
 import { useMenuLook } from '../../Components/Client/MenuThemeProvider';
 import {
     AboutEditorial, AboutNote, GalleryCollage, GalleryFilmstrip, GalleryLookbook,
@@ -718,7 +719,9 @@ const HoursView: React.FC<ViewProps<HoursSection>> = ({ s, c, centered }) => {
                         <dt>{WEEKDAYS[i]}{i === today && <span className="lp-today"> · oggi</span>}</dt>
                         <span className="menu-leader" aria-hidden="true" />
                         <dd style={{ color: d.closed ? 'var(--menu-muted)' : undefined, fontStyle: d.closed ? 'italic' : undefined }}>
-                            {d.closed ? 'chiuso' : (d.text.trim() || '—')}
+                            {d.closed ? 'chiuso' : (d.text.trim() || '—').split(/\s*·\s*/).map((part, k) => (
+                                <React.Fragment key={k}>{k > 0 && ' · '}<span>{part}</span></React.Fragment>
+                            ))}
                         </dd>
                     </div>
                 ))}
@@ -1157,6 +1160,7 @@ const SectionsLanding: React.FC<Props> = (p) => {
     const t = useMenuLook();
     const { look } = t;
     const { productsMap } = useData();
+    const { canOrder } = useCanOrder();
     const g = p.config.global;
     const rootRef = useRef<HTMLDivElement>(null);
     const animate = g.animation !== 'off';
@@ -1300,7 +1304,7 @@ const SectionsLanding: React.FC<Props> = (p) => {
                                 {label}
                             </button>
                         ))}
-                        <span className="ml-2"><Btn onClick={p.goToMenu}>Ordina</Btn></span>
+                        <span className="ml-2"><Btn onClick={p.goToMenu}>{canOrder ? 'Ordina' : 'Menù'}</Btn></span>
                     </nav>
                 </div>
             </header>

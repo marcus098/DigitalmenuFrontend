@@ -805,7 +805,9 @@ code {
 /* Orari come cartello sulla porta */
 .lp-timetable > div { display: flex; align-items: baseline; padding: 7px 0; font-size: 1.05rem; }
 .lp-timetable dt { white-space: nowrap; }
-.lp-timetable dd { white-space: nowrap; text-align: right; }
+.lp-timetable dd { text-align: right; }
+/* due fasce (pranzo e cena) che non stanno su una riga: a capo tra una fascia e l'altra, mai dentro l'orario */
+.lp-timetable dd span { white-space: nowrap; }
 .lp-timetable .is-today dt, .lp-timetable .is-today dd { font-weight: 700; color: var(--menu-emph); }
 .lp-today { font-weight: 400; font-style: italic; }
 

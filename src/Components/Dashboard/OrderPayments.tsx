@@ -4,6 +4,8 @@ import { getComandPaymentsApi } from '../../Utilities/api';
 import { useLoginContext } from '../../Context/LoginContext';
 import { formatEurCents } from './delivery/deliveryUtils';
 import PaymentActionDialog, { isRefundablePayment, isVoidable } from './PaymentActionDialog';
+import { refundState, refundStateText } from './orderRefund';
+import { Comand } from '../../ComandType';
 import { useT } from '../../uiLang';
 
 const STATUS: Record<string, { label: string; labelEn: string; badge: string }> = {
@@ -21,7 +23,7 @@ const STATUS: Record<string, { label: string; labelEn: string; badge: string }> 
  * gratis) e "Rimborsa" (dopo l'incasso, commissione persa). Le azioni sono riservate al titolare.
  * Non mostra nulla se la comanda non ha pagamenti online.
  */
-const OrderPayments: React.FC<{ comandId: string }> = ({ comandId }) => {
+const OrderPayments: React.FC<{ comandId: string; comand?: Comand }> = ({ comandId, comand }) => {
     const { checkVariable } = useLoginContext();
     const t = useT();
     const isAdmin = checkVariable(IS_ADMIN);
@@ -36,7 +38,10 @@ const OrderPayments: React.FC<{ comandId: string }> = ({ comandId }) => {
     useEffect(() => { load(); }, [load]);
 
     // Solo i pagamenti significativi: i tentativi aperti o falliti non interessano allo staff
-    const shown = payments.filter(p => p.status !== 'PENDING' && p.status !== 'FAILED');
+    // Lo stato del rimborso può stare solo sulla comanda: vale per i pagamenti ancora da restituire
+    const shown = payments.filter(p => p.status !== 'PENDING' && p.status !== 'FAILED')
+        .map(p => (p.refundRequested ?? p.refundFailed) == null && ['AUTHORIZED', 'COMPLETED', 'PARTIALLY_REFUNDED'].includes(p.status)
+            ? { ...p, refundRequested: comand?.refundRequested, refundFailed: comand?.refundFailed } : p);
     if (shown.length === 0) return null;
 
     return (
@@ -45,6 +50,7 @@ const OrderPayments: React.FC<{ comandId: string }> = ({ comandId }) => {
             <ul className="space-y-2">
                 {shown.map(p => {
                     const st = STATUS[p.status] ?? { label: p.status, labelEn: p.status, badge: 'bg-gray-100 text-gray-600' };
+                    const refund = refundState(p);
                     return (
                         <li key={p.id} className="text-sm">
                             <div className="flex items-center justify-between gap-2">
@@ -56,7 +62,10 @@ const OrderPayments: React.FC<{ comandId: string }> = ({ comandId }) => {
                                     )}
                                 </span>
                             </div>
-                            {isVoidable(p) && (
+                            {refund && (
+                                <p className={`text-xs font-semibold mt-1 ${refund === 'failed' ? 'text-red-700' : 'text-purple-700'}`}>{refundStateText(refund)}</p>
+                            )}
+                            {isVoidable(p) && !refund && (
                                 <p className="text-xs text-gray-500 mt-1">
                                     {t("Verrà incassato quando metti l'ordine in preparazione o lo completi.", 'It will be captured when you start preparing the order or complete it.')}
                                 </p>

@@ -4,6 +4,7 @@ import {SignupWaiter} from "../../types";
 import {useParams, useSearchParams} from "react-router";
 import {MIN_PASSWORD_LENGTH, passwordTooShortText, signupErrorText} from "../../Utilities/signupError";
 import {getRecaptchaToken, useRecaptcha} from "../../Utilities/recaptcha";
+import ConfirmEmailNotSent from "../../Components/ConfirmEmailNotSent";
 import {useT} from "../../uiLang";
 
 const WaiterSignupPage: React.FC = () => {
@@ -18,6 +19,7 @@ const WaiterSignupPage: React.FC = () => {
         privacyAccepted: false,
     });
     const [isShowSuccess, setIsShowSuccess] = useState<boolean>(false)
+    const [emailNotSent, setEmailNotSent] = useState<boolean>(false)
     const [passwordTooShort, setPasswordTooShort] = useState<boolean>(false)
     const [error, setError] = useState<string | null>(null)
     const [sending, setSending] = useState<boolean>(false)
@@ -99,6 +101,7 @@ const WaiterSignupPage: React.FC = () => {
         const response = await registerWaiterApi(registerWaiter, recaptchaToken);
         setSending(false)
         if(response.success){
+            setEmailNotSent(response.data?.emailSent === false)
             setIsShowSuccess(true)
         }else{
             setError(signupErrorText(response, t("Questo link d'invito non è più valido: chiedi al titolare del locale di mandartene uno nuovo.", 'This invitation link is no longer valid: ask the venue owner to send you a new one.')))
@@ -107,7 +110,7 @@ const WaiterSignupPage: React.FC = () => {
 
     return (
         <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-orange-400 via-red-300 to-yellow-400">
-            {isShowSuccess ?
+            {isShowSuccess && emailNotSent ? <ConfirmEmailNotSent /> : isShowSuccess ?
                 <div className="w-full max-w-lg bg-white p-8 rounded-2xl shadow-2xl text-center">
                     <h2 className="text-3xl font-extrabold text-center mb-6 text-gray-800">{t('Registrazione Effettuata!', 'Registration complete!')}</h2>
                     <p className="text-gray-700 text-lg mb-4">

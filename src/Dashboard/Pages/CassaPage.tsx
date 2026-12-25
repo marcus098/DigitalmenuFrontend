@@ -19,6 +19,7 @@ import SelectedVariantChips from '../../Components/Dashboard/SelectedVariantChip
 import { defaultVariantsDelta, lineUnitPrice } from '../../Components/Dashboard/variantUtils';
 import DeliveryInfo, { PaymentChip } from '../../Components/Dashboard/delivery/DeliveryInfo';
 import PaymentActionDialog, { isRefundablePayment, isVoidable } from '../../Components/Dashboard/PaymentActionDialog';
+import { refundState, refundStateText } from '../../Components/Dashboard/orderRefund';
 import { deliveryFeeCents, deliveryTimeLabel, getDelivery, isDeliveryComand, slotTimeLabel } from '../../Components/Dashboard/delivery/deliveryUtils';
 import { getUiLang, tr, useT, useUiLang } from '../../uiLang';
 
@@ -1216,6 +1217,9 @@ const CassaPage: React.FC = () => {
                                                     {p.createdAt ? formatTime(p.createdAt) : ''}
                                                     {p.idTable && p.idTable > 0 ? ` · ${tableLabel(tablesMap.get(p.idTable)?.name, p.idTable)}` : ''}
                                                 </p>
+                                                {(s => s && (
+                                                    <p className={`text-xs font-semibold mt-0.5 ${s === 'failed' ? 'text-red-700' : 'text-purple-700'}`}>{refundStateText(s)}</p>
+                                                ))(refundState(p))}
                                             </div>
                                             <span className={`px-2.5 py-1 rounded-full text-xs font-bold shrink-0 ${(PAY_STATUS[p.status] ?? PAY_STATUS.PENDING).badge}`}>
                                                 {(s => s ? t(s.label, s.labelEn) : p.status)(PAY_STATUS[p.status])}

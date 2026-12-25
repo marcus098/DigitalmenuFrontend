@@ -5,7 +5,7 @@ import { useLoginContext } from '../Context/LoginContext';
 import {
     Menu, Bell, X, Plus, UserCircle, LogOut, Settings,
     LayoutDashboard, UtensilsCrossed, LayoutGrid, ClipboardList,
-    CalendarDays, Receipt, Palette, Lock, BarChart2, Users, FileBarChart, ChevronDown, Clock, CreditCard, Printer, Languages, Bike, Award,
+    CalendarDays, Receipt, Palette, Lock, BarChart2, Users, FileBarChart, ChevronDown, Clock, CreditCard, Printer, Languages, Bike, Award, QrCode,
 } from 'lucide-react';
 import { IS_ADMIN, IS_DELIVERY, IS_WAITER } from '../types';
 import { useDeliveryEnabled } from '../Hooks/useDeliveryEnabled';
@@ -29,6 +29,7 @@ const DELIVERY_LINK = { name: 'Consegne', short: 'Consegne', nameEn: 'Deliveries
 
 const ADMIN_MORE_LINKS = [
     { name: 'Template',         nameEn: 'Template',          icon: Palette,      href: 'Layout'          },
+    { name: 'QR del menu',      nameEn: 'Menu QR code',      icon: QrCode,       href: 'QRCode'          },
     { name: 'Lingue del menu',  nameEn: 'Menu languages',    icon: Languages,    href: 'Languages'       },
     { name: 'Slot Asporto',     nameEn: 'Takeaway slots',    icon: Clock,        href: 'Slots'           },
     { name: 'Domicilio',        nameEn: 'Home delivery',     icon: Bike,         href: 'Delivery'        },

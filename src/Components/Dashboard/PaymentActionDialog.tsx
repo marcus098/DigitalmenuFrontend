@@ -3,6 +3,7 @@ import { PaymentDto } from '../../types';
 import { cancelPaymentApi, refundPaymentApi } from '../../Utilities/api';
 import { useNotification } from '../../Context/NotificationContext';
 import { formatEurCents } from './delivery/deliveryUtils';
+import { refundState } from './orderRefund';
 import { useT } from '../../uiLang';
 
 /**
@@ -12,12 +13,14 @@ import { useT } from '../../uiLang';
  */
 
 /** Pagamento carta solo autorizzato (non incassato): si annulla senza commissioni. */
-export const isVoidable = (p: PaymentDto) => p.status === 'AUTHORIZED' && !p.capturedUpfront;
+export const isVoidable = (p: PaymentDto) => p.status === 'AUTHORIZED' && !p.capturedUpfront && refundState(p) !== 'pending';
 /**
  * Pagamento incassato: solo rimborso, la commissione non torna. (Un ordine SumUp "su richiesta" già addebitato si
- * rimborsa rifiutando l'ordine.)
+ * rimborsa rifiutando l'ordine: a mano solo se quel rimborso non è riuscito.) Mai mentre il server sta già rimborsando.
  */
-export const isRefundablePayment = (p: PaymentDto) => p.status === 'COMPLETED' || p.status === 'PARTIALLY_REFUNDED';
+export const isRefundablePayment = (p: PaymentDto) => refundState(p) !== 'pending'
+    && (p.status === 'COMPLETED' || p.status === 'PARTIALLY_REFUNDED'
+        || (p.status === 'AUTHORIZED' && !!p.capturedUpfront && refundState(p) === 'failed'));
 
 const refundedOf = (p: PaymentDto) => p.refundedCents ?? 0;
 const netCents = (p: PaymentDto) => p.amountCents - refundedOf(p);

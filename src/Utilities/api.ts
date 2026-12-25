@@ -278,12 +278,15 @@ export const updateProfileApi = async (updateProfile: UserProfile) => {
     return apiCall<boolean>({method: POST, isFormData: false, url: UPDATE_PROFILE, fixed: true, data: data})
 }
 
+/** Registrazione riuscita; emailSent = false se l'account c'è ma l'email di conferma non è partita. */
+interface SignupResult { emailSent?: boolean }
+
 export const registerAgency = async (data: FormData) => {
-    return apiCall<boolean>({method: POST, isFormData: true, url: REGISTER_AGENCY, fixed: true, data: data})
+    return apiCall<SignupResult>({method: POST, isFormData: true, url: REGISTER_AGENCY, fixed: true, data: data})
 }
 
 export const registerWaiterApi = async (data: SignupWaiter, recaptchaToken?: string) => {
-    return apiCall<boolean>({method: POST, isFormData: false, url: REGISTER_WAITER, fixed: true, data: recaptchaToken ? {...data, recaptchaToken} : data})
+    return apiCall<SignupResult>({method: POST, isFormData: false, url: REGISTER_WAITER, fixed: true, data: recaptchaToken ? {...data, recaptchaToken} : data})
 }
 
 

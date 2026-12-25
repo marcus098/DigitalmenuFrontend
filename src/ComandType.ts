@@ -77,6 +77,10 @@ export interface Comand {
     authorizationCanceled?: boolean
     /** Rimborsato integralmente */
     refunded?: boolean
+    /** Ordine incassato e annullato: il server sta rimborsando il cliente (true finché il rimborso non è riuscito) */
+    refundRequested?: boolean
+    /** Tentativi di rimborso finiti: va rimborsato a mano */
+    refundFailed?: boolean
     /** Chiusura del conto in cassa (importo incassato e sconto) */
     checkout?: ComandCheckout
     /** Solo vista pubblica: totale calcolato dal server (centesimi) */

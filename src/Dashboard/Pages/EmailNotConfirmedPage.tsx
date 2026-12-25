@@ -33,8 +33,11 @@ const EmailNotConfirmedPage: React.FC = () => {
             setMessage(t("Ti abbiamo inviato un nuovo link di conferma. Aprilo entro 24 ore, poi accedi. Vale solo l'ultimo link ricevuto; controlla anche la cartella spam.", 'We have sent you a new confirmation link. Open it within 24 hours, then sign in. Only the latest link works; check your spam folder too.'));
             setMessageType('success');
         } else {
-            setMessage(response.status === -1 || response.status > 500
-                ? t('Il server non risponde: controlla la connessione e riprova tra qualche minuto.', 'The server is not responding: check your connection and try again in a few minutes.')
+            const noAnswer = t('Il server non risponde: controlla la connessione e riprova tra qualche minuto.', 'The server is not responding: check your connection and try again in a few minutes.');
+            setMessage(response.status === 503
+                // L'email non è partita: il motivo è nel messaggio del server
+                ? serverMessage({ status: 400, message: response.message }, noAnswer)
+                : response.status === -1 || response.status > 500 ? noAnswer
                 // Il server risponde 500 senza motivo se l'email è già confermata o se questa pagina è di un accesso precedente
                 : serverMessage(response, t("Link non inviato: forse l'email è già confermata o questa pagina è vecchia. Accedi di nuovo: se serve, potrai chiedere un altro link.", 'Link not sent: your email may already be confirmed, or this page is outdated. Sign in again: if needed, you can request another link.')));
             setMessageType('error');

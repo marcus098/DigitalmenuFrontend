@@ -11,6 +11,7 @@ import { LandingConfig, SECTION_META } from '../../Client/landing/landingConfig'
 import { ruleHasGlyph } from '../Client/MenuPrimitives';
 import { applyPreset, LANDING_PRESETS, LandingPreset } from '../../Client/landing/landingPresets';
 import { useT } from '../../uiLang';
+import MenuQrCard from './MenuQrCard';
 
 /**
  * Libreria template (Dashboard → Personalizza Aspetto → Template).
@@ -261,6 +262,7 @@ const TemplateLibrary: React.FC<TemplateLibraryProps> = ({ draftTheme, updateThe
                     <MenuPdfDialog draftTheme={draftTheme} localname={localname || ''} onClose={() => setPdfOpen(false)} />
                 </Suspense>
             )}
+            <MenuQrCard tablesLink />
 
             {updateLanding && (
                 <div className="space-y-3">

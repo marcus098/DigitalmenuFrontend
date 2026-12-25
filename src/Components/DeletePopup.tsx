@@ -5,9 +5,15 @@ interface DeletePopupProps {
     itemName: string;
     onConfirm: () => Promise<void>;
     onCancel: () => void;
+    /** Testo diverso da "Sei sicuro di voler eliminare…" */
+    text?: React.ReactNode;
+    confirmLabel?: string;
+    cancelLabel?: string;
+    /** Conferma non ancora possibile (dati in arrivo o operazione in corso) */
+    busy?: boolean;
 }
 
-const DeletePopup: React.FC<DeletePopupProps> = ({ itemName, onConfirm, onCancel }) => {
+const DeletePopup: React.FC<DeletePopupProps> = ({ itemName, onConfirm, onCancel, text, confirmLabel, cancelLabel, busy }) => {
     const [message, setMessage] = useState<any>(<></>)
     const t = useT();
 
@@ -60,20 +66,21 @@ const DeletePopup: React.FC<DeletePopupProps> = ({ itemName, onConfirm, onCancel
                     </div>
 
                     <h2 className="text-lg font-semibold text-gray-800 mt-4 text-center">
-                        {message}
+                        {text ?? message}
                     </h2>
                     <div className="flex mt-6 space-x-4">
                         <button
                             onClick={onConfirm}
-                            className="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition"
+                            disabled={busy}
+                            className="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition disabled:opacity-50"
                         >
-                            {t("Conferma", "Confirm")}
+                            {confirmLabel ?? t("Conferma", "Confirm")}
                         </button>
                         <button
                             onClick={onCancel}
                             className="bg-gray-300 text-gray-800 px-4 py-2 rounded-lg hover:bg-gray-400 transition"
                         >
-                            {t("Annulla", "Cancel")}
+                            {cancelLabel ?? t("Annulla", "Cancel")}
                         </button>
                     </div>
                 </div>

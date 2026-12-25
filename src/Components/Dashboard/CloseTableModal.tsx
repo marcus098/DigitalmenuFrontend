@@ -88,8 +88,8 @@ const CloseTableModal: React.FC<CloseTableModalProps> = ({table, onCancel, onCon
                             <span>
                                 {toDecide.length === 1 ? <b>{t('1 ordine è già pagato online e non ancora accettato', '1 order is already paid online and not accepted yet')}</b> : <b>{t(`${toDecide.length} ordini sono già pagati online e non ancora accettati`, `${toDecide.length} orders are already paid online and not accepted yet`)}</b>}
                                 {': '}{toDecide.map(c => timeAndTotal(c.id, c.createdAt)).join(', ')}.{' '}
-                                {t('Il tavolo si chiude solo dopo: nella pagina Ordini scegli "In cucina" per accettare, oppure "In attesa" e poi "Cancella" per rifiutare.', 'The table can only be closed afterwards: on the Orders page choose "To kitchen" to accept, or "On hold" and then "Delete" to reject.')}
-                                {toDecide.some(c => c.paid && !c.paymentAuthorized) && ' ' + t('Se rifiuti un ordine già incassato, rimborsa il cliente dalla Cassa.', 'If you reject an order that was already collected, refund the customer from the Till.')}
+                                {t('Il tavolo si chiude solo dopo: nella pagina Ordini scegli "In cucina" per accettare o "Rifiuta" per rifiutare.', 'The table can only be closed afterwards: on the Orders page choose "To kitchen" to accept or "Reject" to reject.')}
+                                {toDecide.some(c => c.paid && !c.paymentAuthorized) && ' ' + t('Se rifiuti un ordine già incassato, il cliente viene rimborsato in automatico.', 'If you reject an order that was already collected, the customer is refunded automatically.')}
                             </span>
                         </div>
                     )}

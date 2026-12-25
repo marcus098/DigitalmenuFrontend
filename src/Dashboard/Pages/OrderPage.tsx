@@ -14,6 +14,8 @@ import {LoginContext} from "../../Context/LoginContext";
 import {useTabletPrinting} from "../../Hooks/useTabletPrinting";
 import {Comand, SelectedVariant} from "../../ComandType";
 import SelectedVariantChips from "../../Components/Dashboard/SelectedVariantChips";
+import DeletePopup from "../../Components/DeletePopup";
+import {cancelMoneyNote, hasOnlinePayment} from "../../Components/Dashboard/orderRefund";
 import {ComandDelivery} from "../../deliveryTypes";
 import {useT, useUiLocale} from "../../uiLang";
 
@@ -112,6 +114,9 @@ const OrdersPage: React.FC = () => {
     const [pause, setPause] = useState<TakeawayPauseStatus | null>(null)
     const [pauseBusy, setPauseBusy] = useState(false)
     const [busyId, setBusyId] = useState<string | null>(null)
+    // Annullamento da confermare: note = che cosa succede ai soldi del cliente (null = lo sto ancora leggendo)
+    const [cancelling, setCancelling] = useState<{ order: Orders, note: string | null } | null>(null)
+    const [cancelBusy, setCancelBusy] = useState(false)
     const [singleOrder, setSingleOrder] = useState<Orders | null>(null)
     // Ordine in modifica (righe): solo staff, ordini aperti
     const [editOrder, setEditOrder] = useState<Orders | null>(null)
@@ -201,8 +206,12 @@ const OrdersPage: React.FC = () => {
         void tablet.run(id, false, () => changeComandStatus(id, "PROGRESS"))
     }
 
-    const handleReject = async (id: string) => {
-        const reason = window.prompt(t("Motivo del rifiuto (facoltativo, verrà mostrato al cliente):", "Reason for rejection (optional, shown to the customer):"), "")
+    const handleReject = async (order: Orders) => {
+        const id = order.id
+        setBusyId(id)
+        const note = await cancelMoneyNote(order, orderTotalCents(order))
+        setBusyId(null)
+        const reason = window.prompt((note && note + "\n\n") + t("Motivo del rifiuto (facoltativo, verrà mostrato al cliente):", "Reason for rejection (optional, shown to the customer):"), "")
         if (reason === null) return
         setBusyId(id)
         await rejectComand(id, reason.trim() || undefined)
@@ -245,7 +254,23 @@ const OrdersPage: React.FC = () => {
     }, [orderEventTick]);
 
     const handleChangeStatus = async (value: string, newStatus: "PROGRESS" | "COMPLETED" | "DELETED" | "PENDING") => {
+        const order = ordersList.find(o => o.id === value)
+        // Rifiutare un ordine nuovo o annullarne uno pagato online: prima si conferma
+        if (newStatus === "DELETED" && order && (order.status === "AWAIT" || hasOnlinePayment(order))) {
+            setCancelling({order, note: hasOnlinePayment(order) ? null : ''})
+            const note = await cancelMoneyNote(order, orderTotalCents(order))
+            setCancelling(c => c?.order.id === order.id ? {...c, note} : c)
+            return
+        }
         await changeComandStatus(value, newStatus)
+    }
+
+    const confirmCancel = async () => {
+        if (!cancelling || cancelBusy) return
+        setCancelBusy(true)
+        await changeComandStatus(cancelling.order.id, "DELETED")
+        setCancelBusy(false)
+        setCancelling(null)
     }
 
     // Storico: il server filtra già per stato e giorno. Ordini aperti: stato e (se scelto) giorno di creazione.
@@ -321,7 +346,7 @@ const OrdersPage: React.FC = () => {
                                         {tablet.tabletPrintEnabled ? t('Accetta e stampa', 'Accept and print') : t('Accetta', 'Accept')}
                                     </button>
                                     <button
-                                        onClick={() => handleReject(order.id)}
+                                        onClick={() => handleReject(order)}
                                         disabled={busyId === order.id}
                                         className="flex-1 bg-red-600 hover:bg-red-700 text-white text-sm font-bold px-3 py-2 rounded disabled:opacity-50"
                                     >
@@ -400,6 +425,23 @@ const OrdersPage: React.FC = () => {
                     />
                 ))}
             </div>
+
+            {cancelling && (
+                <DeletePopup
+                    itemName=""
+                    text={<>
+                        {cancelling.order.status === "AWAIT" ? t("Rifiutare l'ordine?", "Reject the order?") : t("Annullare l'ordine?", "Cancel the order?")}
+                        <span role="status" className="block mt-2 text-sm font-normal text-gray-700">
+                            {cancelling.note ?? t("Controllo il pagamento…", "Checking the payment…")}
+                        </span>
+                    </>}
+                    confirmLabel={cancelling.order.status === "AWAIT" ? t("Rifiuta", "Reject") : t("Annulla ordine", "Cancel order")}
+                    cancelLabel={t("Indietro", "Back")}
+                    busy={cancelBusy || cancelling.note === null}
+                    onConfirm={confirmCancel}
+                    onCancel={() => setCancelling(null)}
+                />
+            )}
 
             {singleOrder && (
                 <OrderModal

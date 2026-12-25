@@ -414,7 +414,7 @@ const IT_MENU_QR: Guide = {
     sources: [SRC_DLGS_ART19, SRC_NOTA_2015, SRC_REG_EURLEX],
     product: {
         text:
-            'Con DineUp carichi piatti, foto, varianti e allergeni, stampi il QR pronto per i tavoli e scarichi il menu in PDF con la stessa grafica. ' +
+            'Con DineUp carichi piatti, foto, varianti e allergeni, stampi il QR del menu da mettere sui tavoli e scarichi il menu in PDF con la stessa grafica. ' +
             'Prezzi e piatti esauriti si aggiornano subito su tutti i telefoni e i piatti si traducono in automatico. ' +
             'Per gli allergeni il QR non basta da solo: affiancalo sempre alla documentazione scritta, come spiegato sopra.',
         path: '/menu-digitale',
@@ -756,7 +756,7 @@ const EN_QR_MENU: Guide = {
     sources: [SRC_REG_EN_ART44, SRC_EC_ALLERGIES, SRC_DLGS_ART19],
     product: {
         text:
-            'With DineUp you add dishes, photos, options and allergens, print a ready-made table QR code and download a matching PDF menu. ' +
+            'With DineUp you add dishes, photos, options and allergens, print a menu QR code for your tables and download a matching PDF menu. ' +
             'Prices and sold-out items update instantly on every phone, and dishes are translated automatically. ' +
             'For allergens, a QR code should never be the only tool: always keep written allergen information alongside it, as explained above.',
         path: '/en/digital-menu',

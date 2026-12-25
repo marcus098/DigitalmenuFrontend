@@ -6,6 +6,7 @@ import {MIN_PASSWORD_LENGTH, passwordTooShortText, signupErrorText} from "../Uti
 import {BASE_FREE_MONTHS, euro, PRICES, TRIAL_DAYS} from "../Landing/prices";
 import {useT, useUiLang} from "../uiLang";
 import UiLangToggle from "../Components/UiLangToggle";
+import ConfirmEmailNotSent from "../Components/ConfirmEmailNotSent";
 
 /** Lato massimo del logo inviato: in PNG resta sotto 1 MB. Una versione più grande si carica poi da Template. */
 const LOGO_MAX_SIDE = 512;
@@ -50,6 +51,7 @@ const SignupPage: React.FC = () => {
     const [error, setError] = useState<string | null>(null);
     const [sending, setSending] = useState<boolean>(false);
     const [isShowSuccess, setIsShowSuccess] = useState<boolean>(false);
+    const [emailNotSent, setEmailNotSent] = useState<boolean>(false);
     useRecaptcha();
     const t = useT();
     const price = euro(PRICES.base, useUiLang());
@@ -99,6 +101,7 @@ const SignupPage: React.FC = () => {
         setSending(false);
         if (response.success) {
             trackLead("registrazione");
+            setEmailNotSent(response.data?.emailSent === false);
             setIsShowSuccess(true);
         } else {
             setError(signupErrorText(response, t('Registrazione non accettata: di solito è il nome del locale che non si può usare. Prova con un altro nome.', 'Registration not accepted: usually the venue name cannot be used. Try a different name.')));
@@ -109,7 +112,7 @@ const SignupPage: React.FC = () => {
         <div
             className="flex items-center justify-center min-h-screen bg-gradient-to-br from-orange-400 via-red-300 to-yellow-400">
             <div className="fixed top-4 right-4 z-10"><UiLangToggle /></div>
-            {isShowSuccess ?
+            {isShowSuccess && emailNotSent ? <ConfirmEmailNotSent /> : isShowSuccess ?
             <div role="status" className="w-full max-w-lg bg-white p-8 rounded-2xl shadow-2xl text-center">
                 <h2 className="text-3xl font-extrabold text-center mb-6 text-gray-800">{t('Registrazione Effettuata!', 'Registration complete!')}</h2>
                 <p className="text-gray-700 text-lg mb-4">

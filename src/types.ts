@@ -838,6 +838,10 @@ export interface PaymentDto {
     capturedUpfront?: boolean | null
     /** Ordine "su richiesta": incassato all'approvazione */
     approvalRequired?: boolean | null
+    /** Ordine annullato: il server sta rimborsando (true finché il rimborso non è riuscito) */
+    refundRequested?: boolean | null
+    /** Tentativi di rimborso finiti: va rimborsato a mano */
+    refundFailed?: boolean | null
     createdAt: string
     updatedAt: string
 }

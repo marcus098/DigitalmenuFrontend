@@ -6,6 +6,7 @@ import SelectedVariantChips from "./Dashboard/SelectedVariantChips";
 import DeliveryInfo, {DeliveryBadge} from "./Dashboard/delivery/DeliveryInfo";
 import {slotTimeLabel} from "./Dashboard/delivery/deliveryUtils";
 import {isOrderEditable, STATUS_LABEL} from "./Dashboard/orderEditing";
+import {refundState, refundStateText} from "./Dashboard/orderRefund";
 import {useT} from "../uiLang";
 
 /** Il formato unico ("default"/"Standard") non va mostrato. */
@@ -40,6 +41,7 @@ const OrderCard: React.FC<OrderCardProps> = ({
     const t = useT();
     const [expanded, setExpanded] = useState(false);
     const delivery = order.delivery;
+    const refund = refundState(order.raw);
 
     return (
         <div
@@ -88,6 +90,9 @@ const OrderCard: React.FC<OrderCardProps> = ({
                 </button>
                 )}
             </div>
+            {refund && (
+                <p className={`text-sm font-semibold ${refund === 'failed' ? 'text-red-700' : 'text-purple-700'}`}>{refundStateText(refund)}</p>
+            )}
             {order.createdAt && <p className="text-sm text-black-500">{formatDateTime(order.createdAt)}</p>}
             {order.tableName && <p className="text-sm text-gray-500">{tableLabel(order.tableName)}</p>}
             {order.name && <p className="text-sm text-gray-500">{t('Nome:', 'Name:')} {order.name}</p>}
@@ -209,6 +214,12 @@ const OrderCard: React.FC<OrderCardProps> = ({
                                 className="bg-yellow-500 hover:bg-yellow-600 text-white text-xs px-3 py-1 rounded"
                             >
                                 {t('In cucina', 'To kitchen')}
+                            </button>
+                            <button
+                                onClick={() => onStatusChange(order.id, "DELETED")}
+                                className="bg-red-600 hover:bg-red-700 text-white text-xs px-3 py-1 rounded"
+                            >
+                                {t('Rifiuta', 'Reject')}
                             </button>
                         </>
                     )}

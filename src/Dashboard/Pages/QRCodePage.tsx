@@ -3,30 +3,21 @@ import QRCode from 'react-qr-code';
 import { useData } from '../../Context/DataContext';
 import { useLoginContext } from '../../Context/LoginContext';
 import { EslConfigDto } from '../../types';
-import { escapeHtml } from '../../Utilities/Utilities';
 import { getEslConfigsApi, saveEslConfigApi, deleteEslConfigApi, pushEslTagApi } from '../../Utilities/api';
 import { useNotification } from '../../Context/NotificationContext';
+import { useEntitlements } from '../../Context/EntitlementsContext';
+import MenuQrCard from '../../Components/Dashboard/MenuQrCard';
+import { printQr, qrBaseUrl } from '../../Components/Dashboard/qrCode';
 import { useT } from '../../uiLang';
 
-/**
- * Indirizzo pubblico del menu usato nei QR. REACT_APP_URL se configurato; se manca (o è vuoto)
- * si usa l'origine della pagina. In sviluppo locale, se REACT_APP_URL punta a un localhost diverso
- * da quello in uso (es. :3000 mentre Vite gira su :5173), vince l'origine corrente.
- */
-const qrBaseUrl = (): string => {
-    const origin = window.location.origin;
-    const env = (process.env.REACT_APP_URL || '').trim().replace(/\/+$/, '');
-    if (!env) return origin;
-    const isLocal = (u: string) => /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(u);
-    if (isLocal(env) && isLocal(origin) && env !== origin) return origin;
-    return env;
-};
-
+/** QR del menu (tutti i pacchetti) e, con il modulo Sala, un QR per ogni tavolo. */
 const QRCodePage: React.FC = () => {
     const { tablesMap } = useData();
     const { user } = useLoginContext();
     const { addNotification } = useNotification();
     const t = useT();
+    const { loaded, has } = useEntitlements();
+    const withTables = loaded && has('SALA');
     const localname = user?.localname ?? '';
     const baseUrl = qrBaseUrl();
     // Tutti i tavoli (liberi e occupati), in ordine di nome: "Tavolo 2" prima di "Tavolo 10"
@@ -41,6 +32,7 @@ const QRCodePage: React.FC = () => {
     const [eslPushing, setEslPushing] = useState<number | null>(null);
 
     useEffect(() => {
+        if (!withTables) return;
         getEslConfigsApi().then(r => {
             if (r.success && r.data) {
                 const list: EslConfigDto[] = (r.data as any).data ?? r.data;
@@ -49,7 +41,7 @@ const QRCodePage: React.FC = () => {
                 setEslConfigs(map);
             }
         });
-    }, []);
+    }, [withTables]);
 
     const openEsl = (tableId: number) => {
         const existing = eslConfigs.get(tableId);
@@ -87,7 +79,11 @@ const QRCodePage: React.FC = () => {
 
     return (
         <div className="container mx-auto p-6 max-w-4xl">
-            <h1 className="text-3xl font-bold mb-1">{t("QR Code Tavoli", "Table QR Codes")}</h1>
+            <h1 className="text-3xl font-bold mb-4">QR Code</h1>
+            <MenuQrCard />
+
+            {withTables && <>
+            <h2 className="text-2xl font-bold mt-10 mb-1">{t("QR Code Tavoli", "Table QR Codes")}</h2>
             <p className="text-zinc-500 mb-2 text-sm">{t("Ogni QR code reindirizza al menù con il tavolo già associato.", "Each QR code opens the menu with the table already linked.")}</p>
             <p className="text-zinc-400 mb-8 text-xs">
                 <span className="font-semibold text-amber-600">E-Ink:</span> {t("espandi il pannello ESL di un tavolo per associare il MAC del tag OpenEPaperLink — il QR verrà inviato automaticamente ogni volta che il tavolo viene occupato.", "expand a table's ESL panel to link the MAC of the OpenEPaperLink tag — the QR will be sent automatically every time the table is seated.")}
@@ -119,18 +115,7 @@ const QRCodePage: React.FC = () => {
                                     <QRCode id={`qr-${table.id}`} value={url} size={160} />
                                     <p className="mt-3 text-xs text-zinc-400 text-center break-all">{url}</p>
                                     <button
-                                        onClick={() => {
-                                            const svg = document.getElementById(`qr-${table.id}`);
-                                            const dataUrl = svg
-                                                ? 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(svg))
-                                                : '';
-                                            const w = window.open('', '_blank');
-                                            if (w) {
-                                                w.document.write(`<html><body style="text-align:center;font-family:sans-serif;padding:20px"><h2>${escapeHtml(table.name)}</h2><img src="${escapeHtml(dataUrl)}" width="200"/><p style="font-size:11px;color:#888">${escapeHtml(url)}</p></body></html>`);
-                                                w.document.close();
-                                                w.print();
-                                            }
-                                        }}
+                                        onClick={() => printQr(document.getElementById(`qr-${table.id}`), { title: table.name, url, width: 200 })}
                                         className="mt-3 text-xs text-amber-600 font-semibold hover:underline"
                                     >
                                         {t("Stampa", "Print")}
@@ -203,6 +188,7 @@ const QRCodePage: React.FC = () => {
                     })}
                 </div>
             )}
+            </>}
         </div>
     );
 };

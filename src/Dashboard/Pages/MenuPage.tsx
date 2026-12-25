@@ -9,7 +9,7 @@ import { useParams } from "react-router";
 import DeletePopup from "../../Components/DeletePopup";
 import { useHistory } from "../../Context/HistoryContext";
 import CustomLoading from "../../Components/CustomLoading";
-import { GripVerticalIcon, Search, Plus } from "lucide-react";
+import { GripVerticalIcon, Search, Plus, QrCode } from "lucide-react";
 import { useT } from "../../uiLang";
 // Stesso breakpoint "md" di Tailwind: sopra la lista categorie è verticale, sotto orizzontale.
 // La direzione del Droppable deve coincidere col layout reale, altrimenti il D&D calcola
@@ -194,6 +194,11 @@ const MenuPage: React.FC = () => {
                                             <input type="text" placeholder={t("Cerca...", "Search...")} value={searchTerm} onChange={e => setSearchTerm(e.target.value)}
                                                    className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-primary/50"/>
                                         </div>
+                                        {isAdmin && <button aria-label={t("QR del menu", "Menu QR code")} title={t("QR del menu da stampare", "Menu QR code to print")} onClick={() => navigateWithHistory(`/${localname}/Dashboard/QRCode`)}
+                                                className="flex items-center gap-1.5 border border-gray-300 bg-white text-gray-700 p-2.5 rounded-lg hover:bg-gray-50 font-semibold whitespace-nowrap">
+                                            <QrCode className="w-6 h-6 md:w-5 md:h-5"/>
+                                            <span className="hidden lg:block">{t("QR del menu", "Menu QR code")}</span>
+                                        </button>}
                                         {isAdmin && <button aria-label={t("Aggiungi prodotto", "Add product")} onClick={() => navigateWithHistory((`/${localname}/Dashboard/AddProduct#${selectedCategory}`) + (window.location.hash.replace('#', '').trim() !== "" ? window.location.hash : ""))}
                                                 className="bg-primary text-white p-2.5 rounded-lg shadow-md hover:bg-primary-dark font-semibold">
                                             <Plus className="w-6 h-6 md:hidden"/>

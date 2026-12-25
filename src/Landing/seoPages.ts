@@ -51,7 +51,7 @@ const IT_PAGES: SeoPageData[] = [
         stepsTitle: 'Online in tre passi',
         steps: [
             { t: 'Carichi il menu', d: 'Categorie, piatti, prezzi, foto e allergeni. Se preferisci, lo prepariamo insieme partendo dal menu che hai già.' },
-            { t: 'Stampi il QR', d: 'Il QR da mettere sui tavoli è pronto da stampare, e c’è anche il menu in PDF con la stessa grafica.' },
+            { t: 'Stampi il QR', d: 'Il QR del menu da mettere sui tavoli è pronto da stampare, e c’è anche il menu in PDF con la stessa grafica.' },
             { t: 'Lo aggiorni quando vuoi', d: 'Un piatto finito si segna esaurito con un tocco: la modifica arriva subito su tutti i telefoni.' },
         ],
         featuresTitle: 'Cosa trovi nel menu digitale',
@@ -259,7 +259,7 @@ const EN_PAGES: SeoPageData[] = [
         stepsTitle: 'Up and running in three steps',
         steps: [
             { t: 'Add your menu', d: 'Categories, dishes, prices, photos and allergens. If you prefer, we’ll set it up with you from the menu you already have.' },
-            { t: 'Print the QR code', d: 'The table QR code is ready to print, and there’s a matching PDF menu too.' },
+            { t: 'Print the QR code', d: 'The menu QR code for your tables is ready to print, and there’s a matching PDF menu too.' },
             { t: 'Update it whenever you like', d: 'Mark a dish as sold out with one tap and the change reaches every phone straight away.' },
         ],
         featuresTitle: 'What’s in the digital menu',

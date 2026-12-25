@@ -72,7 +72,7 @@ const OrderModal: React.FC<OrderModalProps> = ({ order, onClose, onEdit }) => {
                     </div>
                 )}
                 <OrderHistory history={order.raw?.history}/>
-                {order.id && <OrderPayments comandId={order.id}/>}
+                {order.id && <OrderPayments comandId={order.id} comand={order.raw}/>}
                 <div className="mt-4 flex gap-2">
                     <button
                         onClick={onClose}

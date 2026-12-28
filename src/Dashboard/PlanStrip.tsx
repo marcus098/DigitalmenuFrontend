@@ -2,7 +2,7 @@ import React from 'react';
 import { useParams } from 'react-router';
 import { useEntitlements } from '../Context/EntitlementsContext';
 import { CONTACT_EMAIL } from '../Landing/brand';
-import { BASE_FREE_MONTHS, euro, PRICES } from '../Landing/prices';
+import { euro, PRICES } from '../Landing/prices';
 import { useT, useUiLang, useUiLocale } from '../uiLang';
 
 /** Quanto prima della fine dei mesi gratuiti compare l'avviso. */
@@ -41,8 +41,8 @@ const PlanStrip: React.FC = () => {
         const left = new Date(baseFreeUntil).getTime() - Date.now();
         if (baseDue && left <= 0) {
             contact = true;
-            text = t(`I ${BASE_FREE_MONTHS} mesi gratuiti sono finiti il ${free}. Il piano Base costa ${price} al mese: scrivici per continuare.`,
-                `The ${BASE_FREE_MONTHS} free months ended on ${free}. The Base plan costs ${price} per month: write to us to continue.`);
+            text = t(`I mesi gratuiti sono finiti il ${free}. Il piano Base costa ${price} al mese: scrivici per continuare.`,
+                `Your free months ended on ${free}. The Base plan costs ${price} per month: write to us to continue.`);
         } else if (left > 0 && left <= NOTICE_MS) {
             text = t(`Il piano Base è gratis fino al ${free}, poi costa ${price} al mese.`, `The Base plan is free until ${free}, then it costs ${price} per month.`);
         }

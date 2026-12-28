@@ -27,7 +27,7 @@ const FAQ_IT: Faq[] = [
     },
     {
         q: 'Posso provare DineUp gratis?',
-        a: 'Sì. Il piano Base, con menu digitale, QR e sito del locale, è gratis per i primi 6 mesi e non serve la carta di credito per iniziare. Il menu lo prepariamo insieme a te.',
+        a: 'Sì. Il piano Base, con menu digitale, QR e sito del locale, è gratis per i primi 4 mesi e non serve la carta di credito per iniziare. Il menu lo prepariamo insieme a te.',
     },
     {
         q: 'Va bene per pizzerie, bar e pub?',
@@ -63,7 +63,7 @@ const FAQ_IT: Faq[] = [
     },
     {
         q: 'Quanto costa?',
-        a: 'La Base (menu digitale con QR e sito del locale) è gratis per i primi 6 mesi, poi costa 5 € al mese. Sala 39 €, Online 19 €, Fedeltà 15 € al mese, ognuno con la Base compresa; il pacchetto Completo, con AxiomAI, 70 € al mese. Con il pagamento annuale hai 2 mesi gratis: per esempio la Base costa 50 € all’anno invece di 60 €. Sono prezzi finali, senza IVA da aggiungere, e non c’è nessuna commissione sugli ordini. Per più locali o esigenze particolari ti facciamo una proposta su misura.',
+        a: 'La Base (menu digitale con QR e sito del locale) è gratis per i primi 4 mesi, poi costa 5 € al mese. Sala 39 €, Online 19 €, Fedeltà 15 € al mese, ognuno con la Base compresa; il pacchetto Completo, con AxiomAI, 70 € al mese. Con il pagamento annuale hai 2 mesi gratis: per esempio la Base costa 50 € all’anno invece di 60 €. Sono prezzi finali, senza IVA da aggiungere, e non c’è nessuna commissione sugli ordini. Per più locali o esigenze particolari ti facciamo una proposta su misura.',
     },
     {
         q: 'Posso disdire quando voglio?',
@@ -78,7 +78,7 @@ const FAQ_EN: Faq[] = [
     },
     {
         q: 'Can I try DineUp for free?',
-        a: 'Yes. The Base plan, with the digital menu, QR codes and venue website, is free for the first 6 months and you don’t need a credit card to start. We set up the menu together with you.',
+        a: 'Yes. The Base plan, with the digital menu, QR codes and venue website, is free for the first 4 months and you don’t need a credit card to start. We set up the menu together with you.',
     },
     {
         q: 'Does it work for pizzerias, bars and pubs?',
@@ -114,7 +114,7 @@ const FAQ_EN: Faq[] = [
     },
     {
         q: 'How much does it cost?',
-        a: 'Base (QR digital menu and venue website) is free for the first 6 months, then €5 a month. Sala €39, Online €19, Loyalty €15 a month, each with Base included; the Complete package, with AxiomAI, €70 a month. Pay yearly and get 2 months free: Base, for example, is €50 a year instead of €60. These are final prices, with no VAT added, and there is no commission on orders. For several venues or special requirements we’ll make you a tailored offer.',
+        a: 'Base (QR digital menu and venue website) is free for the first 4 months, then €5 a month. Sala €39, Online €19, Loyalty €15 a month, each with Base included; the Complete package, with AxiomAI, €70 a month. Pay yearly and get 2 months free: Base, for example, is €50 a year instead of €60. These are final prices, with no VAT added, and there is no commission on orders. For several venues or special requirements we’ll make you a tailored offer.',
     },
     {
         q: 'Can I cancel at any time?',
@@ -127,7 +127,7 @@ const COPY = {
         title: `Menu digitale per ristoranti con QR e ordini al tavolo | ${BRAND_NAME}`,
         description:
             'Menu digitale con QR per ristoranti, pizzerie, bar e pub: ordini dal tavolo, comande in cucina, ' +
-            'cassa, prenotazioni e asporto. 6 mesi gratis, poi da 5 € al mese.',
+            'cassa, prenotazioni e asporto. 4 mesi gratis, poi da 5 € al mese.',
         faq: FAQ_IT,
         start: [
             { t: 'Ci racconti il locale', d: 'Tavoli, reparti, stampanti, asporto. Bastano dieci minuti.' },
@@ -191,7 +191,7 @@ const COPY = {
         introTitle: 'Il menu digitale che fa anche il resto',
         priceEyebrow: 'Prezzi',
         priceTitle: 'Parti gratis. Paghi solo quello che usi',
-        priceLead: 'Sei mesi di Base gratis, poi aggiungi i moduli che ti servono quando ti servono. Nessuna percentuale sui tuoi incassi.',
+        priceLead: 'Quattro mesi di Base gratis, poi aggiungi i moduli che ti servono quando ti servono. Nessuna percentuale sui tuoi incassi.',
         faqEyebrow: 'Domande',
         faqTitle: 'Le domande che ci fanno tutti',
         faqMissing: 'Non trovi la tua?',
@@ -207,7 +207,7 @@ const COPY = {
         title: `Digital menu for restaurants with QR ordering | ${BRAND_NAME}`,
         description:
             'QR code digital menu for restaurants, pizzerias, bars and pubs: table ordering, kitchen tickets, ' +
-            'till, reservations and takeaway. 6 months free, then from €5 a month.',
+            'till, reservations and takeaway. 4 months free, then from €5 a month.',
         faq: FAQ_EN,
         start: [
             { t: 'Tell us about your venue', d: 'Tables, stations, printers, takeaway. Ten minutes is enough.' },
@@ -271,7 +271,7 @@ const COPY = {
         introTitle: 'The digital menu that does the rest too',
         priceEyebrow: 'Pricing',
         priceTitle: 'Start free. Pay only for what you use',
-        priceLead: 'Six months of Base for free, then add the modules you need when you need them. No percentage of your takings.',
+        priceLead: 'Four months of Base for free, then add the modules you need when you need them. No percentage of your takings.',
         faqEyebrow: 'FAQ',
         faqTitle: 'The questions everyone asks us',
         faqMissing: 'Can’t find yours?',
@@ -309,7 +309,7 @@ const IntroText: React.FC<{ lang: Lang }> = ({ lang }) => {
             <p>
                 When you need them, add reservations, takeaway and delivery from your venue website, a digital loyalty
                 card and {AI_NAME}, which sums up the evening for you every morning. It all starts with the digital menu:
-                the first six months are free, then €5 a month, and we set the menu up together with you.
+                the first four months are free, then €5 a month, and we set the menu up together with you.
             </p>
         </>
     ) : (
@@ -329,7 +329,7 @@ const IntroText: React.FC<{ lang: Lang }> = ({ lang }) => {
             </p>
             <p>
                 Quando ti serve aggiungi prenotazioni, asporto e consegne dal sito del locale, la tessera fedeltà
-                digitale e {AI_NAME}, che ogni mattina ti riassume la serata. Si parte dal menu digitale: i primi sei
+                digitale e {AI_NAME}, che ogni mattina ti riassume la serata. Si parte dal menu digitale: i primi quattro
                 mesi sono gratis, poi 5 € al mese, e il menu lo prepariamo insieme a te.
             </p>
         </>

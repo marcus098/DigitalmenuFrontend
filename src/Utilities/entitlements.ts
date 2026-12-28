@@ -40,7 +40,7 @@ export interface Entitlements {
     endsAt: string | null;
     /**
      * Fino a quando il piano Base è gratis, ISO-8601. Assente o null = nessuna data da mostrare (locale già iscritto
-     * prima dei 6 mesi gratuiti, o con un pacchetto a pagamento).
+     * prima dei mesi gratuiti, o con un pacchetto a pagamento).
      */
     baseFreeUntil?: string | null;
     /** Base da pagare (mesi gratuiti finiti, o Base pagato e poi scaduto): solo un avviso, nessuna funzione si spegne. */

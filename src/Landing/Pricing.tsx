@@ -26,7 +26,7 @@ const PLANS: Record<Lang, { base: Plan; modules: Plan[]; complete: Plan }> = {
     it: {
         base: {
             id: 'base', name: 'Base', monthly: PRICES.base,
-            note: 'I primi 6 mesi sono gratis',
+            note: 'I primi 4 mesi sono gratis',
             pitch: 'Il menu digitale e il sito del locale. Il punto da cui partono tutti.',
             items: [
                 'Menu digitale con QR, si apre nel browser del cliente senza scaricare app',
@@ -92,7 +92,7 @@ const PLANS: Record<Lang, { base: Plan; modules: Plan[]; complete: Plan }> = {
     en: {
         base: {
             id: 'base', name: 'Base', monthly: PRICES.base,
-            note: 'The first 6 months are free',
+            note: 'The first 4 months are free',
             pitch: 'The digital menu and the venue website. Where everyone starts.',
             items: [
                 'QR digital menu that opens in the guest’s browser, no app to download',
@@ -165,8 +165,8 @@ const UI = {
         best: 'Conviene', billing: 'Fatturazione', monthly: 'Mensile', yearly: 'Annuale', twoFree: '2 mesi gratis',
         yearlyNote: 'Annuale: paghi 10 mesi e ne usi 12, in un’unica fattura.',
         monthlyNote: 'Mensile: disdici quando vuoi.',
-        sixFree: '6 mesi gratis',
-        forSix: (then: string) => `per 6 mesi, poi ${then}`,
+        monthsFree: '4 mesi gratis',
+        forMonths: (then: string) => `per 4 mesi, poi ${then}`,
         noCard: 'Nessuna carta richiesta per iniziare',
         customTitle: 'Su misura',
         customText: 'Più locali, una catena, solo alcuni moduli insieme o un’esigenza particolare? Ti prepariamo una proposta su misura.',
@@ -180,8 +180,8 @@ const UI = {
         best: 'Best value', billing: 'Billing', monthly: 'Monthly', yearly: 'Yearly', twoFree: '2 months free',
         yearlyNote: 'Yearly: pay for 10 months, use 12, on a single invoice.',
         monthlyNote: 'Monthly: cancel whenever you like.',
-        sixFree: '6 months free',
-        forSix: (then: string) => `for 6 months, then ${then}`,
+        monthsFree: '4 months free',
+        forMonths: (then: string) => `for 4 months, then ${then}`,
         noCard: 'No card needed to get started',
         customTitle: 'Tailored',
         customText: 'Several venues, a chain, just a few modules together or a special requirement? We’ll put together a tailored offer.',
@@ -272,16 +272,16 @@ const Pricing: React.FC = () => {
             </p>
         </div>
 
-        {/* Base: larga, con i 6 mesi gratis in evidenza */}
+        {/* Base: larga, con i 4 mesi gratis in evidenza */}
         <article aria-labelledby="plan-base" className="price-card price-base grid gap-6 lg:grid-cols-12 lg:gap-10">
             <div className="lg:col-span-5">
-                <span className="price-badge is-ok">{ui.sixFree}</span>
+                <span className="price-badge is-ok">{ui.monthsFree}</span>
                 <h3 id="plan-base" className="feat-t mt-3" style={{ fontSize: 28 }}>{BASE.name}</h3>
                 <p className="price-pitch mt-2">{BASE.pitch}</p>
                 <p className="mt-5 flex flex-wrap items-baseline gap-x-2 gap-y-1">
                     <span className="price-num tnum">{euro(0, lang)}</span>
                     <span className="price-unit">
-                        {ui.forSix(billing === 'yearly'
+                        {ui.forMonths(billing === 'yearly'
                             ? `${euro(yearly(BASE.monthly), lang)}${ui.perYear}`
                             : `${euro(BASE.monthly, lang)}${ui.perMonth}`)}
                     </span>

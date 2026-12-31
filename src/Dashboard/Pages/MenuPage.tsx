@@ -9,7 +9,9 @@ import { useParams } from "react-router";
 import DeletePopup from "../../Components/DeletePopup";
 import { useHistory } from "../../Context/HistoryContext";
 import CustomLoading from "../../Components/CustomLoading";
-import { GripVerticalIcon, Search, Plus, QrCode } from "lucide-react";
+import { GripVerticalIcon, Search, Plus, QrCode, X } from "lucide-react";
+import { parseLandingConfig } from "../../Client/landing/landingConfig";
+import SceltaStile from "../../Client/siti/SceltaStile";
 import { useT } from "../../uiLang";
 // Stesso breakpoint "md" di Tailwind: sopra la lista categorie è verticale, sotto orizzontale.
 // La direzione del Droppable deve coincidere col layout reale, altrimenti il D&D calcola
@@ -41,6 +43,7 @@ const MenuPage: React.FC = () => {
         deleteEntity,
         changeOrderCategories,
         changeOrderProducts,
+        styles,
     } = useData();
 
     const { navigateWithHistory } = useHistory();
@@ -50,6 +53,13 @@ const MenuPage: React.FC = () => {
     const { checkVariable } = useLoginContext();
     const isAdmin = checkVariable(IS_ADMIN);
     const t = useT();
+
+    // Chi ha ancora l'aspetto di partenza sceglie lo stile mentre mette il menù. Si può chiudere e non torna su questo dispositivo.
+    const chiaveStile = `dineup.stile-chiuso.${localname}`;
+    const [stileChiuso, setStileChiuso] = useState(() => { try { return localStorage.getItem(chiaveStile) === "1"; } catch { return false; } });
+    const senzaStile = isAdmin && !loading && !!styles && !stileChiuso
+        && ["", "default"].includes(styles.landingTemplate || "") && !parseLandingConfig((styles as any).landingConfig);
+    const chiudiStile = () => { setStileChiuso(true); try { localStorage.setItem(chiaveStile, "1"); } catch { /* memoria del browser non disponibile */ } };
 
     const sortedCategories = useMemo(
         () => [...Array.from(categoriesMap.values())].sort((a, b) => a.progressiveNumber - b.progressiveNumber),
@@ -120,6 +130,19 @@ const MenuPage: React.FC = () => {
         <>
             {openPopup && itemToDelete && (
                 <DeletePopup itemName={itemToDelete.name} onConfirm={handleConfirmDelete} onCancel={() => setOpenPopup(false)} />
+            )}
+
+            {senzaStile && (
+                <section className="bg-white border-b border-gray-200 p-3 md:p-5">
+                    <div className="flex items-start justify-between gap-4 mb-3">
+                        <div>
+                            <h2 className="text-lg font-bold text-gray-900">{t("Scegli lo stile del tuo locale", "Choose the style of your venue")}</h2>
+                            <p className="text-sm text-gray-600">{t("Il tuo menù diventa un sito, un menù per il telefono e un menù da stampare, tutti nello stesso stile. Tocca quello che ti piace: lo vedi in anteprima con i tuoi piatti.", "Your menu becomes a website, a phone menu and a printed menu, all in the same style. Tap the one you like: you will see a preview with your dishes.")}</p>
+                        </div>
+                        <button type="button" onClick={chiudiStile} aria-label={t("Chiudi", "Close")} className="p-2 -m-1 rounded-lg text-gray-500 hover:bg-gray-100 shrink-0"><X className="w-5 h-5" /></button>
+                    </div>
+                    <SceltaStile striscia onScegli={k => navigateWithHistory(`/${localname}/Dashboard/Layout?stile=${k}`)} />
+                </section>
             )}
 
             {/*

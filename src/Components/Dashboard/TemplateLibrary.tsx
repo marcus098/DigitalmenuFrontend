@@ -6,10 +6,13 @@ import {
     MENU_TEMPLATES, MenuTemplateDef, VENUE_FILTERS, VenueTag,
     buildTemplateFontsHref, parseTemplateValue, serializeTemplateValue,
 } from '../../Client/menuTemplates';
-import { getMenuTokens, tokensToCssVars, TEMPLATE_FONT_KEY } from '../../Client/menuTheme';
-import { LandingConfig, SECTION_META } from '../../Client/landing/landingConfig';
+import { getMenuTokens, tokensToCssVars } from '../../Client/menuTheme';
+import { LandingConfig, parseLandingConfig, SECTION_META } from '../../Client/landing/landingConfig';
 import { ruleHasGlyph } from '../Client/MenuPrimitives';
 import { applyPreset, LANDING_PRESETS, LandingPreset } from '../../Client/landing/landingPresets';
+import { applicaSito, vesteTemplate } from '../../Client/siti/applica';
+import { sitoInfo, SitoKey } from '../../Client/siti/elenco';
+import SceltaStile from '../../Client/siti/SceltaStile';
 import { useT } from '../../uiLang';
 import MenuQrCard from './MenuQrCard';
 
@@ -221,19 +224,17 @@ const TemplateLibrary: React.FC<TemplateLibraryProps> = ({ draftTheme, updateThe
         // Con "colori e font del template" si riparte pulito; altrimenti i ritocchi del tab Layout restano.
         updateThemeValue('landingTemplate', applyPalette ? def.key : serializeTemplateValue(def.key, parsedCurrent.overrides));
         if (!applyPalette) return;
-        const pl = def.palette;
-        updateThemeValue('backgroundGradient', [pl.bg]);
-        updateThemeValue('cardBackground', pl.card);
-        updateThemeValue('primary', pl.accent);
-        updateThemeValue('textOnPrimary', pl.accentText);
-        updateThemeValue('textTitle', pl.text);
-        updateThemeValue('textBody', pl.muted);
-        updateThemeValue('secondaryColor', pl.secondary);
-        updateThemeValue('secondaryTextColor', pl.secondaryText);
-        updateThemeValue('heroBgColor', pl.heroBg);
-        updateThemeValue('heroOverlayOpacity', pl.heroOverlay);
-        updateThemeValue('font', TEMPLATE_FONT_KEY);
-        updateThemeValue('cardStyle', 'soft');
+        Object.entries(vesteTemplate(def)).forEach(([k, v]) => updateThemeValue(k, v));
+    };
+
+    // Sito d'autore: sito, menù e PDF della stessa famiglia con un clic. Testi, foto e orari restano.
+    const sito = parseLandingConfig((draftTheme as any).landingConfig)?.global.site || '';
+    const applyStile = (k: SitoKey) => {
+        const def = MENU_TEMPLATES.find(m => m.key === k);
+        if (!updateLanding || !def) return;
+        updateThemeValue('landingTemplate', def.key);
+        Object.entries(vesteTemplate(def)).forEach(([c, v]) => updateThemeValue(c, v));
+        updateLanding(cfg => applicaSito(k, cfg));
     };
 
     // Sito completo: sezioni + stile globale + template grafico. Foto e testi già inseriti restano
@@ -248,6 +249,19 @@ const TemplateLibrary: React.FC<TemplateLibraryProps> = ({ draftTheme, updateThe
 
     return (
         <div className="space-y-4">
+            {updateLanding && (
+                <div className="space-y-3 pb-1">
+                    <div>
+                        <p className="text-base font-bold text-gray-900">{t('Scegli lo stile del tuo locale', 'Choose the style of your venue')}</p>
+                        <p className="text-xs text-gray-500 leading-relaxed mt-0.5">
+                            {t('Con un clic cambiano insieme il sito, il menù sul telefono e il menù da stampare. Testi, foto e piatti restano i tuoi. Le schermate qui sotto sono fatte senza foto: bastano il nome e il menù.', 'One click changes the website, the menu on the phone and the printed menu together. Your texts, photos and dishes stay. The screens below use no photos: the name and the menu are enough.')}
+                        </p>
+                    </div>
+                    <SceltaStile attivo={sito} onScegli={applyStile} locali={filter} />
+                    {sito && <p className="text-xs bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-lg p-3">{t(`Stai usando ${sitoInfo(sito)?.nome}. Guarda l'anteprima e premi Salva per pubblicarlo.`, `You are using ${sitoInfo(sito)?.nome}. Check the preview and press Save to publish it.`)}</p>}
+                    <hr />
+                </div>
+            )}
             <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-50 p-3 rounded-lg border">
                 <div className="min-w-0">
                     <p className="text-sm font-semibold text-gray-700">{t('Menu stampabile', 'Printable menu')}</p>
@@ -267,9 +281,9 @@ const TemplateLibrary: React.FC<TemplateLibraryProps> = ({ draftTheme, updateThe
             {updateLanding && (
                 <div className="space-y-3">
                     <div>
-                        <p className="text-sm font-semibold text-gray-700 mb-1 flex items-center gap-1.5"><Sparkles className="w-4 h-4" /> {t('Siti completi', 'Complete websites')}</p>
+                        <p className="text-sm font-semibold text-gray-700 mb-1 flex items-center gap-1.5"><Sparkles className="w-4 h-4" /> {t('Siti a sezioni', 'Section-based websites')}</p>
                         <p className="text-xs text-gray-500 leading-relaxed">
-                            {t('Un modello pronto per tipo di locale: sezioni, animazioni e template grafico. Poi personalizzi tutto dal tab Sezioni.', 'A ready-made model for each type of venue: sections, animations and visual template. Then customise everything from the Sections tab.')}
+                            {t('Per chi vuole decidere ogni sezione: ordine, sfondi e disposizione si cambiano dal tab Sezioni.', 'For those who want to decide every section: order, backgrounds and layout are changed from the Sections tab.')}
                         </p>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-3">

@@ -1,6 +1,6 @@
 // src/pages/client/ClientCategoriesPage.tsx
 
-import React, { useState, useEffect } from 'react';
+import React, { lazy, Suspense, useState, useEffect } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { useData } from '../../Context/DataContext';
 import CustomLoading from '../../Components/CustomLoading';
@@ -17,6 +17,11 @@ import { getOrderChannel, OrderChannel, setOrderChannel } from '../delivery/deli
 import { MenuMastheadTitle, MenuRule } from '../../Components/Client/MenuPrimitives';
 import MenuSearch from '../../Components/Client/MenuSearch';
 import { useCanOrder } from '../../Utilities/entitlements';
+import { isSito } from '../siti/elenco';
+
+// Stili d'autore: testata illustrata e portate in grande (caricate solo da chi li usa)
+const TestataMenu = lazy(() => import('../siti/TestataMenu'));
+const Portate = lazy(() => import('../siti/TestataMenu').then(m => ({ default: m.Portate })));
 
 const ClientCategoriesPage: React.FC = () => {
     const { loading, categoriesMap, waiters, setSelectedAllergens, styles } = useData();
@@ -28,7 +33,8 @@ const ClientCategoriesPage: React.FC = () => {
     const [tableGateState, setTableGateState] = useState<'idle' | 'checking' | 'closed' | 'ok'>('idle');
 
     const primaryColor = styles?.primary?.trim() || 'var(--menu-accent)';
-    const { look } = useMenuLook();
+    const { look, template } = useMenuLook();
+    const stile = isSito(template) ? template : null;
     const { canOrder } = useCanOrder();
     const centered = look.align === 'center';
 
@@ -119,7 +125,11 @@ const ClientCategoriesPage: React.FC = () => {
                 <main>
                     {/* Senza foto di copertina la testata "sopra la foto" non ha senso (e l'immagine di riserva
                         non esiste): si usa la testata tipografica del template. */}
-                    {look.hero === 'overlay' && !!styles?.heroImageUrl && styles.heroImageUrl !== 'DELETE' ? (
+                    {stile ? (
+                        <Suspense fallback={<div style={{ minHeight: 300 }} />}>
+                            <TestataMenu k={stile} nome={styles?.restaurantName || localname || ''} motto={(styles as any)?.description} indirizzo={styles?.address} />
+                        </Suspense>
+                    ) : look.hero === 'overlay' && !!styles?.heroImageUrl && styles.heroImageUrl !== 'DELETE' ? (
                         /* Foto con il nome del locale sopra */
                         <div className="relative overflow-hidden" style={{ height: 'clamp(200px, 42vw, 300px)' }}>
                             <img
@@ -186,17 +196,21 @@ const ClientCategoriesPage: React.FC = () => {
                     {/* Ricerca su tutto il menu, poi l'indice */}
                     <div className="px-4 md:px-6 pt-6 pb-12">
                         <MenuSearch centered={centered} className="mb-6">
-                            <MenuRule className="mb-5" />
+                            {!stile && <MenuRule className="mb-5" />}
                             <h2
                                 className="menu-label mb-2"
                                 style={{ textAlign: centered ? 'center' : 'left', color: 'var(--menu-emph)' }}
                             >
                                 Menù
                             </h2>
-                            <ClientCategoriesList
-                                categories={Array.from(categoriesMap.values())}
-                                onSelectCategory={handleCategorySelect}
-                            />
+                            {stile ? (
+                                <Suspense fallback={null}><Portate categorie={Array.from(categoriesMap.values())} onApri={handleCategorySelect} /></Suspense>
+                            ) : (
+                                <ClientCategoriesList
+                                    categories={Array.from(categoriesMap.values())}
+                                    onSelectCategory={handleCategorySelect}
+                                />
+                            )}
                         </MenuSearch>
                     </div>
                 </main>

@@ -22,6 +22,8 @@ export interface MenuPdfOptions {
     showDescriptions?: boolean;
     /** Allergeni, tracce e legenda. Default: sì. */
     showAllergens?: boolean;
+    /** Copertina illustrata (solo stili d'autore). Default: sì. */
+    cover?: boolean;
 
     // ── Ritocchi di stampa (tutti facoltativi: assente = come da template) ──
     /** Colore d'accento (#rrggbb). I prezzi lo usano solo se leggibile (≥ 4.5:1 sul fondo). */

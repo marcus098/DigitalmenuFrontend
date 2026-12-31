@@ -14,6 +14,7 @@ import { getTemplateDef } from '../menuTemplates';
 import { BookingForm, Btn, FbIcon, FeatureIcon, IgIcon, isDarkColor, LandingProps, legalLine, SectionTitle, TkIcon } from '../landing/LandingPrimitives';
 import { parseLandingConfig } from '../landing/landingConfig';
 import SectionsLanding from '../landing/SectionsLanding';
+import SitoAutore from '../siti';
 import useDeliverySettings from '../../Hooks/useDeliverySettings';
 import { setOrderChannel } from '../delivery/deliveryUtils';
 
@@ -431,6 +432,7 @@ const VenueLandingPage: React.FC = () => {
 
     // Sito a sezioni se il locale ne ha salvato uno valido; altrimenti il sito classico di sempre.
     const config = parseLandingConfig(eff.landingConfig);
+    if (config?.global.site) return <SitoAutore {...landingProps} config={config} sito={config.global.site} />;
     if (config) return <SectionsLanding {...landingProps} config={config} />;
     return <TemplateLanding {...landingProps} />;
 };

@@ -1108,7 +1108,7 @@ const OfferView: React.FC<{ s: OfferSection; c: Ctx }> = ({ s, c }) => {
 // ─── Barra azioni (telefono) ──────────────────────────────────────────────────
 
 /** Barra fissa in basso sul telefono: Chiama · WhatsApp · Indicazioni · Menù, solo le voci che il locale ha. */
-const ActionBar: React.FC<{ p: Props }> = ({ p }) => {
+export const ActionBar: React.FC<{ p: LandingProps }> = ({ p }) => {
     const tel = telHref(p.phone);
     const wa = whatsappHref(p.whatsapp);
     const address = p.address.trim();

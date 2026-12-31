@@ -7,6 +7,7 @@ import { MenuLookProvider } from '../../Client/MenuThemeProvider';
 import {
     formatEuro, imageRadius, MenuDescription, MenuMastheadTitle, MenuNumber, MenuPrice, MenuRule, MenuSectionHeading,
 } from '../../Client/MenuPrimitives';
+import Copertina from './Copertina';
 import type { AllergenStyle, PdfCategory, PdfMenuData, PdfProduct } from './menuPdfModel';
 
 /**
@@ -22,6 +23,10 @@ export interface MenuPrintDocumentProps {
     venueName: string;
     /** Indirizzo · telefono sotto il nome. */
     venueSub?: string;
+    /** Frase del locale, in copertina. */
+    motto?: string;
+    /** Copertina illustrata a tutta pagina (solo stili d'autore). */
+    cover?: boolean;
     logoUrl?: string;
     heroBg: string;
     allergenStyle: AllergenStyle;
@@ -388,6 +393,7 @@ const MenuPrintDocument: React.FC<MenuPrintDocumentProps> = (props) => {
     const centered = tokens.look.align === 'center';
     return (
         <MenuLookProvider tokens={tokens}>
+            {props.cover && <Copertina tokens={tokens} nome={props.venueName} motto={props.motto} sub={props.venueSub} />}
             <Masthead {...props} />
             <main>
                 {menu.categories.map((c, i) => (

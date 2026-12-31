@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import { Save, Paintbrush, FileText, Settings, Eye, Pencil, Image, Trash2, Layout, Smartphone, Monitor, RefreshCw, ExternalLink, Layers } from 'lucide-react';
-import { useParams } from 'react-router';
+import { useParams, useSearchParams } from 'react-router';
 import { useData } from '../../Context/DataContext';
 import { FeatureCard, StyleDto, UpdateStyle } from "../../types";
 import { useNotification } from "../../Context/NotificationContext";
@@ -16,6 +16,9 @@ import { ColorInput, ToggleInput } from "../../Components/Dashboard/landing/Edit
 import {
     buildInitialConfig, cleanConfigForSave, configByteSize, LANDING_MAX_BYTES, parseLandingConfig,
 } from "../../Client/landing/landingConfig";
+import { TEMPLATE_BY_KEY } from "../../Client/menuTemplates";
+import { applicaSito, vesteTemplate } from "../../Client/siti/applica";
+import { isSito } from "../../Client/siti/elenco";
 import { useT } from "../../uiLang";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
@@ -554,6 +557,21 @@ const LayoutPage: React.FC = () => {
         });
         setIsDirty(true);
     }, []);
+
+    // Da Gestione menù si arriva con ?stile=marea: lo stile è già in anteprima, si pubblica con Salva
+    const [params, setParams] = useSearchParams();
+    useEffect(() => {
+        const stile = params.get('stile');
+        if (params.get('scheda') === 'template' || stile) setActiveTab('template');
+        if (!styles || !isSito(stile)) return;
+        const def = TEMPLATE_BY_KEY[stile];
+        setDraftTheme(prev => ({
+            ...prev, ...(def ? vesteTemplate(def) : {}), landingTemplate: stile,
+            landingConfig: applicaSito(stile, parseLandingConfig((prev as any).landingConfig) ?? buildInitialConfig(prev)),
+        }) as StyleDto);
+        setIsDirty(true);
+        setParams({}, { replace: true });
+    }, [params, setParams, styles]);
 
     // Avviso se si chiude la pagina con modifiche non salvate
     useEffect(() => {

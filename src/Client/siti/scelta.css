@@ -1,0 +1,12 @@
+.scelta { display: grid; gap: 18px; list-style: none; margin: 0; padding: 0; }
+.scelta button { display: block; width: 100%; text-align: left; border-radius: 12px; overflow: hidden; background: #fff; box-shadow: 0 0 0 1px rgba(15,23,42,.12); transition: box-shadow .2s, transform .2s; }
+.scelta button:hover { box-shadow: 0 0 0 1px rgba(15,23,42,.2), 0 14px 30px -14px rgba(15,23,42,.45); } .scelta button:focus-visible { outline: 3px solid #f97316; outline-offset: 2px; } .scelta .scelto button { box-shadow: 0 0 0 3px #111827; }
+.scelta-foto { position: relative; display: block; aspect-ratio: 16/10; overflow: hidden; background: #e5e7eb; }
+.scelta-sito { position: absolute; left: 0; top: 0; width: 100%; height: auto; transition: transform .8s cubic-bezier(.3,.7,.2,1); }
+/* si guarda tutta la pagina senza aprirla */
+.scelta button:hover .scelta-sito, .scelta button:focus-visible .scelta-sito { transform: translateY(-80%); transition: transform 6s linear; }
+.scelta-tel { position: absolute; right: 5%; bottom: -9%; width: 21%; height: auto; border-radius: 9px; box-shadow: 0 0 0 3px #111, 0 12px 24px -6px rgba(0,0,0,.5); transition: opacity .25s, transform .35s; } .scelta button:hover .scelta-tel { opacity: 0; transform: translateY(20%); }
+.scelta-testo { display: block; padding: 12px 14px 14px; } .scelta-nome { display: flex; justify-content: space-between; gap: 10px; align-items: center; } .scelta-nome strong { font-size: 1.05rem; font-weight: 800; color: #111827; } .scelta-nome em { display: inline-flex; align-items: center; gap: 4px; font-style: normal; font-size: .72rem; font-weight: 700; color: #111827; }
+.scelta-per { display: block; font-size: .8rem; color: #4b5563; } .scelta-effetto { display: block; margin-top: 7px; font-size: .8rem; line-height: 1.45; color: #6b7280; }
+.scelta-striscia { grid-auto-flow: column; grid-auto-columns: clamp(210px, 23vw, 270px); gap: 14px; overflow-x: auto; scroll-snap-type: x proximity; padding: 4px 4px 14px; margin: 0 -4px; } .scelta-striscia li { scroll-snap-align: start; } .scelta-striscia .scelta-tel { display: none; }
+@media (prefers-reduced-motion: reduce) { .scelta-sito, .scelta-tel { transition: none !important; } .scelta button:hover .scelta-sito { transform: none; } .scelta button:hover .scelta-tel { opacity: 1; transform: none; } }

@@ -1,4 +1,5 @@
 import type { FeatureCard, StyleDto } from '../../types';
+import { isSito, SitoKey } from '../siti/elenco';
 
 /**
  * Sito vetrina a sezioni (StyleDto.landingConfig).
@@ -171,6 +172,8 @@ export type LandingSection =
     | VideoSection | CategoriesSection | TickerSection | OfferSection;
 
 export interface LandingGlobal {
+    /** Sito d'autore (Client/siti): impaginazione fissa disegnata apposta. '' = sezioni libere. */
+    site: SitoKey | '';
     /** 'template' oppure chiave di FONT_PAIRINGS. */
     fontPairing: string;
     buttonShape: 'template' | 'square' | 'rounded' | 'pill';
@@ -259,6 +262,7 @@ export const DEFAULT_FEATURE_CARDS: FeatureCard[] = [
 // ─── Default ──────────────────────────────────────────────────────────────────
 
 export const DEFAULT_GLOBAL: LandingGlobal = {
+    site: '',
     fontPairing: 'template',
     buttonShape: 'template',
     cardStyle: 'template',
@@ -494,6 +498,7 @@ export function parseLandingConfig(raw: unknown): LandingConfig | null {
     const g = isObj(v.global) ? v.global : {};
     const pairingKeys = ['template', ...FONT_PAIRINGS.map(p => p.key)];
     const global: LandingGlobal = {
+        site: isSito(g.site) ? g.site : '',
         fontPairing: oneOf(g.fontPairing, pairingKeys, 'template'),
         buttonShape: oneOf(g.buttonShape, ['template', 'square', 'rounded', 'pill'] as const, 'template'),
         cardStyle: oneOf(g.cardStyle, ['template', 'flat', 'bordered', 'shadow'] as const, 'template'),

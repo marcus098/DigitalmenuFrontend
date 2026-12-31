@@ -1,3 +1,4 @@
+import { isSito } from '../../../Client/siti/elenco';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { FileDown, Loader2, X } from 'lucide-react';
@@ -59,6 +60,7 @@ const MenuPdfDialog: React.FC<MenuPdfDialogProps> = ({ draftTheme, localname, on
     const [includeImages, setIncludeImages] = useState(false);
     const [showDescriptions, setShowDescriptions] = useState(true);
     const [showAllergens, setShowAllergens] = useState(true);
+    const [cover, setCover] = useState(true);
     // Ritocchi di stampa: '' = come da template
     const [accent, setAccent] = useState('');
     const [fontPair, setFontPair] = useState<MenuTemplateKey | ''>('');
@@ -151,7 +153,7 @@ const MenuPdfDialog: React.FC<MenuPdfDialogProps> = ({ draftTheme, localname, on
     const [html, setHtml] = useState('');
     useEffect(() => {
         const options: MenuPdfOptions = {
-            includeSoldOut, includeImages, allergenStyle, lang: translation ? lang : 'it', showDescriptions, showAllergens,
+            includeSoldOut, includeImages, allergenStyle, lang: translation ? lang : 'it', showDescriptions, showAllergens, cover,
             accent: accent || undefined,
             fontPair: fontPair && fontPair !== templateKey ? fontPair : undefined,
             density: density || undefined,
@@ -172,7 +174,7 @@ const MenuPdfDialog: React.FC<MenuPdfDialogProps> = ({ draftTheme, localname, on
             }).then(doc => { if (alive) setHtml(doc); });
         }, 0);
         return () => { alive = false; clearTimeout(timer); };
-    }, [draftTheme, templateKey, menu, includeSoldOut, includeImages, showDescriptions, showAllergens, allergenStyle, accent, fontPair, density, columns, lang, translation, venueName, appCss]);
+    }, [draftTheme, templateKey, menu, includeSoldOut, includeImages, showDescriptions, showAllergens, cover, allergenStyle, accent, fontPair, density, columns, lang, translation, venueName, appCss]);
 
     // Pronto per la stampa quando font e foto del documento sono caricati
     const onFrameLoad = async () => {
@@ -367,6 +369,15 @@ const MenuPdfDialog: React.FC<MenuPdfDialogProps> = ({ draftTheme, localname, on
                         )}
 
                         <div className="space-y-2">
+                            {isSito(templateKey) && (
+                                <label className="flex items-start gap-3 bg-slate-50 p-3 rounded-lg border cursor-pointer">
+                                    <input type="checkbox" checked={cover} onChange={e => setCover(e.target.checked)} className="mt-0.5 w-4 h-4 accent-primary" />
+                                    <span>
+                                        <span className="block text-sm font-semibold text-gray-700">{tt('Copertina illustrata', 'Illustrated cover')}</span>
+                                        <span className="block text-xs text-gray-500 mt-0.5">{tt('Una prima pagina a colori con il nome del locale.', 'A full-colour first page with the name of the venue.')}</span>
+                                    </span>
+                                </label>
+                            )}
                             <label className="flex items-start gap-3 bg-slate-50 p-3 rounded-lg border cursor-pointer">
                                 <input type="checkbox" checked={includeSoldOut} onChange={e => setIncludeSoldOut(e.target.checked)} className="mt-0.5 w-4 h-4 accent-primary" />
                                 <span>

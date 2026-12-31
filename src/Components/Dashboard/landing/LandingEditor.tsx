@@ -17,6 +17,7 @@ import {
 import {
     AiAssist, ColorInput, EditorEnvContext, ImageListEditor, ImageSlot, Segmented, SelectField, TextField, ToggleInput,
 } from './EditorFields';
+import { sitoInfo } from '../../../Client/siti/elenco';
 import { useT } from '../../../uiLang';
 
 /**
@@ -663,6 +664,13 @@ const LandingEditor: React.FC<Props> = ({ draftTheme, updateThemeValue, updateLa
                     <div className="text-xs bg-sky-50 border border-sky-200 text-sky-900 rounded-lg p-3 space-y-2">
                         <p>{t("Il sito pubblico usa ancora il layout classico. Qui sotto trovi le stesse sezioni pronte da personalizzare: appena ne modifichi una, l'anteprima passa al nuovo sito a sezioni.", 'The public site still uses the classic layout. Below are the same sections ready to customise: as soon as you edit one, the preview switches to the new section-based site.')}</p>
                         <button type="button" onClick={() => updateLanding(cfg => cfg)} className="font-semibold underline underline-offset-2">{t('Attiva il sito a sezioni', 'Turn on the section-based site')}</button>
+                    </div>
+                )}
+
+                {g.site && (
+                    <div className="text-xs bg-amber-50 border border-amber-200 text-amber-950 rounded-lg p-3 space-y-2">
+                        <p>{t(`Il sito usa lo stile ${sitoInfo(g.site)?.nome}: scrivi qui testi, foto, orari e recensioni, all'impaginazione pensa lui. Ordine, sfondi e disposizione delle sezioni in questo stile non cambiano niente.`, `The site uses the ${sitoInfo(g.site)?.nome} style: add texts, photos, hours and reviews here, the style takes care of the layout. Section order, backgrounds and arrangement have no effect in this style.`)}</p>
+                        <button type="button" onClick={() => setGlobal('site', '')} className="font-semibold underline underline-offset-2">{t('Passa al sito a sezioni libere', 'Switch to the free sections site')}</button>
                     </div>
                 )}
 

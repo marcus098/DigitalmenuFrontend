@@ -1,5 +1,6 @@
 // src/pages/client/ClientProductsPage.tsx
 
+import '../siti/menu.css';
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router';
 import { useData } from '../../Context/DataContext';

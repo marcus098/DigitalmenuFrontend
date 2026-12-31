@@ -67,7 +67,15 @@ export type MenuTemplateKey =
     | 'isola'
     | 'notturno'
     // dalla demo fatta a mano per un cocktail bar (dicembre 2026)
-    | 'neon';
+    | 'neon'
+    // siti d'autore (dicembre 2026): stessa chiave del sito in Client/siti
+    | 'tribunali'
+    | 'marea'
+    | 'brace'
+    | 'bancone'
+    | 'cambio'
+    | 'maiolica'
+    | 'ortica';
 
 export type VenueTag =
     | 'ristorante'
@@ -139,7 +147,7 @@ export type ButtonStyle = 'solid' | 'outline' | 'underline';
 export type DescriptionStyle = 'auto' | 'italic' | 'ingredients';
 /**
  * Resa dell'inchiostro su titoli e prezzi (solo text-shadow, niente filtri):
- * 'letterpress' = leggera sbavatura dei caratteri mobili, 'misregister' = secondo colore
+ * 'letterpress' = caratteri mobili, senza ombra, 'misregister' = secondo colore
  * fuori registro come nella risografia, 'typed' = battuta della macchina da scrivere,
  * 'chalk' = alone del gesso sulla lavagna.
  */
@@ -843,7 +851,7 @@ const SPECS: TemplateSpec[] = [
     {
         key: 'tipografia',
         label: 'Trattoria · Stampa anni \'60',
-        description: 'Due inchiostri, nero e rosso, Bodoni maiuscolo, fregi a foglia d\'edera tra le sezioni e la leggera sbavatura dei caratteri mobili.',
+        description: 'Due inchiostri, nero e rosso, Bodoni maiuscolo, fregi a foglia d\'edera tra le sezioni e prezzi con i puntini.',
         inspiration: 'I menu delle trattorie stampati in tipografia negli anni \'60, con i caratteri Nebiolo e i fregi di cassa.',
         isNew: true,
         pairsWith: ['default', 'enoteca'],
@@ -1260,6 +1268,191 @@ const SPECS: TemplateSpec[] = [
             productLayout: 'twocol', categoryLayout: 'rows', categoryNumbers: 'none', productNumbers: false,
             hero: 'overlay', cardBorder: 'hairline', offsetShadow: false, width: 'wide', ticker: 'static',
             density: 'normal', buttonStyle: 'solid', sectionHeader: 'plain', categoryNav: 'underline',
+        },
+    },
+
+    // ── Siti d'autore (dicembre 2026) ────────────────────────────────────────
+    // Menu coordinati ai siti disegnati in Client/siti: la testata illustrata sta in siti/menu.css.
+    {
+        key: 'tribunali',
+        label: 'Tribunali · Pizzeria',
+        description: 'Rosso pomodoro pieno, caratteri neri e grossi da insegna, prezzi enormi come sul tabellone.',
+        inspiration: 'I tabelloni dei prezzi e le insegne dipinte delle pizzerie di via dei Tribunali.',
+        isNew: true,
+        pairsWith: ['street', 'pizzeria'],
+        venues: ['pizzeria', 'trattoria', 'street'],
+        palette: {
+            bg: '#ffffff', card: '#ffffff', text: '#17110f', muted: '#5b514d',
+            accent: '#d91e14', accentText: '#ffffff', secondary: '#ffc629', secondaryText: '#17110f',
+            heroBg: '#d91e14', heroOverlay: 0.35,
+        },
+        fonts: {
+            display: '"Dela Gothic One", Impact, sans-serif',
+            body: '"Instrument Sans", Arial, sans-serif',
+            google: ['Dela+Gothic+One', 'Instrument+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400'],
+        },
+        look: {
+            align: 'left', headingCase: 'none', headingStyle: 'normal', headingWeight: 400, headingTracking: '-0.02em',
+            divider: 'thick', texture: 'none', radius: 0, leaders: false, price: 'accent',
+            productLayout: 'menu', categoryLayout: 'rows', categoryNumbers: 'none', productNumbers: false,
+            hero: 'masthead', cardBorder: 'none', offsetShadow: false, width: 'wide', ticker: 'static',
+            density: 'normal', sectionHeader: 'plain', categoryNav: 'block', buttonStyle: 'solid',
+        },
+    },
+    {
+        key: 'marea',
+        label: 'Marea · Pesce',
+        description: 'Bianco e blu oltremare, un solo colore come nella stampa a mano, lettere larghe e limone.',
+        inspiration: 'Le stampe a un colore dei mercati del pesce.',
+        isNew: true,
+        pairsWith: ['minimal', 'isola'],
+        venues: ['pesce', 'ristorante'],
+        palette: {
+            bg: '#ffffff', card: '#ffffff', text: '#1230d6', muted: '#3c52c9',
+            accent: '#1736f5', accentText: '#ffffff', secondary: '#ffe53b', secondaryText: '#1230d6',
+            heroBg: '#1736f5', heroOverlay: 0.35,
+        },
+        fonts: {
+            display: 'Anybody, "Arial Black", sans-serif',
+            body: '"Familjen Grotesk", Arial, sans-serif',
+            google: ['Anybody:wdth,wght@50..150,100..900', 'Familjen+Grotesk:ital,wght@0,400;0,500;0,600;0,700;1,400'],
+        },
+        look: {
+            align: 'left', headingCase: 'none', headingStyle: 'normal', headingWeight: 800, headingTracking: '-0.03em',
+            divider: 'thick', texture: 'none', radius: 0, leaders: false, price: 'plain',
+            productLayout: 'twocol', categoryLayout: 'rows', categoryNumbers: 'none', productNumbers: false,
+            hero: 'masthead', cardBorder: 'none', offsetShadow: false, width: 'wide', ticker: 'static',
+            density: 'airy', sectionHeader: 'plain', categoryNav: 'underline', buttonStyle: 'solid',
+        },
+    },
+    {
+        key: 'brace',
+        label: 'Brace · Griglia',
+        description: 'Nero caldo e osso, lettere altissime e strette, il rosso della brace solo dove serve.',
+        inspiration: 'Le tavole incise dei macellai e i manifesti stampati in legno.',
+        isNew: true,
+        pairsWith: ['braceria', 'neon'],
+        venues: ['braceria', 'pub', 'ristorante'],
+        palette: {
+            bg: '#12100e', card: '#1c1815', text: '#f1ede6', muted: '#b9b0a4',
+            accent: '#ff5426', accentText: '#12100e', secondary: '#f1ede6', secondaryText: '#12100e',
+            heroBg: '#12100e', heroOverlay: 0.35,
+        },
+        fonts: {
+            display: '"League Gothic", "Arial Narrow", sans-serif',
+            body: 'Archivo, Arial, sans-serif',
+            google: ['League+Gothic:wdth@75..100', 'Archivo:ital,wght@0,400;0,500;0,600;1,400'],
+        },
+        look: {
+            align: 'left', headingCase: 'uppercase', headingStyle: 'normal', headingWeight: 400, headingTracking: '0',
+            divider: 'thick', texture: 'none', radius: 0, leaders: false, price: 'accent',
+            productLayout: 'menu', categoryLayout: 'rows', categoryNumbers: 'none', productNumbers: false,
+            hero: 'masthead', cardBorder: 'none', offsetShadow: false, width: 'wide', ticker: 'static',
+            density: 'normal', sectionHeader: 'plain', categoryNav: 'block', buttonStyle: 'solid',
+        },
+    },
+    {
+        key: 'bancone',
+        label: 'Bancone · Bar e caffè',
+        description: 'Azzurro cielo, lettere morbide e gonfie, schede bianche come adesivi sul bancone.',
+        inspiration: 'Gli adesivi e le vetrofanie dei bar di quartiere.',
+        isNew: true,
+        pairsWith: ['caffe', 'gelateria'],
+        venues: ['bar', 'caffe', 'forno', 'gelateria'],
+        palette: {
+            bg: '#a9dcff', card: '#ffffff', text: '#2b1a12', muted: '#5a4236',
+            accent: '#ad0f44', accentText: '#ffffff', secondary: '#ffe04a', secondaryText: '#2b1a12',
+            heroBg: '#a9dcff', heroOverlay: 0.35,
+        },
+        fonts: {
+            display: '"Bagel Fat One", "Arial Rounded MT Bold", sans-serif',
+            body: 'Onest, Arial, sans-serif',
+            google: ['Bagel+Fat+One', 'Onest:wght@400;500;600;700'],
+        },
+        look: {
+            align: 'left', headingCase: 'none', headingStyle: 'normal', headingWeight: 400, headingTracking: '-0.01em',
+            divider: 'none', texture: 'none', radius: 20, leaders: false, price: 'accent',
+            productLayout: 'cards', categoryLayout: 'tiles', categoryNumbers: 'none', productNumbers: false,
+            hero: 'masthead', cardBorder: 'none', offsetShadow: false, width: 'wide', ticker: 'static',
+            density: 'normal', imageShape: 'round', sectionHeader: 'plain', categoryNav: 'pill', buttonStyle: 'solid',
+        },
+    },
+    {
+        key: 'cambio',
+        label: 'Cambio · Osteria e vini',
+        description: 'Rosa pieno, vino e verde bottiglia, un carattere tondo da etichetta.',
+        inspiration: 'Le etichette dei vini naturali.',
+        isNew: true,
+        pairsWith: ['vineria', 'enoteca'],
+        venues: ['enoteca', 'trattoria', 'cocktail', 'bar'],
+        palette: {
+            bg: '#ffc4d1', card: '#ffd9e1', text: '#4a0b20', muted: '#7a3349',
+            accent: '#7a1030', accentText: '#ffe6ec', secondary: '#14452f', secondaryText: '#ffc4d1',
+            heroBg: '#7a1030', heroOverlay: 0.35,
+        },
+        fonts: {
+            display: 'Caprasimo, "Cooper Black", Georgia, serif',
+            body: 'Epilogue, Arial, sans-serif',
+            google: ['Caprasimo', 'Epilogue:ital,wght@0,400;0,500;0,600;0,700;1,400'],
+        },
+        look: {
+            align: 'left', headingCase: 'none', headingStyle: 'normal', headingWeight: 400, headingTracking: '-0.01em',
+            divider: 'thick', texture: 'none', radius: 12, leaders: false, price: 'plain',
+            productLayout: 'twocol', categoryLayout: 'rows', categoryNumbers: 'none', productNumbers: false,
+            hero: 'masthead', cardBorder: 'none', offsetShadow: false, width: 'wide', ticker: 'static',
+            density: 'normal', sectionHeader: 'plain', categoryNav: 'pill', buttonStyle: 'solid',
+        },
+    },
+    {
+        key: 'maiolica',
+        label: 'Maiolica · Trattoria del Sud',
+        description: 'Giallo pieno e verde, piastrelle disegnate apposta per il locale, titoli grassi da manifesto.',
+        inspiration: 'Le cucine piastrellate e i banchi delle trattorie siciliane e pugliesi.',
+        isNew: true,
+        pairsWith: ['napoletana', 'mediterraneo'],
+        venues: ['trattoria', 'ristorante', 'pesce', 'gelateria', 'forno'],
+        palette: {
+            bg: '#ffcb2e', card: '#ffe08a', text: '#12392b', muted: '#3d5a3c',
+            accent: '#12593f', accentText: '#ffffff', secondary: '#c2380c', secondaryText: '#ffffff',
+            heroBg: '#12593f', heroOverlay: 0.35,
+        },
+        fonts: {
+            display: '"Rozha One", "Bodoni 72", Georgia, serif',
+            body: 'Karla, Arial, sans-serif',
+            google: ['Rozha+One', 'Karla:ital,wght@0,400;0,500;0,700;1,400'],
+        },
+        look: {
+            align: 'left', headingCase: 'none', headingStyle: 'normal', headingWeight: 400, headingTracking: '-0.01em',
+            divider: 'thick', texture: 'none', radius: 0, leaders: false, price: 'plain',
+            productLayout: 'menu', categoryLayout: 'rows', categoryNumbers: 'none', productNumbers: false,
+            hero: 'masthead', cardBorder: 'none', offsetShadow: false, width: 'wide', ticker: 'static',
+            density: 'normal', sectionHeader: 'plain', categoryNav: 'block', buttonStyle: 'solid',
+        },
+    },
+    {
+        key: 'ortica',
+        label: 'Ortica · Cucina d\'autore',
+        description: 'Grigio chiaro e inchiostro, un solo carattere leggero, tanto spazio e una tavola botanica.',
+        inspiration: 'Gli erbari e i cataloghi dei musei di storia naturale.',
+        isNew: true,
+        pairsWith: ['galleria', 'minimal'],
+        venues: ['fine', 'ristorante', 'etnico', 'vegano'],
+        palette: {
+            bg: '#dcdde3', card: '#e9eaee', text: '#1b1a22', muted: '#55545f',
+            accent: '#1b1a22', accentText: '#ffffff', secondary: '#c9cbd6', secondaryText: '#1b1a22',
+            heroBg: '#1b1a22', heroOverlay: 0.35,
+        },
+        fonts: {
+            display: '"Hanken Grotesk", "Helvetica Neue", Arial, sans-serif',
+            body: '"Hanken Grotesk", "Helvetica Neue", Arial, sans-serif',
+            google: ['Hanken+Grotesk:ital,wght@0,300;0,400;0,500;0,600;1,400'],
+        },
+        look: {
+            align: 'left', headingCase: 'none', headingStyle: 'normal', headingWeight: 300, headingTracking: '-0.035em',
+            divider: 'hairline', texture: 'none', radius: 0, leaders: false, price: 'plain',
+            productLayout: 'menu', categoryLayout: 'rows', categoryNumbers: 'none', productNumbers: false,
+            hero: 'masthead', cardBorder: 'none', offsetShadow: false, width: 'wide', ticker: 'static',
+            density: 'airy', sectionHeader: 'plain', categoryNav: 'underline', buttonStyle: 'outline',
         },
     },
 ];

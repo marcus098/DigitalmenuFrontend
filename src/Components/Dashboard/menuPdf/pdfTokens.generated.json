@@ -1,8 +1,8 @@
 {
   "$comment": "GENERATO da scripts/export-pdf-tokens.mjs a partire da src/Client/menuTemplates.ts. Non modificare a mano: npm run export:pdf-tokens",
   "schemaVersion": 1,
-  "count": 38,
-  "allFontsHref": "https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Spectral:ital,wght@0,400;0,500;0,600;1,400&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,700;0,800;1,400&family=Gloock&family=Cardo:ital,wght@0,400;0,700;1,400&family=Coustard:wght@400;900&family=Bitter:ital,wght@0,400;0,500;0,700;1,400&family=Caveat+Brush&family=Patrick+Hand&family=Holtwood+One+SC&family=Barlow+Semi+Condensed:wght@400;500;600&family=Limelight&family=Josefin+Sans:ital,wght@0,400;0,600;1,400&family=Chivo:ital,wght@0,400;0,500;0,700;0,800;1,400&family=Alfa+Slab+One&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&family=Bungee&family=Archivo:wght@400;500;700&family=Shippori+Mincho:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=IM+Fell+English+SC&family=Crimson+Pro:ital,wght@0,400;0,500;0,600;1,400&family=Young+Serif&family=Red+Hat+Text:wght@400;500;600;700&family=Gilda+Display&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Rokkitt:wght@600;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Courier+Prime:wght@400;700&family=Corben:wght@400;700&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Marcellus&family=Karla:ital,wght@0,400;0,500;0,700;1,400&family=Antonio:wght@600;700&family=Libre+Franklin:wght@400;500;700&family=Yellowtail&family=Dela+Gothic+One&family=Zen+Maru+Gothic:wght@400;500;700&family=Vollkorn:ital,wght@0,600;0,700;0,800;1,600&family=Kalam:wght@400;700&family=Reem+Kufi:wght@500;600;700&family=Cairo:wght@400;500;600;700&family=Alegreya+SC:wght@500;700;800&family=Alegreya:ital,wght@0,400;0,500;0,700;1,400&family=Libre+Bodoni:ital,wght@0,500;0,700;1,500&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=Bowlby+One&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Zen+Old+Mincho:wght@600;900&family=Zen+Kaku+Gothic+Antique:wght@400;500;700&family=Ultra&family=Zilla+Slab:ital,wght@0,400;0,500;0,700;1,400&family=Special+Elite&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Elsie:wght@400;900&family=Sorts+Mill+Goudy:ital@0;1&family=Pinyon+Script&family=Shrikhand&family=Rubik:ital,wght@0,400;0,500;0,700;1,400&family=Albert+Sans:ital,wght@0,400;0,500;0,700;0,800;1,400&family=Rakkas&family=Asap:ital,wght@0,400;0,500;0,700;1,400&family=Big+Shoulders+Display:wght@600;700;800&family=Big+Shoulders+Text:wght@400;500;600;700&family=Grenze+Gotisch:wght@500;600;700&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;1,400&family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400;500;600&family=Baskervville:ital@0;1&family=Karla:ital,wght@0,400;0,500;0,600;1,400&family=Archivo:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap",
+  "count": 45,
+  "allFontsHref": "https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Spectral:ital,wght@0,400;0,500;0,600;1,400&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,700;0,800;1,400&family=Gloock&family=Cardo:ital,wght@0,400;0,700;1,400&family=Coustard:wght@400;900&family=Bitter:ital,wght@0,400;0,500;0,700;1,400&family=Caveat+Brush&family=Patrick+Hand&family=Holtwood+One+SC&family=Barlow+Semi+Condensed:wght@400;500;600&family=Limelight&family=Josefin+Sans:ital,wght@0,400;0,600;1,400&family=Chivo:ital,wght@0,400;0,500;0,700;0,800;1,400&family=Alfa+Slab+One&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&family=Bungee&family=Archivo:wght@400;500;700&family=Shippori+Mincho:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=IM+Fell+English+SC&family=Crimson+Pro:ital,wght@0,400;0,500;0,600;1,400&family=Young+Serif&family=Red+Hat+Text:wght@400;500;600;700&family=Gilda+Display&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Rokkitt:wght@600;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Courier+Prime:wght@400;700&family=Corben:wght@400;700&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Marcellus&family=Karla:ital,wght@0,400;0,500;0,700;1,400&family=Antonio:wght@600;700&family=Libre+Franklin:wght@400;500;700&family=Yellowtail&family=Dela+Gothic+One&family=Zen+Maru+Gothic:wght@400;500;700&family=Vollkorn:ital,wght@0,600;0,700;0,800;1,600&family=Kalam:wght@400;700&family=Reem+Kufi:wght@500;600;700&family=Cairo:wght@400;500;600;700&family=Alegreya+SC:wght@500;700;800&family=Alegreya:ital,wght@0,400;0,500;0,700;1,400&family=Libre+Bodoni:ital,wght@0,500;0,700;1,500&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=Bowlby+One&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Zen+Old+Mincho:wght@600;900&family=Zen+Kaku+Gothic+Antique:wght@400;500;700&family=Ultra&family=Zilla+Slab:ital,wght@0,400;0,500;0,700;1,400&family=Special+Elite&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Elsie:wght@400;900&family=Sorts+Mill+Goudy:ital@0;1&family=Pinyon+Script&family=Shrikhand&family=Rubik:ital,wght@0,400;0,500;0,700;1,400&family=Albert+Sans:ital,wght@0,400;0,500;0,700;0,800;1,400&family=Rakkas&family=Asap:ital,wght@0,400;0,500;0,700;1,400&family=Big+Shoulders+Display:wght@600;700;800&family=Big+Shoulders+Text:wght@400;500;600;700&family=Grenze+Gotisch:wght@500;600;700&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;1,400&family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400;500;600&family=Baskervville:ital@0;1&family=Karla:ital,wght@0,400;0,500;0,600;1,400&family=Archivo:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Anybody:wdth,wght@50..150,100..900&family=Familjen+Grotesk:ital,wght@0,400;0,500;0,600;0,700;1,400&family=League+Gothic:wdth@75..100&family=Archivo:ital,wght@0,400;0,500;0,600;1,400&family=Bagel+Fat+One&family=Onest:wght@400;500;600;700&family=Caprasimo&family=Epilogue:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Rozha+One&family=Hanken+Grotesk:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap",
   "templates": [
     {
       "id": "default",
@@ -3866,7 +3866,7 @@
     {
       "id": "tipografia",
       "name": "Trattoria · Stampa anni '60",
-      "description": "Due inchiostri, nero e rosso, Bodoni maiuscolo, fregi a foglia d'edera tra le sezioni e la leggera sbavatura dei caratteri mobili.",
+      "description": "Due inchiostri, nero e rosso, Bodoni maiuscolo, fregi a foglia d'edera tra le sezioni e prezzi con i puntini.",
       "inspiration": "I menu delle trattorie stampati in tipografia negli anni '60, con i caratteri Nebiolo e i fregi di cassa.",
       "isNew": true,
       "venues": [
@@ -6662,6 +6662,1235 @@
         "accentText/accent": 17.96,
         "secondaryText/secondary": 13.45,
         "emph(accent)/bg": 17.96
+      }
+    },
+    {
+      "id": "tribunali",
+      "name": "Tribunali · Pizzeria",
+      "description": "Rosso pomodoro pieno, caratteri neri e grossi da insegna, prezzi enormi come sul tabellone.",
+      "inspiration": "I tabelloni dei prezzi e le insegne dipinte delle pizzerie di via dei Tribunali.",
+      "isNew": true,
+      "venues": [
+        "pizzeria",
+        "trattoria",
+        "street"
+      ],
+      "dark": false,
+      "palette": {
+        "bg": "#ffffff",
+        "card": "#ffffff",
+        "text": "#17110f",
+        "muted": "#5b514d",
+        "accent": "#d91e14",
+        "accentText": "#ffffff",
+        "secondary": "#ffc629",
+        "secondaryText": "#17110f",
+        "heroBg": "#d91e14",
+        "heroOverlay": 0.35
+      },
+      "emph": "#d91e14",
+      "fonts": {
+        "display": "\"Dela Gothic One\", Impact, sans-serif",
+        "body": "\"Instrument Sans\", Arial, sans-serif",
+        "price": "\"Instrument Sans\", Arial, sans-serif",
+        "accent": "\"Dela Gothic One\", Impact, sans-serif",
+        "displayName": "Dela Gothic One",
+        "bodyName": "Instrument Sans",
+        "priceName": "Instrument Sans",
+        "accentName": "Dela Gothic One",
+        "google": [
+          "Dela+Gothic+One",
+          "Instrument+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400"
+        ],
+        "googleHref": "https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
+      },
+      "pairings": [
+        {
+          "id": "tribunali",
+          "name": "Del template",
+          "fonts": {
+            "display": "\"Dela Gothic One\", Impact, sans-serif",
+            "body": "\"Instrument Sans\", Arial, sans-serif",
+            "price": "\"Instrument Sans\", Arial, sans-serif",
+            "accent": "\"Dela Gothic One\", Impact, sans-serif",
+            "displayName": "Dela Gothic One",
+            "bodyName": "Instrument Sans",
+            "priceName": "Instrument Sans",
+            "accentName": "Dela Gothic One",
+            "google": [
+              "Dela+Gothic+One",
+              "Instrument+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400"
+            ],
+            "googleHref": "https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
+          }
+        },
+        {
+          "id": "street",
+          "name": "Street food · Adesivi",
+          "fonts": {
+            "display": "Bungee, Impact, \"Arial Narrow\", sans-serif",
+            "body": "Archivo, \"Segoe UI\", sans-serif",
+            "price": "Archivo, \"Segoe UI\", sans-serif",
+            "accent": "Bungee, Impact, \"Arial Narrow\", sans-serif",
+            "displayName": "Bungee",
+            "bodyName": "Archivo",
+            "priceName": "Archivo",
+            "accentName": "Bungee",
+            "google": [
+              "Bungee",
+              "Archivo:wght@400;500;700"
+            ],
+            "googleHref": "https://fonts.googleapis.com/css2?family=Bungee&family=Archivo:wght@400;500;700&display=swap"
+          }
+        },
+        {
+          "id": "pizzeria",
+          "name": "Pizzeria",
+          "fonts": {
+            "display": "\"Alfa Slab One\", \"Rockwell\", serif",
+            "body": "Barlow, \"Segoe UI\", sans-serif",
+            "price": "Barlow, \"Segoe UI\", sans-serif",
+            "accent": "\"Alfa Slab One\", \"Rockwell\", serif",
+            "displayName": "Alfa Slab One",
+            "bodyName": "Barlow",
+            "priceName": "Barlow",
+            "accentName": "Alfa Slab One",
+            "google": [
+              "Alfa+Slab+One",
+              "Barlow:ital,wght@0,400;0,500;0,600;1,400"
+            ],
+            "googleHref": "https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&display=swap"
+          }
+        }
+      ],
+      "ornaments": {
+        "divider": "thick",
+        "texture": "none",
+        "headerStyle": "plain",
+        "sectionHeader": "plain",
+        "ink": "none",
+        "numberStyle": "plain",
+        "leaders": false,
+        "price": "accent",
+        "pricePosition": "right",
+        "density": "normal",
+        "productNumbers": false,
+        "categoryNumbers": "none",
+        "headingCase": "none",
+        "headingStyle": "normal",
+        "headingWeight": 400,
+        "headingTracking": "-0.02em",
+        "align": "left",
+        "descStyle": "auto",
+        "imageShape": "square",
+        "radius": 0
+      },
+      "print": {
+        "productLayout": "menu",
+        "columns": 1,
+        "priceColor": "#d91e14",
+        "accentSwatches": [
+          "#d91e14",
+          "#ffc629",
+          "#17110f"
+        ],
+        "densities": [
+          "airy",
+          "compact"
+        ]
+      },
+      "look": {
+        "imageShape": "square",
+        "density": "normal",
+        "pricePosition": "right",
+        "sectionHeader": "plain",
+        "categoryNav": "block",
+        "headerStyle": "plain",
+        "buttonStyle": "solid",
+        "descStyle": "auto",
+        "ink": "none",
+        "numberStyle": "plain",
+        "align": "left",
+        "headingCase": "none",
+        "headingStyle": "normal",
+        "headingWeight": 400,
+        "headingTracking": "-0.02em",
+        "divider": "thick",
+        "texture": "none",
+        "radius": 0,
+        "leaders": false,
+        "price": "accent",
+        "productLayout": "menu",
+        "categoryLayout": "rows",
+        "categoryNumbers": "none",
+        "productNumbers": false,
+        "hero": "masthead",
+        "cardBorder": "none",
+        "offsetShadow": false,
+        "width": "wide",
+        "ticker": "static"
+      },
+      "contrast": {
+        "text/bg": 18.69,
+        "text/card": 18.69,
+        "muted/bg": 7.7,
+        "muted/card": 7.7,
+        "accentText/accent": 5.06,
+        "secondaryText/secondary": 11.89,
+        "emph(accent)/bg": 5.06
+      }
+    },
+    {
+      "id": "marea",
+      "name": "Marea · Pesce",
+      "description": "Bianco e blu oltremare, un solo colore come nella stampa a mano, lettere larghe e limone.",
+      "inspiration": "Le stampe a un colore dei mercati del pesce.",
+      "isNew": true,
+      "venues": [
+        "pesce",
+        "ristorante"
+      ],
+      "dark": false,
+      "palette": {
+        "bg": "#ffffff",
+        "card": "#ffffff",
+        "text": "#1230d6",
+        "muted": "#3c52c9",
+        "accent": "#1736f5",
+        "accentText": "#ffffff",
+        "secondary": "#ffe53b",
+        "secondaryText": "#1230d6",
+        "heroBg": "#1736f5",
+        "heroOverlay": 0.35
+      },
+      "emph": "#1736f5",
+      "fonts": {
+        "display": "Anybody, \"Arial Black\", sans-serif",
+        "body": "\"Familjen Grotesk\", Arial, sans-serif",
+        "price": "\"Familjen Grotesk\", Arial, sans-serif",
+        "accent": "Anybody, \"Arial Black\", sans-serif",
+        "displayName": "Anybody",
+        "bodyName": "Familjen Grotesk",
+        "priceName": "Familjen Grotesk",
+        "accentName": "Anybody",
+        "google": [
+          "Anybody:wdth,wght@50..150,100..900",
+          "Familjen+Grotesk:ital,wght@0,400;0,500;0,600;0,700;1,400"
+        ],
+        "googleHref": "https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&family=Familjen+Grotesk:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
+      },
+      "pairings": [
+        {
+          "id": "marea",
+          "name": "Del template",
+          "fonts": {
+            "display": "Anybody, \"Arial Black\", sans-serif",
+            "body": "\"Familjen Grotesk\", Arial, sans-serif",
+            "price": "\"Familjen Grotesk\", Arial, sans-serif",
+            "accent": "Anybody, \"Arial Black\", sans-serif",
+            "displayName": "Anybody",
+            "bodyName": "Familjen Grotesk",
+            "priceName": "Familjen Grotesk",
+            "accentName": "Anybody",
+            "google": [
+              "Anybody:wdth,wght@50..150,100..900",
+              "Familjen+Grotesk:ital,wght@0,400;0,500;0,600;0,700;1,400"
+            ],
+            "googleHref": "https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&family=Familjen+Grotesk:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
+          }
+        },
+        {
+          "id": "minimal",
+          "name": "Minimal · Stile svizzero",
+          "fonts": {
+            "display": "\"Schibsted Grotesk\", \"Helvetica Neue\", Arial, sans-serif",
+            "body": "\"Schibsted Grotesk\", \"Helvetica Neue\", Arial, sans-serif",
+            "price": "\"Schibsted Grotesk\", \"Helvetica Neue\", Arial, sans-serif",
+            "accent": "\"Schibsted Grotesk\", \"Helvetica Neue\", Arial, sans-serif",
+            "displayName": "Schibsted Grotesk",
+            "bodyName": "Schibsted Grotesk",
+            "priceName": "Schibsted Grotesk",
+            "accentName": "Schibsted Grotesk",
+            "google": [
+              "Schibsted+Grotesk:ital,wght@0,400;0,500;0,700;0,800;1,400"
+            ],
+            "googleHref": "https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,700;0,800;1,400&display=swap"
+          }
+        },
+        {
+          "id": "isola",
+          "name": "Isola · Calce e mare",
+          "fonts": {
+            "display": "Baskervville, Georgia, serif",
+            "body": "Karla, \"Segoe UI\", sans-serif",
+            "price": "Karla, \"Segoe UI\", sans-serif",
+            "accent": "Baskervville, Georgia, serif",
+            "displayName": "Baskervville",
+            "bodyName": "Karla",
+            "priceName": "Karla",
+            "accentName": "Baskervville",
+            "google": [
+              "Baskervville:ital@0;1",
+              "Karla:ital,wght@0,400;0,500;0,600;1,400"
+            ],
+            "googleHref": "https://fonts.googleapis.com/css2?family=Baskervville:ital@0;1&family=Karla:ital,wght@0,400;0,500;0,600;1,400&display=swap"
+          }
+        }
+      ],
+      "ornaments": {
+        "divider": "thick",
+        "texture": "none",
+        "headerStyle": "plain",
+        "sectionHeader": "plain",
+        "ink": "none",
+        "numberStyle": "plain",
+        "leaders": false,
+        "price": "plain",
+        "pricePosition": "right",
+        "density": "airy",
+        "productNumbers": false,
+        "categoryNumbers": "none",
+        "headingCase": "none",
+        "headingStyle": "normal",
+        "headingWeight": 800,
+        "headingTracking": "-0.03em",
+        "align": "left",
+        "descStyle": "auto",
+        "imageShape": "square",
+        "radius": 0
+      },
+      "print": {
+        "productLayout": "twocol",
+        "columns": 2,
+        "priceColor": "#1230d6",
+        "accentSwatches": [
+          "#1736f5",
+          "#ffe53b",
+          "#1230d6"
+        ],
+        "densities": [
+          "airy",
+          "compact"
+        ]
+      },
+      "look": {
+        "imageShape": "square",
+        "density": "airy",
+        "pricePosition": "right",
+        "sectionHeader": "plain",
+        "categoryNav": "underline",
+        "headerStyle": "plain",
+        "buttonStyle": "solid",
+        "descStyle": "auto",
+        "ink": "none",
+        "numberStyle": "plain",
+        "align": "left",
+        "headingCase": "none",
+        "headingStyle": "normal",
+        "headingWeight": 800,
+        "headingTracking": "-0.03em",
+        "divider": "thick",
+        "texture": "none",
+        "radius": 0,
+        "leaders": false,
+        "price": "plain",
+        "productLayout": "twocol",
+        "categoryLayout": "rows",
+        "categoryNumbers": "none",
+        "productNumbers": false,
+        "hero": "masthead",
+        "cardBorder": "none",
+        "offsetShadow": false,
+        "width": "wide",
+        "ticker": "static"
+      },
+      "contrast": {
+        "text/bg": 8.68,
+        "text/card": 8.68,
+        "muted/bg": 6.48,
+        "muted/card": 6.48,
+        "accentText/accent": 7.29,
+        "secondaryText/secondary": 6.83,
+        "emph(accent)/bg": 7.29
+      }
+    },
+    {
+      "id": "brace",
+      "name": "Brace · Griglia",
+      "description": "Nero caldo e osso, lettere altissime e strette, il rosso della brace solo dove serve.",
+      "inspiration": "Le tavole incise dei macellai e i manifesti stampati in legno.",
+      "isNew": true,
+      "venues": [
+        "braceria",
+        "pub",
+        "ristorante"
+      ],
+      "dark": true,
+      "palette": {
+        "bg": "#12100e",
+        "card": "#1c1815",
+        "text": "#f1ede6",
+        "muted": "#b9b0a4",
+        "accent": "#ff5426",
+        "accentText": "#12100e",
+        "secondary": "#f1ede6",
+        "secondaryText": "#12100e",
+        "heroBg": "#12100e",
+        "heroOverlay": 0.35
+      },
+      "emph": "#ff5426",
+      "fonts": {
+        "display": "\"League Gothic\", \"Arial Narrow\", sans-serif",
+        "body": "Archivo, Arial, sans-serif",
+        "price": "Archivo, Arial, sans-serif",
+        "accent": "\"League Gothic\", \"Arial Narrow\", sans-serif",
+        "displayName": "League Gothic",
+        "bodyName": "Archivo",
+        "priceName": "Archivo",
+        "accentName": "League Gothic",
+        "google": [
+          "League+Gothic:wdth@75..100",
+          "Archivo:ital,wght@0,400;0,500;0,600;1,400"
+        ],
+        "googleHref": "https://fonts.googleapis.com/css2?family=League+Gothic:wdth@75..100&family=Archivo:ital,wght@0,400;0,500;0,600;1,400&display=swap"
+      },
+      "pairings": [
+        {
+          "id": "brace",
+          "name": "Del template",
+          "fonts": {
+            "display": "\"League Gothic\", \"Arial Narrow\", sans-serif",
+            "body": "Archivo, Arial, sans-serif",
+            "price": "Archivo, Arial, sans-serif",
+            "accent": "\"League Gothic\", \"Arial Narrow\", sans-serif",
+            "displayName": "League Gothic",
+            "bodyName": "Archivo",
+            "priceName": "Archivo",
+            "accentName": "League Gothic",
+            "google": [
+              "League+Gothic:wdth@75..100",
+              "Archivo:ital,wght@0,400;0,500;0,600;1,400"
+            ],
+            "googleHref": "https://fonts.googleapis.com/css2?family=League+Gothic:wdth@75..100&family=Archivo:ital,wght@0,400;0,500;0,600;1,400&display=swap"
+          }
+        },
+        {
+          "id": "braceria",
+          "name": "Braceria · Steakhouse",
+          "fonts": {
+            "display": "Rokkitt, Rockwell, \"Roboto Slab\", serif",
+            "body": "\"Source Serif 4\", Georgia, serif",
+            "price": "\"Courier Prime\", \"Courier New\", monospace",
+            "accent": "Rokkitt, Rockwell, \"Roboto Slab\", serif",
+            "displayName": "Rokkitt",
+            "bodyName": "Source Serif 4",
+            "priceName": "Courier Prime",
+            "accentName": "Rokkitt",
+            "google": [
+              "Rokkitt:wght@600;700;800",
+              "Source+Serif+4:opsz,wght@8..60,400;8..60,600",
+              "Courier+Prime:wght@400;700"
+            ],
+            "googleHref": "https://fonts.googleapis.com/css2?family=Rokkitt:wght@600;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Courier+Prime:wght@400;700&display=swap"
+          }
+        },
+        {
+          "id": "neon",
+          "name": "Neon · Cocktail bar",
+          "fonts": {
+            "display": "Archivo, \"Helvetica Neue\", Helvetica, Arial, sans-serif",
+            "body": "Archivo, \"Helvetica Neue\", Helvetica, Arial, sans-serif",
+            "price": "Archivo, \"Helvetica Neue\", Helvetica, Arial, sans-serif",
+            "accent": "Archivo, \"Helvetica Neue\", Helvetica, Arial, sans-serif",
+            "displayName": "Archivo",
+            "bodyName": "Archivo",
+            "priceName": "Archivo",
+            "accentName": "Archivo",
+            "google": [
+              "Archivo:ital,wght@0,300;0,400;0,500;0,600;1,400"
+            ],
+            "googleHref": "https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap"
+          }
+        }
+      ],
+      "ornaments": {
+        "divider": "thick",
+        "texture": "none",
+        "headerStyle": "plain",
+        "sectionHeader": "plain",
+        "ink": "none",
+        "numberStyle": "plain",
+        "leaders": false,
+        "price": "accent",
+        "pricePosition": "right",
+        "density": "normal",
+        "productNumbers": false,
+        "categoryNumbers": "none",
+        "headingCase": "uppercase",
+        "headingStyle": "normal",
+        "headingWeight": 400,
+        "headingTracking": "0",
+        "align": "left",
+        "descStyle": "auto",
+        "imageShape": "square",
+        "radius": 0
+      },
+      "print": {
+        "productLayout": "menu",
+        "columns": 1,
+        "priceColor": "#ff5426",
+        "accentSwatches": [
+          "#ff5426",
+          "#f1ede6"
+        ],
+        "densities": [
+          "airy",
+          "compact"
+        ]
+      },
+      "look": {
+        "imageShape": "square",
+        "density": "normal",
+        "pricePosition": "right",
+        "sectionHeader": "plain",
+        "categoryNav": "block",
+        "headerStyle": "plain",
+        "buttonStyle": "solid",
+        "descStyle": "auto",
+        "ink": "none",
+        "numberStyle": "plain",
+        "align": "left",
+        "headingCase": "uppercase",
+        "headingStyle": "normal",
+        "headingWeight": 400,
+        "headingTracking": "0",
+        "divider": "thick",
+        "texture": "none",
+        "radius": 0,
+        "leaders": false,
+        "price": "accent",
+        "productLayout": "menu",
+        "categoryLayout": "rows",
+        "categoryNumbers": "none",
+        "productNumbers": false,
+        "hero": "masthead",
+        "cardBorder": "none",
+        "offsetShadow": false,
+        "width": "wide",
+        "ticker": "static"
+      },
+      "contrast": {
+        "text/bg": 16.27,
+        "text/card": 15.11,
+        "muted/bg": 8.87,
+        "muted/card": 8.24,
+        "accentText/accent": 5.92,
+        "secondaryText/secondary": 16.27,
+        "emph(accent)/bg": 5.92
+      }
+    },
+    {
+      "id": "bancone",
+      "name": "Bancone · Bar e caffè",
+      "description": "Azzurro cielo, lettere morbide e gonfie, schede bianche come adesivi sul bancone.",
+      "inspiration": "Gli adesivi e le vetrofanie dei bar di quartiere.",
+      "isNew": true,
+      "venues": [
+        "bar",
+        "caffe",
+        "forno",
+        "gelateria"
+      ],
+      "dark": false,
+      "palette": {
+        "bg": "#a9dcff",
+        "card": "#ffffff",
+        "text": "#2b1a12",
+        "muted": "#5a4236",
+        "accent": "#ad0f44",
+        "accentText": "#ffffff",
+        "secondary": "#ffe04a",
+        "secondaryText": "#2b1a12",
+        "heroBg": "#a9dcff",
+        "heroOverlay": 0.35
+      },
+      "emph": "#ad0f44",
+      "fonts": {
+        "display": "\"Bagel Fat One\", \"Arial Rounded MT Bold\", sans-serif",
+        "body": "Onest, Arial, sans-serif",
+        "price": "Onest, Arial, sans-serif",
+        "accent": "\"Bagel Fat One\", \"Arial Rounded MT Bold\", sans-serif",
+        "displayName": "Bagel Fat One",
+        "bodyName": "Onest",
+        "priceName": "Onest",
+        "accentName": "Bagel Fat One",
+        "google": [
+          "Bagel+Fat+One",
+          "Onest:wght@400;500;600;700"
+        ],
+        "googleHref": "https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Onest:wght@400;500;600;700&display=swap"
+      },
+      "pairings": [
+        {
+          "id": "bancone",
+          "name": "Del template",
+          "fonts": {
+            "display": "\"Bagel Fat One\", \"Arial Rounded MT Bold\", sans-serif",
+            "body": "Onest, Arial, sans-serif",
+            "price": "Onest, Arial, sans-serif",
+            "accent": "\"Bagel Fat One\", \"Arial Rounded MT Bold\", sans-serif",
+            "displayName": "Bagel Fat One",
+            "bodyName": "Onest",
+            "priceName": "Onest",
+            "accentName": "Bagel Fat One",
+            "google": [
+              "Bagel+Fat+One",
+              "Onest:wght@400;500;600;700"
+            ],
+            "googleHref": "https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Onest:wght@400;500;600;700&display=swap"
+          }
+        },
+        {
+          "id": "caffe",
+          "name": "Caffè · Bar",
+          "fonts": {
+            "display": "Chivo, \"Helvetica Neue\", Arial, sans-serif",
+            "body": "Chivo, \"Helvetica Neue\", Arial, sans-serif",
+            "price": "Chivo, \"Helvetica Neue\", Arial, sans-serif",
+            "accent": "Chivo, \"Helvetica Neue\", Arial, sans-serif",
+            "displayName": "Chivo",
+            "bodyName": "Chivo",
+            "priceName": "Chivo",
+            "accentName": "Chivo",
+            "google": [
+              "Chivo:ital,wght@0,400;0,500;0,700;0,800;1,400"
+            ],
+            "googleHref": "https://fonts.googleapis.com/css2?family=Chivo:ital,wght@0,400;0,500;0,700;0,800;1,400&display=swap"
+          }
+        },
+        {
+          "id": "gelateria",
+          "name": "Gelateria",
+          "fonts": {
+            "display": "\"Young Serif\", Georgia, serif",
+            "body": "\"Red Hat Text\", \"Segoe UI\", sans-serif",
+            "price": "\"Red Hat Text\", \"Segoe UI\", sans-serif",
+            "accent": "\"Young Serif\", Georgia, serif",
+            "displayName": "Young Serif",
+            "bodyName": "Red Hat Text",
+            "priceName": "Red Hat Text",
+            "accentName": "Young Serif",
+            "google": [
+              "Young+Serif",
+              "Red+Hat+Text:wght@400;500;600;700"
+            ],
+            "googleHref": "https://fonts.googleapis.com/css2?family=Young+Serif&family=Red+Hat+Text:wght@400;500;600;700&display=swap"
+          }
+        }
+      ],
+      "ornaments": {
+        "divider": "none",
+        "texture": "none",
+        "headerStyle": "plain",
+        "sectionHeader": "plain",
+        "ink": "none",
+        "numberStyle": "plain",
+        "leaders": false,
+        "price": "accent",
+        "pricePosition": "right",
+        "density": "normal",
+        "productNumbers": false,
+        "categoryNumbers": "none",
+        "headingCase": "none",
+        "headingStyle": "normal",
+        "headingWeight": 400,
+        "headingTracking": "-0.01em",
+        "align": "left",
+        "descStyle": "auto",
+        "imageShape": "round",
+        "radius": 20
+      },
+      "print": {
+        "productLayout": "cards",
+        "columns": 2,
+        "priceColor": "#ad0f44",
+        "accentSwatches": [
+          "#ad0f44",
+          "#ffe04a",
+          "#2b1a12"
+        ],
+        "densities": [
+          "airy",
+          "compact"
+        ]
+      },
+      "look": {
+        "imageShape": "round",
+        "density": "normal",
+        "pricePosition": "right",
+        "sectionHeader": "plain",
+        "categoryNav": "pill",
+        "headerStyle": "plain",
+        "buttonStyle": "solid",
+        "descStyle": "auto",
+        "ink": "none",
+        "numberStyle": "plain",
+        "align": "left",
+        "headingCase": "none",
+        "headingStyle": "normal",
+        "headingWeight": 400,
+        "headingTracking": "-0.01em",
+        "divider": "none",
+        "texture": "none",
+        "radius": 20,
+        "leaders": false,
+        "price": "accent",
+        "productLayout": "cards",
+        "categoryLayout": "tiles",
+        "categoryNumbers": "none",
+        "productNumbers": false,
+        "hero": "masthead",
+        "cardBorder": "none",
+        "offsetShadow": false,
+        "width": "wide",
+        "ticker": "static"
+      },
+      "contrast": {
+        "text/bg": 11.41,
+        "text/card": 16.68,
+        "muted/bg": 6.34,
+        "muted/card": 9.26,
+        "accentText/accent": 7.17,
+        "secondaryText/secondary": 12.72,
+        "emph(accent)/bg": 4.91
+      }
+    },
+    {
+      "id": "cambio",
+      "name": "Cambio · Osteria e vini",
+      "description": "Rosa pieno, vino e verde bottiglia, un carattere tondo da etichetta.",
+      "inspiration": "Le etichette dei vini naturali.",
+      "isNew": true,
+      "venues": [
+        "enoteca",
+        "trattoria",
+        "cocktail",
+        "bar"
+      ],
+      "dark": false,
+      "palette": {
+        "bg": "#ffc4d1",
+        "card": "#ffd9e1",
+        "text": "#4a0b20",
+        "muted": "#7a3349",
+        "accent": "#7a1030",
+        "accentText": "#ffe6ec",
+        "secondary": "#14452f",
+        "secondaryText": "#ffc4d1",
+        "heroBg": "#7a1030",
+        "heroOverlay": 0.35
+      },
+      "emph": "#7a1030",
+      "fonts": {
+        "display": "Caprasimo, \"Cooper Black\", Georgia, serif",
+        "body": "Epilogue, Arial, sans-serif",
+        "price": "Epilogue, Arial, sans-serif",
+        "accent": "Caprasimo, \"Cooper Black\", Georgia, serif",
+        "displayName": "Caprasimo",
+        "bodyName": "Epilogue",
+        "priceName": "Epilogue",
+        "accentName": "Caprasimo",
+        "google": [
+          "Caprasimo",
+          "Epilogue:ital,wght@0,400;0,500;0,600;0,700;1,400"
+        ],
+        "googleHref": "https://fonts.googleapis.com/css2?family=Caprasimo&family=Epilogue:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
+      },
+      "pairings": [
+        {
+          "id": "cambio",
+          "name": "Del template",
+          "fonts": {
+            "display": "Caprasimo, \"Cooper Black\", Georgia, serif",
+            "body": "Epilogue, Arial, sans-serif",
+            "price": "Epilogue, Arial, sans-serif",
+            "accent": "Caprasimo, \"Cooper Black\", Georgia, serif",
+            "displayName": "Caprasimo",
+            "bodyName": "Epilogue",
+            "priceName": "Epilogue",
+            "accentName": "Caprasimo",
+            "google": [
+              "Caprasimo",
+              "Epilogue:ital,wght@0,400;0,500;0,600;0,700;1,400"
+            ],
+            "googleHref": "https://fonts.googleapis.com/css2?family=Caprasimo&family=Epilogue:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
+          }
+        },
+        {
+          "id": "vineria",
+          "name": "Vineria · Lista a macchina",
+          "fonts": {
+            "display": "\"Special Elite\", \"Courier New\", monospace",
+            "body": "\"Courier Prime\", \"Courier New\", monospace",
+            "price": "\"Courier Prime\", \"Courier New\", monospace",
+            "accent": "\"Special Elite\", \"Courier New\", monospace",
+            "displayName": "Special Elite",
+            "bodyName": "Courier Prime",
+            "priceName": "Courier Prime",
+            "accentName": "Special Elite",
+            "google": [
+              "Special+Elite",
+              "Courier+Prime:ital,wght@0,400;0,700;1,400"
+            ],
+            "googleHref": "https://fonts.googleapis.com/css2?family=Special+Elite&family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap"
+          }
+        },
+        {
+          "id": "enoteca",
+          "name": "Osteria · Enoteca",
+          "fonts": {
+            "display": "\"IM Fell English SC\", Georgia, serif",
+            "body": "\"Crimson Pro\", Georgia, serif",
+            "price": "\"Crimson Pro\", Georgia, serif",
+            "accent": "\"IM Fell English SC\", Georgia, serif",
+            "displayName": "IM Fell English SC",
+            "bodyName": "Crimson Pro",
+            "priceName": "Crimson Pro",
+            "accentName": "IM Fell English SC",
+            "google": [
+              "IM+Fell+English+SC",
+              "Crimson+Pro:ital,wght@0,400;0,500;0,600;1,400"
+            ],
+            "googleHref": "https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Crimson+Pro:ital,wght@0,400;0,500;0,600;1,400&display=swap"
+          }
+        }
+      ],
+      "ornaments": {
+        "divider": "thick",
+        "texture": "none",
+        "headerStyle": "plain",
+        "sectionHeader": "plain",
+        "ink": "none",
+        "numberStyle": "plain",
+        "leaders": false,
+        "price": "plain",
+        "pricePosition": "right",
+        "density": "normal",
+        "productNumbers": false,
+        "categoryNumbers": "none",
+        "headingCase": "none",
+        "headingStyle": "normal",
+        "headingWeight": 400,
+        "headingTracking": "-0.01em",
+        "align": "left",
+        "descStyle": "auto",
+        "imageShape": "square",
+        "radius": 12
+      },
+      "print": {
+        "productLayout": "twocol",
+        "columns": 2,
+        "priceColor": "#4a0b20",
+        "accentSwatches": [
+          "#7a1030",
+          "#14452f",
+          "#4a0b20"
+        ],
+        "densities": [
+          "airy",
+          "compact"
+        ]
+      },
+      "look": {
+        "imageShape": "square",
+        "density": "normal",
+        "pricePosition": "right",
+        "sectionHeader": "plain",
+        "categoryNav": "pill",
+        "headerStyle": "plain",
+        "buttonStyle": "solid",
+        "descStyle": "auto",
+        "ink": "none",
+        "numberStyle": "plain",
+        "align": "left",
+        "headingCase": "none",
+        "headingStyle": "normal",
+        "headingWeight": 400,
+        "headingTracking": "-0.01em",
+        "divider": "thick",
+        "texture": "none",
+        "radius": 12,
+        "leaders": false,
+        "price": "plain",
+        "productLayout": "twocol",
+        "categoryLayout": "rows",
+        "categoryNumbers": "none",
+        "productNumbers": false,
+        "hero": "masthead",
+        "cardBorder": "none",
+        "offsetShadow": false,
+        "width": "wide",
+        "ticker": "static"
+      },
+      "contrast": {
+        "text/bg": 10.35,
+        "text/card": 11.96,
+        "muted/bg": 5.87,
+        "muted/card": 6.78,
+        "accentText/accent": 9.15,
+        "secondaryText/secondary": 7.32,
+        "emph(accent)/bg": 7.24
+      }
+    },
+    {
+      "id": "maiolica",
+      "name": "Maiolica · Trattoria del Sud",
+      "description": "Giallo pieno e verde, piastrelle disegnate apposta per il locale, titoli grassi da manifesto.",
+      "inspiration": "Le cucine piastrellate e i banchi delle trattorie siciliane e pugliesi.",
+      "isNew": true,
+      "venues": [
+        "trattoria",
+        "ristorante",
+        "pesce",
+        "gelateria",
+        "forno"
+      ],
+      "dark": false,
+      "palette": {
+        "bg": "#ffcb2e",
+        "card": "#ffe08a",
+        "text": "#12392b",
+        "muted": "#3d5a3c",
+        "accent": "#12593f",
+        "accentText": "#ffffff",
+        "secondary": "#c2380c",
+        "secondaryText": "#ffffff",
+        "heroBg": "#12593f",
+        "heroOverlay": 0.35
+      },
+      "emph": "#12593f",
+      "fonts": {
+        "display": "\"Rozha One\", \"Bodoni 72\", Georgia, serif",
+        "body": "Karla, Arial, sans-serif",
+        "price": "Karla, Arial, sans-serif",
+        "accent": "\"Rozha One\", \"Bodoni 72\", Georgia, serif",
+        "displayName": "Rozha One",
+        "bodyName": "Karla",
+        "priceName": "Karla",
+        "accentName": "Rozha One",
+        "google": [
+          "Rozha+One",
+          "Karla:ital,wght@0,400;0,500;0,700;1,400"
+        ],
+        "googleHref": "https://fonts.googleapis.com/css2?family=Rozha+One&family=Karla:ital,wght@0,400;0,500;0,700;1,400&display=swap"
+      },
+      "pairings": [
+        {
+          "id": "maiolica",
+          "name": "Del template",
+          "fonts": {
+            "display": "\"Rozha One\", \"Bodoni 72\", Georgia, serif",
+            "body": "Karla, Arial, sans-serif",
+            "price": "Karla, Arial, sans-serif",
+            "accent": "\"Rozha One\", \"Bodoni 72\", Georgia, serif",
+            "displayName": "Rozha One",
+            "bodyName": "Karla",
+            "priceName": "Karla",
+            "accentName": "Rozha One",
+            "google": [
+              "Rozha+One",
+              "Karla:ital,wght@0,400;0,500;0,700;1,400"
+            ],
+            "googleHref": "https://fonts.googleapis.com/css2?family=Rozha+One&family=Karla:ital,wght@0,400;0,500;0,700;1,400&display=swap"
+          }
+        },
+        {
+          "id": "napoletana",
+          "name": "Pizzeria napoletana · Maioliche",
+          "fonts": {
+            "display": "Ultra, \"Rockwell Extra Bold\", Georgia, serif",
+            "body": "\"Zilla Slab\", Rockwell, Georgia, serif",
+            "price": "\"Zilla Slab\", Rockwell, Georgia, serif",
+            "accent": "Ultra, \"Rockwell Extra Bold\", Georgia, serif",
+            "displayName": "Ultra",
+            "bodyName": "Zilla Slab",
+            "priceName": "Zilla Slab",
+            "accentName": "Ultra",
+            "google": [
+              "Ultra",
+              "Zilla+Slab:ital,wght@0,400;0,500;0,700;1,400"
+            ],
+            "googleHref": "https://fonts.googleapis.com/css2?family=Ultra&family=Zilla+Slab:ital,wght@0,400;0,500;0,700;1,400&display=swap"
+          }
+        },
+        {
+          "id": "mediterraneo",
+          "name": "Mediterraneo · Pesce",
+          "fonts": {
+            "display": "Marcellus, \"Trajan Pro\", Georgia, serif",
+            "body": "Karla, \"Segoe UI\", sans-serif",
+            "price": "Karla, \"Segoe UI\", sans-serif",
+            "accent": "Marcellus, \"Trajan Pro\", Georgia, serif",
+            "displayName": "Marcellus",
+            "bodyName": "Karla",
+            "priceName": "Karla",
+            "accentName": "Marcellus",
+            "google": [
+              "Marcellus",
+              "Karla:ital,wght@0,400;0,500;0,700;1,400"
+            ],
+            "googleHref": "https://fonts.googleapis.com/css2?family=Marcellus&family=Karla:ital,wght@0,400;0,500;0,700;1,400&display=swap"
+          }
+        }
+      ],
+      "ornaments": {
+        "divider": "thick",
+        "texture": "none",
+        "headerStyle": "plain",
+        "sectionHeader": "plain",
+        "ink": "none",
+        "numberStyle": "plain",
+        "leaders": false,
+        "price": "plain",
+        "pricePosition": "right",
+        "density": "normal",
+        "productNumbers": false,
+        "categoryNumbers": "none",
+        "headingCase": "none",
+        "headingStyle": "normal",
+        "headingWeight": 400,
+        "headingTracking": "-0.01em",
+        "align": "left",
+        "descStyle": "auto",
+        "imageShape": "square",
+        "radius": 0
+      },
+      "print": {
+        "productLayout": "menu",
+        "columns": 1,
+        "priceColor": "#12392b",
+        "accentSwatches": [
+          "#12593f",
+          "#c2380c",
+          "#12392b"
+        ],
+        "densities": [
+          "airy",
+          "compact"
+        ]
+      },
+      "look": {
+        "imageShape": "square",
+        "density": "normal",
+        "pricePosition": "right",
+        "sectionHeader": "plain",
+        "categoryNav": "block",
+        "headerStyle": "plain",
+        "buttonStyle": "solid",
+        "descStyle": "auto",
+        "ink": "none",
+        "numberStyle": "plain",
+        "align": "left",
+        "headingCase": "none",
+        "headingStyle": "normal",
+        "headingWeight": 400,
+        "headingTracking": "-0.01em",
+        "divider": "thick",
+        "texture": "none",
+        "radius": 0,
+        "leaders": false,
+        "price": "plain",
+        "productLayout": "menu",
+        "categoryLayout": "rows",
+        "categoryNumbers": "none",
+        "productNumbers": false,
+        "hero": "masthead",
+        "cardBorder": "none",
+        "offsetShadow": false,
+        "width": "wide",
+        "ticker": "static"
+      },
+      "contrast": {
+        "text/bg": 8.41,
+        "text/card": 9.89,
+        "muted/bg": 5.07,
+        "muted/card": 5.97,
+        "accentText/accent": 8.31,
+        "secondaryText/secondary": 5.43,
+        "emph(accent)/bg": 5.48
+      }
+    },
+    {
+      "id": "ortica",
+      "name": "Ortica · Cucina d'autore",
+      "description": "Grigio chiaro e inchiostro, un solo carattere leggero, tanto spazio e una tavola botanica.",
+      "inspiration": "Gli erbari e i cataloghi dei musei di storia naturale.",
+      "isNew": true,
+      "venues": [
+        "fine",
+        "ristorante",
+        "etnico",
+        "vegano"
+      ],
+      "dark": false,
+      "palette": {
+        "bg": "#dcdde3",
+        "card": "#e9eaee",
+        "text": "#1b1a22",
+        "muted": "#55545f",
+        "accent": "#1b1a22",
+        "accentText": "#ffffff",
+        "secondary": "#c9cbd6",
+        "secondaryText": "#1b1a22",
+        "heroBg": "#1b1a22",
+        "heroOverlay": 0.35
+      },
+      "emph": "#1b1a22",
+      "fonts": {
+        "display": "\"Hanken Grotesk\", \"Helvetica Neue\", Arial, sans-serif",
+        "body": "\"Hanken Grotesk\", \"Helvetica Neue\", Arial, sans-serif",
+        "price": "\"Hanken Grotesk\", \"Helvetica Neue\", Arial, sans-serif",
+        "accent": "\"Hanken Grotesk\", \"Helvetica Neue\", Arial, sans-serif",
+        "displayName": "Hanken Grotesk",
+        "bodyName": "Hanken Grotesk",
+        "priceName": "Hanken Grotesk",
+        "accentName": "Hanken Grotesk",
+        "google": [
+          "Hanken+Grotesk:ital,wght@0,300;0,400;0,500;0,600;1,400"
+        ],
+        "googleHref": "https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap"
+      },
+      "pairings": [
+        {
+          "id": "ortica",
+          "name": "Del template",
+          "fonts": {
+            "display": "\"Hanken Grotesk\", \"Helvetica Neue\", Arial, sans-serif",
+            "body": "\"Hanken Grotesk\", \"Helvetica Neue\", Arial, sans-serif",
+            "price": "\"Hanken Grotesk\", \"Helvetica Neue\", Arial, sans-serif",
+            "accent": "\"Hanken Grotesk\", \"Helvetica Neue\", Arial, sans-serif",
+            "displayName": "Hanken Grotesk",
+            "bodyName": "Hanken Grotesk",
+            "priceName": "Hanken Grotesk",
+            "accentName": "Hanken Grotesk",
+            "google": [
+              "Hanken+Grotesk:ital,wght@0,300;0,400;0,500;0,600;1,400"
+            ],
+            "googleHref": "https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap"
+          }
+        },
+        {
+          "id": "galleria",
+          "name": "Galleria · Essenziale",
+          "fonts": {
+            "display": "\"Instrument Serif\", Georgia, serif",
+            "body": "\"Instrument Sans\", \"Segoe UI\", sans-serif",
+            "price": "\"Instrument Sans\", \"Segoe UI\", sans-serif",
+            "accent": "\"Instrument Serif\", Georgia, serif",
+            "displayName": "Instrument Serif",
+            "bodyName": "Instrument Sans",
+            "priceName": "Instrument Sans",
+            "accentName": "Instrument Serif",
+            "google": [
+              "Instrument+Serif:ital@0;1",
+              "Instrument+Sans:wght@400;500;600"
+            ],
+            "googleHref": "https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400;500;600&display=swap"
+          }
+        },
+        {
+          "id": "minimal",
+          "name": "Minimal · Stile svizzero",
+          "fonts": {
+            "display": "\"Schibsted Grotesk\", \"Helvetica Neue\", Arial, sans-serif",
+            "body": "\"Schibsted Grotesk\", \"Helvetica Neue\", Arial, sans-serif",
+            "price": "\"Schibsted Grotesk\", \"Helvetica Neue\", Arial, sans-serif",
+            "accent": "\"Schibsted Grotesk\", \"Helvetica Neue\", Arial, sans-serif",
+            "displayName": "Schibsted Grotesk",
+            "bodyName": "Schibsted Grotesk",
+            "priceName": "Schibsted Grotesk",
+            "accentName": "Schibsted Grotesk",
+            "google": [
+              "Schibsted+Grotesk:ital,wght@0,400;0,500;0,700;0,800;1,400"
+            ],
+            "googleHref": "https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,700;0,800;1,400&display=swap"
+          }
+        }
+      ],
+      "ornaments": {
+        "divider": "hairline",
+        "texture": "none",
+        "headerStyle": "plain",
+        "sectionHeader": "plain",
+        "ink": "none",
+        "numberStyle": "plain",
+        "leaders": false,
+        "price": "plain",
+        "pricePosition": "right",
+        "density": "airy",
+        "productNumbers": false,
+        "categoryNumbers": "none",
+        "headingCase": "none",
+        "headingStyle": "normal",
+        "headingWeight": 300,
+        "headingTracking": "-0.035em",
+        "align": "left",
+        "descStyle": "auto",
+        "imageShape": "square",
+        "radius": 0
+      },
+      "print": {
+        "productLayout": "menu",
+        "columns": 1,
+        "priceColor": "#1b1a22",
+        "accentSwatches": [
+          "#1b1a22",
+          "#c9cbd6"
+        ],
+        "densities": [
+          "airy",
+          "compact"
+        ]
+      },
+      "look": {
+        "imageShape": "square",
+        "density": "airy",
+        "pricePosition": "right",
+        "sectionHeader": "plain",
+        "categoryNav": "underline",
+        "headerStyle": "plain",
+        "buttonStyle": "outline",
+        "descStyle": "auto",
+        "ink": "none",
+        "numberStyle": "plain",
+        "align": "left",
+        "headingCase": "none",
+        "headingStyle": "normal",
+        "headingWeight": 300,
+        "headingTracking": "-0.035em",
+        "divider": "hairline",
+        "texture": "none",
+        "radius": 0,
+        "leaders": false,
+        "price": "plain",
+        "productLayout": "menu",
+        "categoryLayout": "rows",
+        "categoryNumbers": "none",
+        "productNumbers": false,
+        "hero": "masthead",
+        "cardBorder": "none",
+        "offsetShadow": false,
+        "width": "wide",
+        "ticker": "static"
+      },
+      "contrast": {
+        "text/bg": 12.73,
+        "text/card": 14.35,
+        "muted/bg": 5.5,
+        "muted/card": 6.2,
+        "accentText/accent": 17.25,
+        "secondaryText/secondary": 10.68,
+        "emph(accent)/bg": 12.73
       }
     }
   ]

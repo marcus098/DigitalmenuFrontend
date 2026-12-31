@@ -1,0 +1,111 @@
+import React from 'react';
+import { SitoProps, useSito } from './dati';
+import { Altro, Contatti, D, Galleria, Legale, NomeLargo, Orari, Prenota, Prezzo, Pulsante, Radice, Stato, Stelle, voci } from './comuni';
+import './tribunali.css';
+
+/**
+ * Tribunali: l'insegna dipinta e il tabellone dei prezzi delle pizzerie di Napoli.
+ * Effetto: la pizza (un disegno, non una foto finta) gira con lo scorrimento sotto un nome enorme.
+ */
+const Tribunali: React.FC<SitoProps> = p => {
+    const s = useSito(p);
+    const MAX = 9; // piatti per portata in pagina: il resto è nel menù
+    return (
+        <Radice p={p} s={s} className="tr">
+            <header className="tr-hero" id="inizio">
+                <nav className="tr-nav" aria-label="Sezioni">
+                    <Stato s={s} />
+                    <span className="tr-nav-voci">
+                        {voci(s).map(([l, id]) => <button key={id} type="button" className="menu-focus" onClick={() => p.scrollTo(id)}>{l}</button>)}
+                    </span>
+                </nav>
+                <NomeLargo nome={s.nome} className="tr-nome" perRiga={[8, 13]} altezza={0.6} />
+                <div className="tr-piede-hero">
+                    {s.motto && <p className="tr-motto">{s.motto}</p>}
+                    <div className="tr-azioni">{s.azioni.slice(0, 3).map((a, i) => <Pulsante key={i} a={a} className={i ? 'due' : 'uno'} />)}</div>
+                </div>
+                <img className="tr-pizza" src={D('pizza')} alt="" width={1200} height={1200} />
+            </header>
+
+            {s.portate.length > 1 && (
+                <div className="tr-nastro" aria-hidden="true">
+                    <div>{[0, 1, 2, 3].map(k => <span key={k}>{s.portate.map(c => <b key={c.id}>{c.nome}</b>)}</span>)}</div>
+                </div>
+            )}
+
+            {s.portate.length > 0 && (
+                <section id="sec-menu" className="tr-menu">
+                    {s.portate.map(c => (
+                        <div key={c.id} className="tr-cat">
+                            <div className="tr-cat-testa">
+                                <h2>{c.nome}</h2>
+                                {c.desc && <p>{c.desc}</p>}
+                            </div>
+                            <ul>
+                                {c.piatti.slice(0, MAX).map(x => (
+                                    <li key={x.id} data-r>
+                                        <button type="button" className="tr-piatto menu-focus" onClick={x.apri}>
+                                            {x.foto && <img src={x.foto} alt="" loading="lazy" />}
+                                            <span className="tr-piatto-testo"><strong>{x.nome}</strong>{x.desc && <span>{x.desc}</span>}</span>
+                                            <Prezzo p={x} simbolo={false} />
+                                        </button>
+                                    </li>
+                                ))}
+                                {c.piatti.length > MAX && <li><button type="button" className="tr-altri menu-focus" onClick={c.apri}>Altri {c.piatti.length - MAX}</button></li>}
+                            </ul>
+                        </div>
+                    ))}
+                    <div className="tr-menu-fine"><Pulsante a={{ label: s.ordina ? 'Ordina adesso' : 'Apri il menù completo', tipo: 'menu', onClick: p.goToMenu }} className="uno" /></div>
+                </section>
+            )}
+
+            {s.storia && (
+                <section id="sec-storia" className={`tr-storia ${s.storia.foto ? 'con-foto' : ''}`}>
+                    {s.storia.foto && <figure data-p><img src={s.storia.foto.url} alt={s.storia.foto.alt} loading="lazy" /></figure>}
+                    <div>
+                        {s.storia.titolo && <h2 data-r>{s.storia.titolo}</h2>}
+                        {s.storia.paragrafi.map((x, i) => <p key={i} data-r className={i === 0 ? 'primo' : ''}>{x}</p>)}
+                    </div>
+                </section>
+            )}
+
+            {s.galleria.length > 0 && (
+                <section className="tr-galleria">
+                    {s.titoloGalleria && <h2>{s.titoloGalleria}</h2>}
+                    <Galleria foto={s.galleria} className="tr-piatti" />
+                </section>
+            )}
+
+            {s.recensioni.length > 0 && (
+                <section className="tr-voci">
+                    {s.recensioni.slice(0, 4).map((r, i) => (
+                        <blockquote key={i} data-r><p>{r.text}</p><footer>{r.author} <Stelle n={r.stars} /></footer></blockquote>
+                    ))}
+                </section>
+            )}
+
+            <Altro s={s} />
+            <Prenota s={s} p={p} className="tr-prenota" />
+
+            <section id="sec-dove" className="tr-dove">
+                {s.indirizzo && (
+                    <a className="tr-indirizzo menu-focus" href={s.mappa} target="_blank" rel="noopener noreferrer">
+                        <span>{s.indirizzo}</span><small>Apri la mappa</small>
+                    </a>
+                )}
+                {s.comeArrivare && <p className="tr-come">{s.comeArrivare}</p>}
+                <div className="tr-dove-griglia">
+                    <Orari s={s} />
+                    <Contatti s={s} />
+                </div>
+            </section>
+
+            <footer className="tr-fondo">
+                <img src={D('pizza')} alt="" loading="lazy" />
+                <NomeLargo as="p" nome={s.nome} perRiga={[8, 20]} altezza={0.45} />
+                <Legale p={p} />
+            </footer>
+        </Radice>
+    );
+};
+export default Tribunali;

@@ -1,4 +1,5 @@
 import React from 'react';
+import { SITI } from '../../../Client/siti/elenco';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import type { StyleDto } from '../../../types';
@@ -160,6 +161,11 @@ p, h1, h2, h3, ol { margin: 0; }
 .pdf-legend-list { list-style: none; padding: 0; columns: 3; column-gap: 8mm; }
 .pdf-legend-list > li { break-inside: avoid; }
 img { max-width: 100%; }
+/* Copertina al vivo: pagina sua, senza margini */
+@page copertina { margin: 0; }
+:is(${SITI.filter(k => k !== 'ortica').map(k => `[data-menu-template="${k}"]`).join(', ')}) .pdf-cat-head :is(h2, h3).menu-h { font-size: 25pt !important; line-height: 1 !important; color: var(--menu-emph); }
+.pdf-copertina { display: block; width: 210mm; height: 297mm; page: copertina; break-after: page; page-break-after: always; }
+@media screen { .pdf-copertina { margin: -14mm -13mm 14mm; box-shadow: 0 3mm 0 #e5e7eb; } }
 `;
 
 export function buildMenuPrintHtml(input: BuildMenuPrintInput): string {
@@ -190,6 +196,8 @@ export function buildMenuPrintHtml(input: BuildMenuPrintInput): string {
             menu={menu}
             venueName={venueName}
             venueSub={venueSub || undefined}
+            motto={((styles as any)?.description || '').trim().split('\n')[0].slice(0, 70) || undefined}
+            cover={options.cover !== false}
             logoUrl={logoUrl}
             heroBg={heroBg}
             allergenStyle={options.allergenStyle}

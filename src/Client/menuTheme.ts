@@ -236,8 +236,8 @@ function hexToRgbTuple(hex: string): string {
  */
 const INK_SHADOW: Record<TemplateLook['ink'], string> = {
     none: 'none',
-    // carattere mobile: l'inchiostro si allarga appena attorno all'occhio della lettera
-    letterpress: '0 0 0.6px currentColor, 0.35px 0.4px 0 color-mix(in srgb, currentColor 45%, transparent)',
+    // carattere mobile: nessuna ombra. Sui nomi in Bodoni maiuscolo la sbavatura sembrava un testo stampato due volte
+    letterpress: 'none',
     // risografia: il secondo passaggio (rosa) esce di registro in basso a destra
     misregister: '0.055em 0.045em 0 color-mix(in srgb, var(--menu-accent) 88%, transparent)',
     // macchina da scrivere: battuta un po' carica e doppia

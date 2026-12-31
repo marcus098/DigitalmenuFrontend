@@ -59,3 +59,4 @@
 
 @media (prefers-reduced-motion: reduce) { .sd *, .sd *::before, .sd *::after { animation: none !important; transition: none !important; } }
 [data-lp-intensity="off"].sd *, [data-lp-intensity="off"].sd *::before, [data-lp-intensity="off"].sd *::after { animation: none !important; transition: none !important; }
+.sd-stato { white-space: nowrap; }

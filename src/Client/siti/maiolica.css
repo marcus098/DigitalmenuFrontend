@@ -17,7 +17,7 @@
 .mi-menu { padding-bottom: clamp(50px, 7vw, 110px); }
 .mi-fascia { height: clamp(56px, 7.6vw, 118px); background: var(--m1) 0 0 / auto 100% repeat-x; transition: none; background-position-x: calc(var(--sy, 0) * .12px * (1 - 2 * mod(var(--k), 2))); } .mi-cat:nth-child(even) .mi-fascia { background-image: var(--m2); }
 .mi-cat { display: grid; } .mi-cat-testa, .mi-cat ul { padding: 0 var(--mx); }
-.mi-cat-testa { padding-top: clamp(34px, 4.6vw, 80px); } .mi-cat-testa h2 { font-size: clamp(3.4rem, 9vw, 10rem); line-height: .88; color: var(--a); overflow-wrap: anywhere; } .mi-cat-testa p { margin-top: 14px; font-size: 1.25rem; font-weight: 500; }
+.mi-cat-testa { padding-top: clamp(34px, 4.6vw, 80px); } .mi-cat-testa h2 { font-size: min(clamp(3.4rem, 9vw, 10rem), calc(var(--col, 90vw) / (var(--l) * .6))); line-height: .88; color: var(--a); } .mi-cat-testa p { margin-top: 14px; font-size: 1.25rem; font-weight: 500; }
 .mi-cat ul { padding-top: clamp(20px, 2.6vw, 40px); padding-bottom: clamp(40px, 5.4vw, 92px); }
 @media (min-width: 900px) { .mi-cat { grid-template-columns: 1fr 1fr; } .mi-fascia { grid-column: 1 / -1; } .mi-cat-testa { padding-right: 0; } .mi-cat ul { padding-top: clamp(44px, 5.4vw, 96px); } }
 .mi-cat li button { display: flex; align-items: center; gap: 18px; width: 100%; padding: 14px 0 15px; border-bottom: 2.5px solid var(--fg); transition: background-color .15s, padding .2s; } .mi-cat li button > span:not(.sd-prezzo) { flex: 1; min-width: 0; }
@@ -38,3 +38,4 @@
 .mi-muro { height: clamp(110px, 18vw, 280px); background: var(--m2) 0 0 / auto 50%; } .mi-fondo > div:last-child { padding: clamp(20px, 3vw, 44px) var(--mx) 22px; } .mi-fondo .nl { --nl-lh: 1; color: var(--a); } .mi-fondo .sd-legale { margin-top: 20px; }
 
 @media (max-width: 899px) { .mi-nav button:not(:last-of-type) { display: none; } .mi-cartello { margin: 32svh 0 0; } .mi-limoni { width: 104vw; right: -16vw; bottom: calc(100% - min(6vw, 22px)); } .mi-intro > div { width: 100%; } .mi-intro .sd-btn { flex: 1; padding: 0 16px; } }
+@media (min-width: 900px) { .mi { --col: 44vw; } }

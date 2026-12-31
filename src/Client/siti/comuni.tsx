@@ -60,16 +60,16 @@ export function useScena(ref: React.RefObject<HTMLElement | null>, attiva: boole
 
 /**
  * Nome a tutta larghezza: ogni riga viene misurata e ingrandita finché tocca i bordi del suo spazio.
- * `uguali`: tutte le righe alla stessa misura. `altezza`: quota massima dello schermo (0-1) per tutto il blocco, una sola o [telefono, computer].
+ * `uguali`: tutte le righe alla stessa misura. `altezza`: quota massima dello schermo (0-1) per tutto il blocco, una sola, [telefono, computer] o calcolata dal numero di righe.
  */
 export const NomeLargo: React.FC<{
-    nome: string; className?: string; perRiga?: [number, number]; altezza?: number | [number, number]; uguali?: boolean; ferma?: boolean; as?: 'h1' | 'p';
+    nome: string; className?: string; perRiga?: [number, number]; altezza?: number | [number, number] | ((righe: number, stretto: boolean) => number); uguali?: boolean; ferma?: boolean; as?: 'h1' | 'p';
     riga?: (testo: string, i: number) => React.ReactNode;
 }> = ({ nome, className, perRiga = [9, 16], altezza: quota = 0.7, uguali, ferma, as: Tag = 'h1', riga }) => {
     const box = useRef<HTMLElement>(null);
     const [stretto, setStretto] = useState(() => typeof window !== 'undefined' && window.innerWidth < 700);
-    const altezza = typeof quota === 'number' ? quota : quota[stretto ? 0 : 1];
     const righe = useMemo(() => righeNome(nome, stretto ? perRiga[0] : perRiga[1]), [nome, stretto, perRiga[0], perRiga[1]]);
+    const altezza = typeof quota === 'number' ? quota : typeof quota === 'function' ? quota(righe.length, stretto) : quota[stretto ? 0 : 1];
 
     useLayoutEffect(() => {
         const el = box.current;
@@ -80,11 +80,9 @@ export const NomeLargo: React.FC<{
             setStretto(window.innerWidth < 700);
             const spans = Array.from(el.querySelectorAll<HTMLElement>(':scope > .nl-riga > .nl-testo'));
             if (ferma) el.classList.add('nl-misura'); // le lettere che cambiano larghezza si fermano mentre si misura
-            let mis = spans.map(s => {
-                const px = parseFloat(getComputedStyle(s).fontSize) || 100;
-                const l = s.offsetWidth;
-                return l > 0 ? (px * w) / l * 0.995 : px;
-            });
+            // sempre dalla stessa dimensione: due misure dello stesso nome danno lo stesso risultato
+            spans.forEach(s => { s.style.fontSize = '100px'; });
+            let mis = spans.map(s => { const l = s.offsetWidth; return l > 0 ? (100 * w) / l * 0.995 : 100; });
             if (ferma) el.classList.remove('nl-misura');
             // "Al / Pescatore": la riga corta non diventa più del doppio dell'altra
             const minima = Math.min(...mis);
@@ -98,10 +96,10 @@ export const NomeLargo: React.FC<{
             el.style.setProperty('--nl-tira', Math.max(1, Math.min(3.4, (window.innerHeight * altezza) / Math.max(1, tot))).toFixed(3));
             el.style.setProperty('--nl-h', `${(tot * k).toFixed(1)}px`);
         };
-        // prima misura a dimensione nota, così le trasformazioni in corso non falsano il conto
-        el.querySelectorAll<HTMLElement>('.nl-testo').forEach(s => { s.style.fontSize = '100px'; });
         misura();
-        const ro = new ResizeObserver(() => misura());
+        // l'altezza cambia per effetto della misura stessa: si rimisura solo se cambia la larghezza
+        let larga = el.clientWidth;
+        const ro = new ResizeObserver(() => { if (el.clientWidth !== larga) { larga = el.clientWidth; misura(); } });
         ro.observe(el);
         const f = (document as any).fonts;
         f?.ready?.then(misura);
@@ -119,6 +117,9 @@ export const NomeLargo: React.FC<{
         </Tag>
     );
 };
+
+/** Lunghezza della parola più lunga: i titoli delle portate si stringono invece di spezzare "Caffetteria". */
+export const parola = (s: string): React.CSSProperties => ({ ['--l' as any]: Math.max(4, ...s.split(/\s+/).map(x => x.length)) });
 
 export const Pulsante: React.FC<{ a: Azione; className?: string; children?: React.ReactNode }> = ({ a, className, children }) => {
     const c = `menu-focus sd-btn ${className || ''}`;

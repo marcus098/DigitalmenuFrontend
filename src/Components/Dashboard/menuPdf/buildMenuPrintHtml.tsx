@@ -163,6 +163,7 @@ p, h1, h2, h3, ol { margin: 0; }
 img { max-width: 100%; }
 /* Copertina al vivo: pagina sua, senza margini */
 @page copertina { margin: 0; }
+:is(${SITI.map(k => `[data-menu-template="${k}"]`).join(', ')}) :is(.pdf-item, .pdf-cat-head) * { font-style: normal !important; }
 :is(${SITI.filter(k => k !== 'ortica').map(k => `[data-menu-template="${k}"]`).join(', ')}) .pdf-cat-head :is(h2, h3).menu-h { font-size: 25pt !important; line-height: 1 !important; color: var(--menu-emph); }
 .pdf-copertina { display: block; width: 210mm; height: 297mm; page: copertina; break-after: page; page-break-after: always; }
 @media screen { .pdf-copertina { margin: -14mm -13mm 14mm; box-shadow: 0 3mm 0 #e5e7eb; } }

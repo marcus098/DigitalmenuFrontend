@@ -1,6 +1,6 @@
 import React from 'react';
 import { SitoProps, useSito } from './dati';
-import { Altro, Contatti, D, Galleria, Legale, NomeLargo, Orari, Prenota, Prezzo, Pulsante, Radice, Stato, Stelle, voci } from './comuni';
+import { Altro, Contatti, D, Galleria, Legale, NomeLargo, Orari, Prenota, Prezzo, Pulsante, Radice, Stato, Stelle, voci, parola } from './comuni';
 import './tribunali.css';
 
 /**
@@ -38,7 +38,7 @@ const Tribunali: React.FC<SitoProps> = p => {
                     {s.portate.map(c => (
                         <div key={c.id} className="tr-cat">
                             <div className="tr-cat-testa">
-                                <h2>{c.nome}</h2>
+                                <h2 style={parola(c.nome)}>{c.nome}</h2>
                                 {c.desc && <p>{c.desc}</p>}
                             </div>
                             <ul>

@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { fmtMin, weekIntervals } from '../landing/liveHours';
 import { SitoProps, useSito, Sito } from './dati';
-import { Altro, Contatti, D, Galleria, Legale, NomeLargo, Orari, Prenota, Prezzo, Pulsante, Radice, Stato, Stelle, voci } from './comuni';
+import { Altro, Contatti, D, Galleria, Legale, NomeLargo, Orari, Prenota, Prezzo, Pulsante, Radice, Stato, Stelle, voci, parola } from './comuni';
 import './bancone.css';
 
 const FASI = ['mattina', 'giorno', 'sera'] as const;
@@ -58,9 +58,9 @@ const Bancone: React.FC<SitoProps> = p => {
                     <Orologio s={s} />
                     <nav aria-label="Sezioni">{voci(s).map(([l, id]) => <button key={id} type="button" className="menu-focus" onClick={() => p.scrollTo(id)}>{l}</button>)}</nav>
                 </div>
-                <header className="bc-hero" data-ora="mattina" id="inizio">
+                <header className="bc-hero" data-lungo={(s.motto || '').length > 45 || undefined} data-ora="mattina" id="inizio">
                     <div className="bc-sole" aria-hidden="true" />
-                    <NomeLargo nome={s.nome} className="bc-nome" perRiga={[7, 12]} altezza={0.62}
+                    <NomeLargo nome={s.nome} className="bc-nome" perRiga={[7, 12]} altezza={(righe, tel) => (!tel && righe === 2 ? 0.46 : 0.62)}
                         riga={(t, r) => Array.from(t).map((c, i) => <span key={i} className="bc-l" style={{ ['--n' as any]: i + r * 5 }}>{c === ' ' ? '\u00a0' : c}</span>)} />
                     <Adesivo nome="caffe" className="a1" /><Adesivo nome="cornetto" className="a2" /><Adesivo nome="spritz" className="a3" /><Adesivo nome="panino" className="a4" />
                     <div className="bc-intro">
@@ -73,7 +73,7 @@ const Bancone: React.FC<SitoProps> = p => {
                     <section id="sec-menu" className="bc-menu">
                         {s.portate.map((c, k) => (
                             <article key={c.id} className="bc-foglio" data-ora={fase(k)} data-r style={{ ['--g' as any]: `${[-1.4, 1.1, -.6, 1.6, -1][k % 5]}deg` }}>
-                                <h2>{c.nome}</h2>
+                                <h2 style={parola(c.nome)}>{c.nome}</h2>
                                 {c.desc && <p>{c.desc}</p>}
                                 <ul>
                                     {c.piatti.slice(0, 8).map(x => (

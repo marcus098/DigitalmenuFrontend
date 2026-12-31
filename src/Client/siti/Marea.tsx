@@ -1,6 +1,6 @@
 import React from 'react';
 import { SitoProps, useSito, Sito } from './dati';
-import { Altro, Contatti, D, Galleria, Legale, NomeLargo, Orari, Prenota, Prezzo, Pulsante, Radice, Stato, Stelle, voci } from './comuni';
+import { Altro, Contatti, D, Galleria, Legale, NomeLargo, Orari, Prenota, Prezzo, Pulsante, Radice, Stato, Stelle, voci, parola } from './comuni';
 import './marea.css';
 
 /**
@@ -59,7 +59,7 @@ const Marea: React.FC<SitoProps> = p => {
                 <section id="sec-menu" className="ma-menu">
                     {s.portate.map((c, k) => (
                         <div key={c.id} className="ma-cat">
-                            <h2 data-p><span>{c.nome}</span></h2>
+                            <h2 style={parola(c.nome)} data-p><span>{c.nome}</span></h2>
                             {c.desc && <p className="ma-cat-desc">{c.desc}</p>}
                             <ul>
                                 {c.piatti.slice(0, 8).map(x => (

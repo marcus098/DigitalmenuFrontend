@@ -22,7 +22,7 @@
 .bc-menu { display: grid; gap: clamp(28px, 4vw, 64px); padding: clamp(70px, 9vw, 150px) var(--mx) clamp(30px, 4vw, 60px); }
 @media (min-width: 900px) { .bc-menu { grid-template-columns: 1fr 1fr; align-items: start; } .bc-foglio:nth-child(even) { margin-top: 14vw; } .bc-foglio:nth-child(odd):not(:first-child) { margin-top: -4vw; } }
 .bc-foglio { background: #fff; color: var(--fg); border-radius: clamp(26px, 3vw, 46px); padding: clamp(22px, 3vw, 46px); rotate: var(--g); transition: rotate .4s cubic-bezier(.3,1.5,.5,1), opacity .7s, transform .8s; box-shadow: 0 5px 0 rgba(43,26,18,.16); } .bc-foglio:hover { rotate: 0deg; }
-.bc-foglio h2 { font-size: clamp(2.8rem, 6vw, 6rem); line-height: .9; letter-spacing: -.02em; } .bc-foglio > p { margin-top: 10px; font-size: 1.15rem; color: var(--mu); }
+.bc-foglio h2 { font-size: min(clamp(2.8rem, 6vw, 6rem), calc(var(--col, 78vw) / (var(--l) * .64))); line-height: .9; letter-spacing: -.02em; } .bc-foglio > p { margin-top: 10px; font-size: 1.15rem; color: var(--mu); }
 .bc-foglio ul { margin-top: clamp(14px, 2vw, 28px); } .bc-foglio li button { display: flex; align-items: center; gap: 16px; width: 100%; padding: 13px 12px; margin: 0 -12px; border-radius: 20px; width: calc(100% + 24px); transition: background-color .15s; } .bc-foglio li button:hover { background: var(--b); }
 .bc-foglio li span:not(.sd-prezzo) { flex: 1; min-width: 0; } .bc-foglio strong { display: block; font-weight: 700; font-size: 1.22rem; line-height: 1.2; } .bc-foglio small { display: block; color: var(--mu); font-size: .98rem; } .bc-foglio .sd-prezzo { font-family: var(--fd); font-size: 1.7rem; } .bc-foglio .sd-prezzo small { display: inline; font-size: .6em; color: inherit; }
 .bc-foglio img { width: 62px; height: 62px; border-radius: 50%; object-fit: cover; flex: none; } .bc-altri { margin-top: 12px; min-height: 48px; font-weight: 700; color: var(--a); }
@@ -40,3 +40,6 @@
 
 /* nomi lunghi (tre o quattro righe): i disegni si spostano e non coprono le lettere */
 @media (min-width: 900px) { .bc-hero:has(:is([data-righe="3"], [data-righe="4"])) .bc-adesivo.a1 { left: 63vw; bottom: 34%; } .bc-hero:has(:is([data-righe="3"], [data-righe="4"])) .bc-adesivo.a4 { left: 62vw; top: 15%; } .bc-hero:has(:is([data-righe="3"], [data-righe="4"])) .bc-adesivo.a3 { right: 7vw; bottom: 19%; } }
+@media (min-width: 900px) { .bc { --col: 38vw; } }
+@media (min-width: 900px) { .bc-hero:has([data-righe="2"]) .bc-adesivo { width: clamp(90px, 10vw, 170px); } .bc-hero:has([data-righe="2"]) .bc-adesivo.a4 { left: 30vw; top: 4%; } .bc-hero:has([data-righe="2"]) .bc-adesivo.a2 { right: 9vw; top: 9%; } .bc-hero:has([data-righe="2"]) .bc-adesivo.a1 { left: 35vw; bottom: 3%; } .bc-hero:has([data-righe="2"]) .bc-adesivo.a3 { width: clamp(70px, 7.4vw, 120px); right: 45vw; bottom: 2%; } }
+@media (max-width: 899px) { .bc-hero[data-lungo] :is(.a1, .a3) { display: none; } }

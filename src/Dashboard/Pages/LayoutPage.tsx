@@ -526,7 +526,7 @@ const LayoutPage: React.FC = () => {
         showWhyUs: true, showBooking: true, showTicker: true, landingTemplate: 'default',
     });
 
-    const [activeTab,        setActiveTab]        = useState<ActiveTab>('sections');
+    const [activeTab,        setActiveTab]        = useState<ActiveTab>(() => (new URLSearchParams(window.location.search).get('scheda') === 'template' ? 'template' : 'sections'));
     const [activeMobileView, setActiveMobileView] = useState<'edit' | 'preview'>('edit');
     const [logoFile,         setLogoFile]         = useState<File | null>(null);
     const [heroFile,         setHeroFile]         = useState<File | null>(null);
@@ -562,7 +562,7 @@ const LayoutPage: React.FC = () => {
     const [params, setParams] = useSearchParams();
     useEffect(() => {
         const stile = params.get('stile');
-        if (params.get('scheda') === 'template' || stile) setActiveTab('template');
+        if (stile) setActiveTab('template');
         if (!styles || !isSito(stile)) return;
         const def = TEMPLATE_BY_KEY[stile];
         setDraftTheme(prev => ({

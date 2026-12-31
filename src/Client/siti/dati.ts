@@ -60,6 +60,19 @@ export function orariInRighe(days: DayHours[] | null, oggi: number): RigaOrario[
     }));
 }
 
+/**
+ * Il primo paragrafo va in grande: se è lungo ci va solo l'inizio (una o due frasi), il resto diventa testo normale.
+ * Chi incolla la sua storia tutta di fila non si ritrova tre schermate di titolo.
+ */
+function apertura(p: string[]): string[] {
+    if (!p[0] || p[0].length <= 150) return p;
+    const frasi = p[0].match(/[^.!?…]+[.!?…]+["»”']*\s*|[^.!?…]+$/g) || [p[0]];
+    let testa = frasi[0], n = 1;
+    while (n < frasi.length && (testa + frasi[n]).trim().length <= 130) testa += frasi[n++];
+    const resto = frasi.slice(n).join('').trim();
+    return resto ? [testa.trim(), resto, ...p.slice(1)] : p;
+}
+
 const NOMI_AZIONE: Record<LandingButton['action'], string> = {
     menu: 'Il menù', reserve: 'Prenota', call: 'Chiama', whatsapp: 'WhatsApp', link: 'Scopri di più', takeaway: 'Asporto',
 };
@@ -134,7 +147,7 @@ export function useSito(p: SitoProps) {
         const indirizzo = p.address.trim();
         const storia = about && (about.text.trim() || foto(about.image)) ? {
             titolo: about.title.trim(), testo: about.text.trim(),
-            paragrafi: about.text.split(/\n\s*\n/).map(x => x.trim()).filter(Boolean), foto: foto(about.image),
+            paragrafi: apertura(about.text.split(/\n\s*\n/).map(x => x.trim()).filter(Boolean)), foto: foto(about.image),
         } : null;
 
         return {

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { SitoProps, useSito } from './dati';
-import { Altro, Contatti, D, Galleria, Legale, NomeLargo, Orari, Prenota, Prezzo, Pulsante, Radice, Stato, Stelle, voci } from './comuni';
+import { Altro, Contatti, D, Galleria, Legale, NomeLargo, Orari, Prenota, Prezzo, Pulsante, Radice, Stato, Stelle, voci, parola } from './comuni';
 import './brace.css';
 
 /** Tela di brace: rumore a più livelli colorato dal nero al giallo. Si disegna una volta sola, poi è un'immagine. */
@@ -95,7 +95,7 @@ const Brace: React.FC<SitoProps> = p => {
                 <section className="br-tagli">
                     <img className="br-lama" src={D('mannaia')} alt="" loading="lazy" data-p />
                     {tagli.map((x, i) => (
-                        <button key={x.id} type="button" className="br-taglio menu-focus" onClick={x.apri} data-p style={{ ['--k' as any]: i % 2 ? -1 : 1 }} aria-label={x.nome}>
+                        <button key={x.id} type="button" className="br-taglio menu-focus" onClick={x.apri} data-p style={{ ['--k' as any]: i % 2 ? -1 : 1, ['--c' as any]: x.nome.length }} aria-label={x.nome}>
                             <span className="br-meta" aria-hidden="true">{x.nome}</span><span className="br-meta sotto" aria-hidden="true">{x.nome}</span>
                             <small>{x.desc}</small>{s.mostraPrezzi && <Prezzo p={x} />}
                         </button>
@@ -108,7 +108,7 @@ const Brace: React.FC<SitoProps> = p => {
                     <img className="br-tomahawk" src={D('tomahawk')} alt="" loading="lazy" />
                     {s.portate.map(c => (
                         <div key={c.id} className="br-cat">
-                            <h2 data-r>{c.nome}</h2>
+                            <h2 style={parola(c.nome)} data-r>{c.nome}</h2>
                             {c.desc && <p className="br-cat-desc">{c.desc}</p>}
                             <ul>
                                 {c.piatti.slice(0, 10).map(x => (

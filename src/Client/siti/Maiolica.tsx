@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useMenuLook } from '../../Components/Client/MenuThemeProvider';
 import { SitoProps, useSito } from './dati';
 import { maiolica } from './maioliche';
-import { Altro, Contatti, D, Galleria, Legale, NomeLargo, Orari, Prenota, Prezzo, Pulsante, Radice, Stato, Stelle, voci } from './comuni';
+import { Altro, Contatti, D, Galleria, Legale, NomeLargo, Orari, Prenota, Prezzo, Pulsante, Radice, Stato, Stelle, voci, parola } from './comuni';
 import './maiolica.css';
 
 /** Parete di piastrelle vere: si posano a onda all'apertura e si girano quando ci si passa sopra. */
@@ -50,7 +50,7 @@ const Maiolica: React.FC<SitoProps> = p => {
                         {s.portate.map((c, k) => (
                             <div key={c.id} className="mi-cat">
                                 <div className="mi-fascia" aria-hidden="true" style={{ ['--k' as any]: k }} />
-                                <div className="mi-cat-testa"><h2 data-r>{c.nome}</h2>{c.desc && <p>{c.desc}</p>}</div>
+                                <div className="mi-cat-testa"><h2 style={parola(c.nome)} data-r>{c.nome}</h2>{c.desc && <p>{c.desc}</p>}</div>
                                 <ul>
                                     {c.piatti.slice(0, 9).map(x => (
                                         <li key={x.id} data-r><button type="button" className="menu-focus" onClick={x.apri}>

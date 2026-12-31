@@ -64,6 +64,7 @@ const CookieBanner: React.FC = () => {
                         exit={{ y: 80, opacity: 0 }}
                         transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
                         role="dialog"
+                        data-avviso-cookie=""
                         aria-live="polite"
                         aria-label={t.label}
                         className={`fixed inset-x-0 bottom-0 z-[9999] px-4 pb-4 sm:px-6 sm:pb-6 ${

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { Portata, SitoProps, useSito } from './dati';
-import { Altro, Contatti, D, Galleria, Legale, NomeLargo, Orari, Prenota, Prezzo, Pulsante, Radice, Stato, Stelle, voci } from './comuni';
+import { Altro, Contatti, D, Galleria, Legale, NomeLargo, Orari, Prenota, Prezzo, Pulsante, Radice, Stato, Stelle, voci, parola } from './comuni';
 import { righeNome } from './righe';
 import './cambio.css';
 
@@ -78,7 +78,7 @@ const Cambio: React.FC<SitoProps> = p => {
                     <div ref={pila} className="ca-pila">
                         {s.portate.map((c, i) => (
                             <article key={c.id} id={`cat-${c.id}`} className={`ca-etichetta v${i % 4}`}>
-                                <div className="ca-et-testa"><h2>{c.nome}</h2>{c.desc && <p>{c.desc}</p>}</div>
+                                <div className="ca-et-testa"><h2 style={parola(c.nome)}>{c.nome}</h2>{c.desc && <p>{c.desc}</p>}</div>
                                 <ul>
                                     {c.piatti.slice(0, 8).map(x => (
                                         <li key={x.id}><button type="button" className="menu-focus" onClick={x.apri}>

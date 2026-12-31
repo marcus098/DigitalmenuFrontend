@@ -1002,3 +1002,9 @@ code {
 @media (max-width: 767px) { .lp-has-bar { --lp-bar-h: calc(60px + env(safe-area-inset-bottom, 0px)); } }
 .lp-totop--bar { bottom: 20px; }
 @media (max-width: 767px) { .lp-totop--bar { bottom: calc(76px + env(safe-area-inset-bottom, 0px)); } }
+
+/* Stili coordinati: avviso cookie bianco e nero, il tema scuro e oro stonerebbe */
+body:has(:is([data-menu-template="tribunali"], [data-menu-template="marea"], [data-menu-template="brace"], [data-menu-template="bancone"], [data-menu-template="cambio"], [data-menu-template="maiolica"], [data-menu-template="ortica"])) [data-avviso-cookie] > div { background: #fff; border-color: rgba(0, 0, 0, .14); color: #1b1b1b; }
+body:has(:is([data-menu-template="tribunali"], [data-menu-template="marea"], [data-menu-template="brace"], [data-menu-template="bancone"], [data-menu-template="cambio"], [data-menu-template="maiolica"], [data-menu-template="ortica"])) [data-avviso-cookie] :is(p, a, button) { color: #1b1b1b; }
+body:has(:is([data-menu-template="tribunali"], [data-menu-template="marea"], [data-menu-template="brace"], [data-menu-template="bancone"], [data-menu-template="cambio"], [data-menu-template="maiolica"], [data-menu-template="ortica"])) [data-avviso-cookie] button { border-color: rgba(0, 0, 0, .28); } body:has(:is([data-menu-template="tribunali"], [data-menu-template="marea"], [data-menu-template="brace"], [data-menu-template="bancone"], [data-menu-template="cambio"], [data-menu-template="maiolica"], [data-menu-template="ortica"])) [data-avviso-cookie] button:hover { background: #f1f1f1; }
+body:has(:is([data-menu-template="tribunali"], [data-menu-template="marea"], [data-menu-template="brace"], [data-menu-template="bancone"], [data-menu-template="cambio"], [data-menu-template="maiolica"], [data-menu-template="ortica"])) [data-avviso-cookie] button[class*="c9a84c"] { background: #1b1b1b; color: #fff; }

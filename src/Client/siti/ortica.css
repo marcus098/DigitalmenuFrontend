@@ -27,7 +27,7 @@
 
 .or-menu { position: relative; padding: 0 var(--mx) clamp(80px, 11vw, 190px); overflow: clip; } .or-menu > img { width: min(72vw, 1150px); margin: 0 0 clamp(30px, 5vw, 90px) auto; transform: translateX(calc((.5 - var(--p, .5)) * 22vw)); }
 .or-cat { display: grid; gap: 20px clamp(30px, 5vw, 90px); padding: clamp(26px, 3.4vw, 60px) 0; border-top: 1px solid var(--fg); } @media (min-width: 900px) { .or-cat { grid-template-columns: 5fr 7fr; } }
-.or-cat h2 { font-size: clamp(2rem, 3.6vw, 4rem); line-height: 1; } .or-cat > div p { margin-top: 12px; color: var(--mu); }
+.or-cat h2 { font-size: min(clamp(2rem, 3.6vw, 4rem), calc(90vw / (var(--l) * .6))); line-height: 1; } .or-cat > div p { margin-top: 12px; color: var(--mu); }
 .or-cat li button { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 24px; width: 100%; padding: 13px 0; border-bottom: 1px solid var(--filo); transition: padding .3s; } .or-cat li:first-child button { padding-top: 6px; } .or-cat li:last-child button { border: 0; } .or-cat li button:hover { padding-left: 14px; } .or-cat strong { font-weight: 400; font-size: 1.32rem; line-height: 1.25; letter-spacing: -.02em; } .or-cat li span:nth-child(2) { grid-row: 2; color: var(--mu); } .or-cat .sd-prezzo { grid-row: 1; grid-column: 2; font-size: 1.2rem; }
 .or .or-menu > .sd-btn { margin-top: clamp(30px, 4vw, 70px); min-height: 0; font-size: clamp(2.3rem, 5vw, 5.4rem); font-weight: 300; letter-spacing: -.045em; line-height: 1.15; }
 

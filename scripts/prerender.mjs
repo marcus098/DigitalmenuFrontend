@@ -76,9 +76,11 @@ async function main() {
   const { default: puppeteer } = await import('puppeteer-core');
   const server = await startServer(fs.readFileSync(path.join(BUILD, 'index.html')));
   const origin = `http://127.0.0.1:${server.address().port}`;
-  const browser = await puppeteer.launch({ executablePath, headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage', '--lang=it-IT'] });
+  const launch = () => puppeteer.launch({ executablePath, headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage', '--lang=it-IT'] });
+  let browser;
   const failed = [];
   try {
+    browser = await launch().catch(() => launch()); // su una macchina lenta il primo avvio può scadere
     for (const r of ROUTES) {
       const ctx = await browser.createBrowserContext();
       const page = await ctx.newPage();
@@ -145,8 +147,8 @@ async function main() {
       await ctx.close();
     }
   } finally {
-    await browser.close();
-    server.close();
+    server.close(); // sempre, anche se Chrome non parte: altrimenti il processo non termina e la build resta appesa
+    await browser?.close();
   }
   console.log(`[prerender] ${ROUTES.length - failed.length}/${ROUTES.length} pagine create`);
 }

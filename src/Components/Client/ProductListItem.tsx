@@ -4,6 +4,8 @@ import { Plus } from 'lucide-react';
 import { useMenuLook } from './MenuThemeProvider';
 import { imageRadius, MenuDescription, MenuNumber, MenuPrice, MenuTags, rowPadding } from './MenuPrimitives';
 import { FrozenMark, MenuAllergenMarkers, useProductAllergens } from './MenuAllergens';
+import { useData } from '../../Context/DataContext';
+import { useMenuT } from '../../Client/menuI18n';
 import { allergenById } from '../../Utilities/Utilities';
 
 interface ProductListItemProps {
@@ -35,10 +37,12 @@ const ProductListItem: React.FC<ProductListItemProps> = ({ product, onClick, ind
     const from = !!product.options && product.options.length > 1;
     const number = look.productNumbers && index ? String(index).padStart(2, '0') : null;
     const { effective, frozen, filteredTraces } = useProductAllergens(product);
+    const { allergenStatus } = useData();
+    const t = useMenuT();
     const allergenNames = (ids: number[]) => ids.map(id => allergenById.get(id)?.name).filter(Boolean).join(', ');
     // L'aria-label sostituisce il contenuto del bottone: gli allergeni vanno ripetuti qui
-    const ariaLabel = `${eyebrow ? `${eyebrow}: ` : ''}${product.name}${frozen ? " (surgelato o congelato all'origine)" : ''}, ${from ? 'da ' : ''}${price.toFixed(2)} euro.`
-        + (effective.length > 0 ? ` Allergeni: ${allergenNames(effective)}.` : '')
+    const ariaLabel = `${eyebrow ? `${eyebrow}: ` : ''}${product.name}${frozen ? " (surgelato o congelato all'origine)" : ''}, ${from ? `${t('from')} ` : ''}${price.toFixed(2)} euro.`
+        + (effective.length > 0 ? ` Allergeni: ${allergenNames(effective)}.` : allergenStatus !== 'complete' ? ` ${t('allergensToConfirm')}.` : '')
         + (filteredTraces.length > 0 ? ` Attenzione: può contenere tracce di ${allergenNames(filteredTraces)}.` : '')
         + ' Apri per aggiungere';
 

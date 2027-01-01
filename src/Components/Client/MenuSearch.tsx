@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Search, X } from 'lucide-react';
 import { useData } from '../../Context/DataContext';
-import { useMenuT } from '../../Client/menuI18n';
+import { sizeName, useMenuT } from '../../Client/menuI18n';
 import { CategoryDto, IngredientDto, ProductDto } from '../../types';
 import { findCompatibleSelection } from '../../Utilities/variants';
 import { useMenuLook } from './MenuThemeProvider';
@@ -37,7 +37,7 @@ const buildIndexText = (p: ProductDto, ingredientsMap: Map<number, IngredientDto
     p.description,
     // Cercando un ingrediente finito non si propone il piatto per quello
     ...(p.ingredients ?? []).map(id => ingredientsMap.get(id)).filter(i => i?.available !== false).map(i => i?.name),
-    ...(p.options ?? []).map(o => o.name),
+    ...(p.options ?? []).flatMap(o => [o.name, sizeName(o.name, 'en')]),
     ...(p.variantGroups ?? []).flatMap(g => [g.name, ...(g.choices ?? []).map(c => c.name)]),
 ].map(normalizeSearch).filter(Boolean).join(' | ');
 

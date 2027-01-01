@@ -12,6 +12,7 @@ import useCartCount from '../../Utilities/useCartCount';
 import { useCanOrder } from '../../Utilities/entitlements';
 import { ArrowLeft, ChefHat } from 'lucide-react';
 import { FrozenMark, MenuAllergenDetails, MenuAllergenFooter } from '../../Components/Client/MenuAllergens';
+import { FromWord } from '../../Components/Client/MenuPrimitives';
 import { getProductAllergens } from '../../Utilities/Utilities';
 
 const pageVariants: Variants = {
@@ -226,7 +227,7 @@ const ClientProductPage: React.FC = () => {
                                         className="text-xs"
                                         style={{ color: 'var(--menu-muted)', fontFamily: 'var(--menu-font-body)' }}
                                     >
-                                        da
+                                        <FromWord />
                                     </p>
                                 )}
                             </div>

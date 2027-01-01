@@ -1,3 +1,4 @@
+import type { AllergenStatus } from './Utilities/Utilities';
 import React from "react";
 import {Comand, ComandCheckout, CheckoutRequest} from "./ComandType";
 import {UserProfile} from "./Dashboard/Pages/ProfilePage";
@@ -32,7 +33,9 @@ export interface DataContextType{
     /** Contatore degli eventi ordine ricevuti via SSE (dashboard): cambia a ogni aggiornamento realtime. */
     orderEventTick: number
     waiters?: boolean
+    /** Vuoto finché il menu ha piatti senza allergeni: un filtro farebbe passare per sicuro un piatto senza dati */
     selectedAllergens: number[]
+    allergenStatus: AllergenStatus
     setSelectedAllergens: React.Dispatch<React.SetStateAction<number[]>>
     categoriesMap: Map<number, CategoryDto>
     imagesList: ImageDto[]

@@ -3,6 +3,7 @@ import { ArrowUpRight, MapPin, MessageCircle, Phone, Mail, Star } from 'lucide-r
 import { BookingForm, FbIcon, IgIcon, legalLine, TkIcon } from '../landing/LandingPrimitives';
 import { Lightbox, useLightbox } from '../landing/Lightbox';
 import { liveStatus, useRomeNow } from '../landing/liveHours';
+import { FromWord } from '../../Components/Client/MenuPrimitives';
 import { ActionBar } from '../landing/SectionsLanding';
 import { Azione, Contatto, euro, Foto, orariInRighe, Piatto, Sito, SitoProps } from './dati';
 import { righeNome } from './righe';
@@ -132,7 +133,7 @@ export const Pulsante: React.FC<{ a: Azione; className?: string; children?: Reac
 
 /** Prezzo "€ 12,50" (niente se è zero: percorsi degustazione, prezzo al chilo da chiedere). */
 export const Prezzo: React.FC<{ p: Piatto; className?: string; simbolo?: boolean }> = ({ p, className, simbolo = true }) => (
-    p.prezzo > 0 ? <span className={`sd-prezzo ${className || ''}`}>{p.da && <small>da </small>}{euro(p.prezzo)}{simbolo && <small> €</small>}</span> : null
+    p.prezzo > 0 ? <span className={`sd-prezzo ${className || ''}`}>{p.da && <small><FromWord /> </small>}{euro(p.prezzo)}{simbolo && <small> €</small>}</span> : null
 );
 
 export const Stato: React.FC<{ s: Sito; className?: string }> = ({ s, className }) => {

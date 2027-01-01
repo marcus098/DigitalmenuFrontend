@@ -10,7 +10,7 @@ import { motion } from 'framer-motion';
 import { X, Plus, Minus, ChevronDown, Search } from 'lucide-react';
 import { MenuAllergenDetails } from './Client/MenuAllergens';
 import VariantPicker from './Client/VariantPicker';
-import { useMenuT } from '../Client/menuI18n';
+import { sizeName, useMenuT } from '../Client/menuI18n';
 import {
     CartLine,
     completeSelection,
@@ -200,7 +200,7 @@ const ProductCustomizationDrawer: React.FC<ProductCustomizationDrawerProps> = ({
                                     legend={t('format')}
                                     value={selectedOption}
                                     onChange={changeOption}
-                                    choices={dish.options.map(opt => ({ id: opt.name, name: opt.name, priceLabel: formatPrice(opt.price, menuLang) }))}
+                                    choices={dish.options.map(opt => ({ id: opt.name, name: sizeName(opt.name, menuLang), priceLabel: formatPrice(opt.price, menuLang) }))}
                                 />
                             )}
 
@@ -227,7 +227,7 @@ const ProductCustomizationDrawer: React.FC<ProductCustomizationDrawerProps> = ({
 
                             {/* Ingredienti Inclusi */}
                             <div>
-                                <h3 className="font-semibold text-lg mb-2" style={{ color: 'var(--menu-text)' }}>Ingredienti inclusi</h3>
+                                <h3 className="font-semibold text-lg mb-2" style={{ color: 'var(--menu-text)' }}>{t('includedIngredients')}</h3>
                                 <div className="rounded-lg" style={{ border: '1px solid var(--menu-border)' }}>
                                     {includedIngredients.map((ing, idx) => (
                                         <div key={`incl-${ing.id}`} style={idx > 0 ? { borderTop: '1px solid var(--menu-border)' } : undefined}>
@@ -267,8 +267,8 @@ const ProductCustomizationDrawer: React.FC<ProductCustomizationDrawerProps> = ({
 
                             {/* Note Speciali */}
                             <div>
-                                <label htmlFor="notes" className="font-semibold text-lg" style={{ color: 'var(--menu-text)' }}>Note speciali</label>
-                                <textarea id="notes" value={note} onChange={e => setNote(e.target.value)} className="dark-input mt-2 w-full" rows={2} placeholder="Es. ben cotto, senza sale..."/>
+                                <label htmlFor="notes" className="font-semibold text-lg" style={{ color: 'var(--menu-text)' }}>{t('specialNotes')}</label>
+                                <textarea id="notes" value={note} onChange={e => setNote(e.target.value)} className="dark-input mt-2 w-full" rows={2} placeholder={t('specialNotesHint')}/>
                             </div>
                         </div>
 

@@ -4,7 +4,7 @@ import { useData } from '../../Context/DataContext';
 import { Trash2, Minus, Plus } from 'lucide-react';
 import { CartLine, lineVariantLabels } from '../../Utilities/variants';
 import VariantSummary from './VariantSummary';
-import { useMenuT } from '../../Client/menuI18n';
+import { sizeName, useMenuT } from '../../Client/menuI18n';
 
 interface ModernCartItemProps {
     item: CartLine;
@@ -17,7 +17,7 @@ const ModernCartItem: React.FC<ModernCartItemProps> = ({
     onRemove,
     onQuantityChange,
 }) => {
-    const { productsMap, ingredientsMap } = useData();
+    const { productsMap, ingredientsMap, menuLang } = useData();
     const product = productsMap.get(item.id);
     const t = useMenuT();
     // Varianti della riga coi nomi del catalogo; le righe dei vecchi carrelli mostrano le predefinite
@@ -88,7 +88,7 @@ const ModernCartItem: React.FC<ModernCartItemProps> = ({
                     {showFormat && (
                         <p className="text-xs" style={{ color: 'var(--menu-muted)', fontFamily: 'var(--menu-font-body)' }}>
                             {t('format')}:{' '}
-                            <span style={{ color: 'var(--menu-text)' }}>{item.optionName}</span>
+                            <span style={{ color: 'var(--menu-text)' }}>{sizeName(item.optionName, menuLang)}</span>
                         </p>
                     )}
                     <VariantSummary variants={variants} />

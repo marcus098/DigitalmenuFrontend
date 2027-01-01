@@ -5,6 +5,7 @@ import { useData } from '../../Context/DataContext';
 import { useNotification } from '../../Context/NotificationContext';
 import CustomLoading from '../../Components/CustomLoading';
 import ClientStickyHeader from '../../Components/Client/ClientStickyHeader';
+import { sizeName } from '../menuI18n';
 import AllergenModal from '../../Components/Client/AllergenModal';
 import PhoneVerification from '../../Components/Client/PhoneVerification';
 import { MenuRule } from '../../Components/Client/MenuPrimitives';
@@ -610,7 +611,7 @@ const DeliveryCheckoutPage: React.FC = () => {
                         <ul className="space-y-1">
                             {cart.map((l, i) => (
                                 <li key={i} className="flex justify-between gap-3" style={{ ...muted, color: 'var(--menu-text)', fontSize: '0.88rem' }}>
-                                    <span className="min-w-0 truncate">{l.quantity}× {productsMap.get(l.id)?.name ?? ""}{l.optionName && l.optionName !== "Standard" ? ` (${l.optionName})` : ""}</span>
+                                    <span className="min-w-0 truncate">{l.quantity}× {productsMap.get(l.id)?.name ?? ""}{l.optionName && l.optionName !== "Standard" ? ` (${sizeName(l.optionName, menuLang)})` : ""}</span>
                                     <span className="tabular-nums flex-shrink-0">{formatCents(Math.round(l.price * l.quantity * 100))}</span>
                                 </li>
                             ))}

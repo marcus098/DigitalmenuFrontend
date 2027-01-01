@@ -1,3 +1,5 @@
+import { sizeName } from '../../../Client/menuI18n';
+import { allergenStatusOf, type AllergenStatus } from '../../../Utilities/Utilities';
 import type { CategoryDto, IngredientDto, ProductDto } from '../../../types';
 import type { PublicMenuTranslation } from '../../../Utilities/translationApi';
 import type { MenuTemplateKey } from '../../../Client/menuTemplates';
@@ -55,6 +57,8 @@ export interface PdfProduct {
     variants: PdfVariantGroup[];
     allergens: number[];
     traces: number[];
+    /** Accanto a piatti con gli allergeni, questo non li ha compilati: va scritto */
+    allergensToConfirm: boolean;
     frozen: boolean;
     tags: number[];
     image?: string;
@@ -73,6 +77,8 @@ export interface PdfMenuData {
     categories: PdfCategory[];
     /** Allergeni presenti nel menu stampato (per la legenda numerata). */
     usedAllergens: number[];
+    /** Calcolato su tutto il menu del locale, come nel menu online */
+    allergenStatus: AllergenStatus;
     hasFrozen: boolean;
 }
 
@@ -103,6 +109,7 @@ export function buildPdfMenu(
     const withAllergens = options.showAllergens !== false;
     const used = new Set<number>();
     let hasFrozen = false;
+    const allergenStatus = allergenStatusOf(Array.from(productsMap.values()), ingredientsMap);
 
     const categories = Array.from(categoriesMap.values())
         .filter(c => c.id > 0)
@@ -128,7 +135,7 @@ export function buildPdfMenu(
                         name: ptr?.NAME || p.name,
                         description: withDescriptions ? shortDescription(ptr?.DESCRIPTION ?? p.description) : '',
                         prices: opts.length > 1
-                            ? opts.map(o => ({ label: (o.name || '').trim(), price: Number(o.price) }))
+                            ? opts.map(o => ({ label: sizeName((o.name || '').trim(), translation?.lang ?? 'it'), price: Number(o.price) }))
                             : opts.length === 1 ? [{ label: '', price: Number(opts[0].price) }] : [],
                         variants: groups.map(g => ({
                             name: g.name,
@@ -138,6 +145,7 @@ export function buildPdfMenu(
                         })).filter(g => g.choices.length > 1 || g.choices.some(ch => ch.delta !== 0)),
                         allergens: effective,
                         traces: traces,
+                        allergensToConfirm: withAllergens && allergenStatus === 'partial' && info.effective.length === 0,
                         frozen: info.frozen,
                         tags: p.tags ?? [],
                         image: options.includeImages && p.image ? p.image : undefined,
@@ -158,6 +166,7 @@ export function buildPdfMenu(
     return {
         categories,
         usedAllergens: Array.from(used).sort((a, b) => a - b),
+        allergenStatus,
         hasFrozen,
     };
 }

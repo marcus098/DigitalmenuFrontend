@@ -42,7 +42,7 @@ const ClientStickyHeader: React.FC<ClientStickyHeaderProps> = ({
     allergenFilterCount = 0,
     primaryColor,
 }) => {
-    const { menuLang, menuLanguages, setMenuLang } = useData();
+    const { menuLang, menuLanguages, setMenuLang, allergenStatus } = useData();
     const t = useMenuT();
     const { localname } = useParams();
     const navigate = useNavigate();
@@ -88,32 +88,35 @@ const ClientStickyHeader: React.FC<ClientStickyHeaderProps> = ({
                             ))}
                         </select>
                     )}
-                    <button
-                        type="button"
-                        onClick={onAllergenClick}
-                        aria-label={t('allergensFilter')}
-                        className="menu-focus relative flex items-center gap-1.5 transition-colors active:opacity-80"
-                        style={{
-                            height: 40,
-                            padding: '0 12px',
-                            borderRadius: 'var(--menu-radius)',
-                            border: '1px solid var(--menu-rule)',
-                            background: allergenFilterCount > 0 ? 'color-mix(in srgb, #dc2626 14%, transparent)' : 'transparent',
-                            color: 'var(--menu-text)',
-                            fontFamily: 'var(--menu-font-body)',
-                        }}
-                    >
-                        <ShieldAlert className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
-                        <span className="hidden sm:inline text-xs font-semibold tracking-wide">{t('allergens')}</span>
-                        {allergenFilterCount > 0 && (
-                            <span
-                                className="absolute -top-1.5 -right-1.5 w-4 h-4 text-[10px] font-bold text-white rounded-full flex items-center justify-center"
-                                style={{ background: '#dc2626' }}
-                            >
-                                {allergenFilterCount}
-                            </span>
-                        )}
-                    </button>
+                    {/* Con piatti senza allergeni il filtro li mostrerebbe come sicuri: meglio non averlo */}
+                    {allergenStatus === 'complete' && (
+                        <button
+                            type="button"
+                            onClick={onAllergenClick}
+                            aria-label={t('allergensFilter')}
+                            className="menu-focus relative flex items-center gap-1.5 transition-colors active:opacity-80"
+                            style={{
+                                height: 40,
+                                padding: '0 12px',
+                                borderRadius: 'var(--menu-radius)',
+                                border: '1px solid var(--menu-rule)',
+                                background: allergenFilterCount > 0 ? 'color-mix(in srgb, #dc2626 14%, transparent)' : 'transparent',
+                                color: 'var(--menu-text)',
+                                fontFamily: 'var(--menu-font-body)',
+                            }}
+                        >
+                            <ShieldAlert className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
+                            <span className="hidden sm:inline text-xs font-semibold tracking-wide">{t('allergens')}</span>
+                            {allergenFilterCount > 0 && (
+                                <span
+                                    className="absolute -top-1.5 -right-1.5 w-4 h-4 text-[10px] font-bold text-white rounded-full flex items-center justify-center"
+                                    style={{ background: '#dc2626' }}
+                                >
+                                    {allergenFilterCount}
+                                </span>
+                            )}
+                        </button>
+                    )}
 
                     {showHistory && (
                         <button

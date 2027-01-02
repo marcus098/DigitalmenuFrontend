@@ -112,6 +112,7 @@ const Details: React.FC<{ product: PdfProduct; allergenStyle: AllergenStyle; lan
                     {tags.join(' · ')}
                 </p>
             )}
+            {product.allergensToConfirm && <p style={small}>{menuText('allergensToConfirm', lang)}</p>}
             {(product.allergens.length > 0 || product.traces.length > 0) && (
                 <p style={small}>
                     {product.allergens.length > 0 && (
@@ -402,7 +403,7 @@ const MenuPrintDocument: React.FC<MenuPrintDocumentProps> = (props) => {
             </main>
             <footer className="pdf-legend" style={{ color: 'var(--menu-muted)', fontFamily: 'var(--menu-font-body)', fontSize: '7.4pt', lineHeight: 1.5, textAlign: centered ? 'center' : 'left' }}>
                 <MenuRule style={{ marginBottom: '8pt' }} />
-                {showAllergens && allergenStyle === 'numbers' && (
+                {showAllergens && allergenStyle === 'numbers' && menu.allergenStatus !== 'none' && (
                     <>
                         <p style={{ margin: '0 0 3pt', fontWeight: 700, color: 'var(--menu-text)', textTransform: 'uppercase', letterSpacing: '0.12em', fontSize: '7pt' }}>
                             {menuText('allergens', lang)}
@@ -415,7 +416,7 @@ const MenuPrintDocument: React.FC<MenuPrintDocumentProps> = (props) => {
                     </>
                 )}
                 {menu.hasFrozen && <p style={{ margin: '4pt 0 0' }}>* {menuText('frozen', lang)}</p>}
-                <p style={{ margin: '4pt 0 0', opacity: 0.85 }}>{menuText('allergenFooter', lang)}</p>
+                <p style={{ margin: '4pt 0 0', opacity: 0.85 }}>{menuText(menu.allergenStatus === 'complete' ? 'allergenFooter' : 'allergenFooterIncomplete', lang)}</p>
             </footer>
         </MenuLookProvider>
     );

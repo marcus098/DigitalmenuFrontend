@@ -605,7 +605,7 @@ export function applyPreset(preset: LandingPreset, current: LandingConfig | null
             // dati del locale, non aspetto: cambiando stile restano
             ...(current ? {
                 timeZone: current.global.timeZone, defaultLang: current.global.defaultLang,
-                allergensPending: current.global.allergensPending, noticeInMenu: current.global.noticeInMenu,
+                noticeInMenu: current.global.noticeInMenu,
             } : {}),
         },
         sections,

@@ -2,9 +2,10 @@ import React from 'react';
 import { ProductDto } from '../../types';
 import { Plus } from 'lucide-react';
 import { useMenuLook } from './MenuThemeProvider';
-import { useData } from '../../Context/DataContext';
 import { imageRadius, MenuDescription, MenuNumber, MenuPrice, MenuTags, NomePiatto, rowPadding } from './MenuPrimitives';
 import { FrozenMark, MenuAllergenMarkers, useProductAllergens } from './MenuAllergens';
+import { useData } from '../../Context/DataContext';
+import { useMenuT } from '../../Client/menuI18n';
 import { allergenById } from '../../Utilities/Utilities';
 
 interface ProductListItemProps {
@@ -27,7 +28,6 @@ interface ProductListItemProps {
  */
 const ProductListItem: React.FC<ProductListItemProps> = ({ product, onClick, index, eyebrow }) => {
     const { look, showImages } = useMenuLook();
-    const { menuLang } = useData();
 
     const imageUrl = showImages && product.image
         ? `${process.env.REACT_APP_BUCKET_URL}${product.image}`
@@ -37,11 +37,13 @@ const ProductListItem: React.FC<ProductListItemProps> = ({ product, onClick, ind
     const from = !!product.options && product.options.length > 1;
     const number = look.productNumbers && index ? String(index).padStart(2, '0') : null;
     const { effective, frozen, filteredTraces } = useProductAllergens(product);
+    const { allergenStatus, menuLang } = useData();
+    const t = useMenuT();
     const allergenNames = (ids: number[]) => ids.map(id => allergenById.get(id)?.name).filter(Boolean).join(', ');
     // L'aria-label sostituisce il contenuto del bottone: gli allergeni vanno ripetuti qui.
     // Nelle altre lingue si legge il contenuto, che è già tradotto
     const ariaLabel = menuLang !== 'it' ? undefined : `${eyebrow ? `${eyebrow}: ` : ''}${product.name}${frozen ? " (surgelato o congelato all'origine)" : ''}, ${from ? 'da ' : ''}${price.toFixed(2)} euro.`
-        + (effective.length > 0 ? ` Allergeni: ${allergenNames(effective)}.` : '')
+        + (effective.length > 0 ? ` Allergeni: ${allergenNames(effective)}.` : allergenStatus !== 'complete' ? ` ${t('allergensToConfirm')}.` : '')
         + (filteredTraces.length > 0 ? ` Attenzione: può contenere tracce di ${allergenNames(filteredTraces)}.` : '')
         + ' Apri per aggiungere';
 

@@ -83,6 +83,23 @@ export const getProductAllergens = (
     return { declared, fromIngredients, effective, traces, frozen };
 };
 
+/** 'complete' = ogni piatto ha i suoi allergeni; 'partial' = solo alcuni; 'none' = nessuno (o menu non ancora caricato). */
+export type AllergenStatus = 'complete' | 'partial' | 'none';
+
+/** Senza allergeni compilati non si sa se il piatto ne contiene: non vuol dire che ne sia privo. */
+export const allergensMissing = (
+    product: { allergens?: number[]; ingredients?: number[] } | null | undefined,
+    ingredientsMap: Map<number, { allergens?: number[] }>
+): boolean => getProductAllergens(product, ingredientsMap).effective.length === 0;
+
+export const allergenStatusOf = (
+    products: { allergens?: number[]; ingredients?: number[] }[],
+    ingredientsMap: Map<number, { allergens?: number[] }>
+): AllergenStatus => {
+    const missing = products.filter(p => allergensMissing(p, ingredientsMap)).length;
+    return missing === products.length ? 'none' : missing > 0 ? 'partial' : 'complete';
+};
+
 /** Copia della mappa nell'ordine scelto dal ristoratore (a parità di posizione, l'elemento più vecchio prima). */
 export const sortedByPosition = <T extends { id: number }>(map: Map<number, T>, position: (item: T) => number | undefined): Map<number, T> =>
     new Map(Array.from(map).sort(([, a], [, b]) => (position(a) ?? 0) - (position(b) ?? 0) || a.id - b.id));

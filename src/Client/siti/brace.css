@@ -54,3 +54,32 @@
 .br-fondo { padding: clamp(36px, 5vw, 80px) var(--mx) 22px; } .br-fondo .sd-legale { margin-top: 30px; }
 
 @media (max-width: 799px) { .br-nav button:not(:last-of-type) { display: none; } .br-tomahawk { width: 118vw; right: -44vw; top: 30px; opacity: .5; } .br-sotto > div { width: 100%; } .br-sotto .sd-btn { flex: 1; } .br-meta { font-size: min(21vw, calc(93vw / (var(--c) * .42))); } }
+
+/* Da computer: titoli a misura di lettura. Sul telefono restano grandi, le misure "vw" lì sono giuste */
+@media (min-width: 800px) {
+    .br-hero .br-nome { max-width: min(100%, 860px); transform: none; margin-bottom: 0; }
+    .br-hero { min-height: min(calc(100svh - var(--lp-bar-h, 0px)), 540px); }
+    .br-sotto p { font-size: 1.4rem; max-width: 34ch; }
+    .br-tagli { padding: 72px 0; } .br-lama { width: min(40vw, 520px); margin-bottom: 24px; }
+    .br-meta { font-size: min(clamp(3rem, 5vw, 4.75rem), calc(93vw / (var(--c, 20) * .42))); }
+    /* a questa misura il nome tagliato in due non si legge: resta intero */
+    .br-taglio { --d: 0px; padding: 10px var(--mx) 16px !important; }
+    .br-menu { padding-top: 72px; padding-bottom: 88px; } .br-tomahawk { width: min(38vw, 560px); right: -3vw; }
+    .br-cat { padding-bottom: 60px; } .br-cat h2 { font-size: clamp(3.25rem, 5.4vw, 5rem); line-height: .9; } .br-cat-desc { font-size: 1.1rem; margin-top: 10px; } .br-cat ul { margin-top: 20px; }
+    .br-piatto { padding: 11px 0 12px; } .br-piatto strong { font-size: clamp(1.5rem, 1.9vw, 1.75rem); line-height: 1.1; } .br-piatto .sd-prezzo { font-size: clamp(1.6rem, 2.1vw, 2rem); }
+    .br-tutto { min-height: 76px; font-size: 2.25rem; }
+    .br-storia > div { padding: 80px var(--mx); } .br-storia h2 { font-size: clamp(2.75rem, 4.2vw, 4rem); line-height: .95; } .br-storia p { font-size: 1.1rem; }
+    .br-storia p.primo, .br-storia:has(figure) p.primo { font-size: clamp(1.9rem, 3vw, 2.75rem); line-height: 1.02; max-width: 30ch; }
+    .br-galleria { padding: 72px 0; } .br-galleria h2 { font-size: clamp(2.75rem, 4.6vw, 4.25rem); line-height: .95; }
+    .br-voci { padding: 80px var(--mx); gap: 44px; } .br-voci p { font-size: clamp(1.9rem, 3vw, 2.75rem); line-height: 1; max-width: 34ch; }
+    .br-prenota h2 { font-size: clamp(3rem, 5vw, 4.75rem); line-height: .9; }
+    .br-dove { padding: 76px var(--mx); } .br-dove h2 { font-size: clamp(2.75rem, 4.8vw, 4.5rem); line-height: .95; } .br-dove > div { margin-top: 40px; font-size: 1.05rem; }
+    .br-fondo .br-nome { max-width: min(100%, 560px); }
+}
+
+/* Dal telefono: il nome del piatto resta intero e dentro lo schermo, anche se è lungo (oltre 24 lettere va a capo) */
+@media (max-width: 799px) {
+    .br-taglio { --d: 0px; }
+    .br-meta { font-size: min(16vw, calc((100vw - 2 * var(--mx)) / (min(var(--c, 20), 24) * .42))); line-height: .95; white-space: normal; overflow-wrap: anywhere; }
+    .br-cat h2 { font-size: min(4.4rem, calc((100vw - 2 * var(--mx)) / (var(--l, 10) * .45))); line-height: .88; }
+}

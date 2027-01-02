@@ -12,8 +12,6 @@ export function useVenueOptions() {
         const config = base && localizeConfig(base, menuLang);
         const avviso = config?.global.noticeInMenu ? config.sections.find(s => s.type === 'announcement' && s.enabled) : undefined;
         return {
-            /** Il locale non ha ancora dichiarato gli allergeni: niente filtro e mai "nessun allergene". */
-            allergensPending: !!config?.global.allergensPending,
             notice: avviso?.type === 'announcement' ? avviso.text.trim() : '',
             description: base?.translations?.[menuLang]?.style?.description as string | undefined ?? ((styles as any)?.description as string | undefined),
             address: base?.translations?.[menuLang]?.style?.address as string | undefined ?? styles?.address,

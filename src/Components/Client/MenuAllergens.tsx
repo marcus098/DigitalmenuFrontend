@@ -4,7 +4,6 @@ import { useData } from '../../Context/DataContext';
 import { ProductDto } from '../../types';
 import { allergenById } from '../../Utilities/Utilities';
 import { allergenName, dietaryTagLabel, useMenuT } from '../../Client/menuI18n';
-import { useVenueOptions } from '../../Client/venueOptions';
 import {
     defaultVariantSelection,
     findCompatibleSelection,
@@ -128,11 +127,13 @@ const TraceWarning: React.FC<{ ids: number[]; align?: 'left' | 'center'; compact
 /** Marcatori compatti per la riga prodotto: etichette brevi degli allergeni effettivi + avviso tracce filtrate. */
 export const MenuAllergenMarkers: React.FC<{ product: ProductDto; align?: 'left' | 'center' }> = ({ product, align = 'left' }) => {
     const { effective, filteredTraces, selection } = useProductAllergens(product);
-    const { menuLang, selectedAllergens } = useData();
+    const { menuLang, selectedAllergens, allergenStatus } = useData();
     const t = useMenuT();
+    // Accanto a piatti con gli allergeni, uno senza dati sembrerebbe privo: va detto sulla riga
+    const toConfirm = allergenStatus === 'partial' && effective.length === 0;
     // Menu filtrato: il piatto è compatibile grazie a una variante (es. impasto senza glutine)
     const versions = selectedAllergens.length > 0 ? nonDefaultChoices(product, selection) : [];
-    if (effective.length === 0 && filteredTraces.length === 0 && versions.length === 0) return null;
+    if (effective.length === 0 && filteredTraces.length === 0 && versions.length === 0 && !toConfirm) return null;
     return (
         <div style={{ textAlign: align }}>
             {versions.length > 0 && (
@@ -141,6 +142,11 @@ export const MenuAllergenMarkers: React.FC<{ product: ProductDto; align?: 'left'
                     style={{ fontFamily: 'var(--menu-font-body)', fontSize: '0.72rem', fontWeight: 700, color: 'var(--menu-accent)', lineHeight: 1.35 }}
                 >
                     {t('availableAs')}: {versions.map(c => c.name).join(' · ')}
+                </p>
+            )}
+            {toConfirm && (
+                <p className="mt-1.5" style={{ fontFamily: 'var(--menu-font-body)', fontSize: '0.72rem', color: 'var(--menu-muted)', lineHeight: 1.35 }}>
+                    {t('allergensToConfirm')}
                 </p>
             )}
             {effective.length > 0 && (
@@ -221,8 +227,7 @@ export const MenuAllergenDetails: React.FC<{
 }> = ({ product, className = '', selection, extraIngredientIds }) => {
     const { effective, traces, filteredTraces, dietaryTags } = useProductAllergens(product, selection, extraIngredientIds);
     const hasVariants = getVariantGroups(product).length > 0;
-    const { allergensPending } = useVenueOptions();
-    const { menuLang } = useData();
+    const { menuLang, allergenStatus } = useData();
     const t = useMenuT();
     const label: React.CSSProperties = {
         color: 'var(--menu-muted)',
@@ -240,12 +245,8 @@ export const MenuAllergenDetails: React.FC<{
                 </ul>
             ) : (
                 <p style={{ color: 'var(--menu-muted)', fontFamily: 'var(--menu-font-body)', fontSize: '0.85rem' }}>
-                    {t(allergensPending ? 'allergensPending' : 'noAllergens')}
+                    {t(allergenStatus === 'complete' ? 'noAllergens' : 'allergensToConfirm')}
                 </p>
-            )}
-            {/* elenco iniziato ma non ancora confermato dal locale: non va letto come completo */}
-            {allergensPending && effective.length > 0 && (
-                <p className="mt-2" style={{ color: 'var(--menu-muted)', fontFamily: 'var(--menu-font-body)', fontSize: '0.85rem' }}>{t('allergensPending')}</p>
             )}
             {traces.length > 0 && (
                 <p className="mt-3" style={{ color: 'var(--menu-muted)', fontFamily: 'var(--menu-font-body)', fontSize: '0.85rem', lineHeight: 1.5 }}>
@@ -266,7 +267,7 @@ export const MenuAllergenFooter: React.FC<{ showFrozenLegend?: boolean; align?: 
     className = '',
 }) => {
     const t = useMenuT();
-    const { allergensPending } = useVenueOptions();
+    const { allergenStatus } = useData();
     return (
     <footer
         className={className}
@@ -279,8 +280,8 @@ export const MenuAllergenFooter: React.FC<{ showFrozenLegend?: boolean; align?: 
         }}
     >
         {showFrozenLegend && <p>* {t('frozen')}</p>}
-        <p style={allergensPending ? { color: 'var(--menu-text)', fontSize: '0.9rem', fontWeight: 600 } : { opacity: 0.85 }}>
-            {t(allergensPending ? 'allergensPending' : 'allergenFooter')}
+        <p style={allergenStatus === 'none' ? { color: 'var(--menu-text)', fontSize: '0.9rem', fontWeight: 600 } : { opacity: 0.85 }}>
+            {t(allergenStatus === 'complete' ? 'allergenFooter' : allergenStatus === 'none' ? 'allergensToConfirm' : 'allergenFooterIncomplete')}
         </p>
     </footer>
     );

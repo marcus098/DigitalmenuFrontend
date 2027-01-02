@@ -1,8 +1,8 @@
 import React from 'react';
 import { useMenuLook } from './MenuThemeProvider';
+import { useMenuT } from '../../Client/menuI18n';
 import type { ImageShape, TemplateLook } from '../../Client/menuTemplates';
 import { toKanji } from '../../Client/menuTemplates';
-import { useMenuT } from '../../Client/menuI18n';
 
 /**
  * Piccoli mattoni tipografici condivisi da tutti i template del menu pubblico
@@ -36,8 +36,8 @@ export function formatEuro(value: number): string {
     return Number.isInteger(v) ? String(v) : v.toFixed(2).replace('.', ',');
 }
 
-/** "da" nella lingua del menu: a parte, perché il PDF usa MenuPrice fuori dal DataProvider (e lì non serve). */
-const Da: React.FC = () => <>{useMenuT()('from')}</>;
+/** "da" nella lingua del menu (a parte: la stampa usa MenuPrice fuori dal contesto dei dati, mai con `from`). */
+export const FromWord: React.FC = () => <>{useMenuT()('from')}</>;
 
 export const MenuPrice: React.FC<{ value: number; from?: boolean; size?: string }> = ({ value, from, size = '1.05rem' }) => {
     const { look } = useMenuLook();
@@ -45,7 +45,7 @@ export const MenuPrice: React.FC<{ value: number; from?: boolean; size?: string 
     // Prezzo non ancora inserito (0): un trattino, non "€0" che sembrerebbe un piatto gratis
     const label = !(value > 0) ? '—' : (
         <>
-            {from && <span style={{ fontSize: '0.72em', opacity: 0.8, marginRight: 4 }}><Da /></span>}
+            {from && <span style={{ fontSize: '0.72em', opacity: 0.8, marginRight: 4 }}><FromWord /></span>}
             <span aria-hidden="true" style={{ marginRight: 1 }}>€</span>
             {formatEuro(value)}
         </>

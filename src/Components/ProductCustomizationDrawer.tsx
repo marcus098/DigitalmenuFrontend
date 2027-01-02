@@ -11,7 +11,7 @@ import { X, Plus, Minus, ChevronDown, Search } from 'lucide-react';
 import { MenuAllergenDetails } from './Client/MenuAllergens';
 import { NomePiatto } from './Client/MenuPrimitives';
 import VariantPicker from './Client/VariantPicker';
-import { useMenuT } from '../Client/menuI18n';
+import { sizeName, useMenuT } from '../Client/menuI18n';
 import {
     CartLine,
     completeSelection,
@@ -201,7 +201,7 @@ const ProductCustomizationDrawer: React.FC<ProductCustomizationDrawerProps> = ({
                                     legend={t('format')}
                                     value={selectedOption}
                                     onChange={changeOption}
-                                    choices={dish.options.map(opt => ({ id: opt.name, name: opt.name, priceLabel: formatPrice(opt.price, menuLang) }))}
+                                    choices={dish.options.map(opt => ({ id: opt.name, name: sizeName(opt.name, menuLang), priceLabel: formatPrice(opt.price, menuLang) }))}
                                 />
                             )}
 
@@ -228,7 +228,7 @@ const ProductCustomizationDrawer: React.FC<ProductCustomizationDrawerProps> = ({
 
                             {/* Ingredienti inclusi: niente riquadro vuoto se il locale non li ha inseriti */}
                             {includedIngredients.length > 0 && <div>
-                                <h3 className="font-semibold text-lg mb-2" style={{ color: 'var(--menu-text)' }}>{t('included')}</h3>
+                                <h3 className="font-semibold text-lg mb-2" style={{ color: 'var(--menu-text)' }}>{t('includedIngredients')}</h3>
                                 <div className="rounded-lg" style={{ border: '1px solid var(--menu-border)' }}>
                                     {includedIngredients.map((ing, idx) => (
                                         <div key={`incl-${ing.id}`} style={idx > 0 ? { borderTop: '1px solid var(--menu-border)' } : undefined}>
@@ -268,8 +268,8 @@ const ProductCustomizationDrawer: React.FC<ProductCustomizationDrawerProps> = ({
 
                             {/* Note speciali: solo se si può ordinare, altrimenti non le leggerebbe nessuno */}
                             {!readOnly && <div>
-                                <label htmlFor="notes" className="font-semibold text-lg" style={{ color: 'var(--menu-text)' }}>{t('notes')}</label>
-                                <textarea id="notes" value={note} onChange={e => setNote(e.target.value)} className="dark-input mt-2 w-full" rows={2} placeholder={t('notesHint')}/>
+                                <label htmlFor="notes" className="font-semibold text-lg" style={{ color: 'var(--menu-text)' }}>{t('specialNotes')}</label>
+                                <textarea id="notes" value={note} onChange={e => setNote(e.target.value)} className="dark-input mt-2 w-full" rows={2} placeholder={t('specialNotesHint')}/>
                             </div>}
                         </div>
 

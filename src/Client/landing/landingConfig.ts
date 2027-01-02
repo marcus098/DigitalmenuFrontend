@@ -191,8 +191,6 @@ export interface LandingGlobal {
     timeZone: string;
     /** Lingua per chi ha il telefono in una lingua che il locale non offre. '' = italiano. */
     defaultLang: string;
-    /** Allergeni non ancora confermati dal locale: niente filtro, al suo posto "chiedi al personale". */
-    allergensPending: boolean;
     /** La barra avvisi si legge anche in cima al menu. */
     noticeInMenu: boolean;
 }
@@ -291,7 +289,6 @@ export const DEFAULT_GLOBAL: LandingGlobal = {
     drawing: '',
     timeZone: 'Europe/Rome',
     defaultLang: '',
-    allergensPending: false,
     noticeInMenu: false,
 };
 
@@ -533,7 +530,6 @@ export function parseLandingConfig(raw: unknown): LandingConfig | null {
         drawing: oneOf(g.drawing, ['', 'tonnarelli'] as const, ''),
         timeZone: fusoValido(g.timeZone),
         defaultLang: typeof g.defaultLang === 'string' && /^[a-z]{2}$/.test(g.defaultLang) ? g.defaultLang : '',
-        allergensPending: bool(g.allergensPending, false),
         noticeInMenu: bool(g.noticeInMenu, false),
     };
     const seen = new Set<string>();

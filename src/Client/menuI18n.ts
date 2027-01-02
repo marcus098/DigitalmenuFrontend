@@ -17,6 +17,8 @@ const STRINGS = {
     language: {it: 'Lingua del menu', en: 'Menu language', de: 'Sprache der Speisekarte', fr: 'Langue du menu', es: 'Idioma del menú', nl: 'Taal van het menu', pl: 'Język menu', pt: 'Idioma do menu', zh: '菜单语言'},
     mayContainTraces: {it: 'Può contenere tracce di', en: 'May contain traces of', de: 'Kann Spuren enthalten von', fr: 'Peut contenir des traces de', es: 'Puede contener trazas de', nl: 'Kan sporen bevatten van', pl: 'Może zawierać śladowe ilości', pt: 'Pode conter vestígios de', zh: '可能含有微量'},
     noAllergens: {it: 'Nessun allergene dichiarato', en: 'No allergens declared', de: 'Keine Allergene angegeben', fr: 'Aucun allergène déclaré', es: 'Ningún alérgeno declarado', nl: 'Geen allergenen opgegeven', pl: 'Brak zadeklarowanych alergenów', pt: 'Nenhum alergénio declarado', zh: '未声明过敏原'},
+    /** Al posto di noAllergens finché nel menu c'è anche un solo piatto senza allergeni compilati */
+    allergensToConfirm: {it: 'Allergeni da confermare: chiedi al personale', en: 'Allergens to be confirmed: please ask our staff', de: 'Allergene noch zu bestätigen: bitte fragen Sie unser Personal', fr: 'Allergènes à confirmer : demandez au personnel', es: 'Alérgenos por confirmar: pregunte al personal', nl: 'Allergenen nog te bevestigen: vraag ons personeel', pl: 'Alergeny do potwierdzenia: zapytaj personel', pt: 'Alergénios por confirmar: pergunte ao pessoal', zh: '过敏原信息待确认：请咨询工作人员'},
     frozen: {it: "Prodotto surgelato o congelato all'origine", en: 'Frozen product or frozen at source', de: 'Tiefgekühltes oder an der Quelle gefrorenes Produkt', fr: "Produit surgelé ou congelé à l'origine", es: 'Producto ultracongelado o congelado en origen', nl: 'Diepgevroren of bij de bron ingevroren product', pl: 'Produkt głęboko mrożony lub mrożony u źródła', pt: 'Produto ultracongelado ou congelado na origem', zh: '速冻或原产地冷冻产品'},
     allergenFilterTitle: {it: 'Filtra allergeni', en: 'Allergen filter', de: 'Allergenfilter', fr: 'Filtre allergènes', es: 'Filtro de alérgenos', nl: 'Allergenenfilter', pl: 'Filtr alergenów', pt: 'Filtro de alergénios', zh: '过敏原筛选'},
     allergenFilterHelp: {
@@ -44,6 +46,22 @@ const STRINGS = {
         pt: 'Alergénios indicados segundo o Regulamento UE 1169/2011. Para informações sobre alergénios e ingredientes, pergunte ao pessoal.',
         zh: '过敏原依据欧盟第1169/2011号法规标注。如需了解过敏原和配料信息，请咨询工作人员。',
     },
+    /** Piè di pagina senza il riferimento al regolamento: non si può dire finché mancano degli allergeni */
+    allergenFooterIncomplete: {
+        it: 'Per informazioni su allergeni e ingredienti chiedi al personale.',
+        en: 'Please ask our staff for information on allergens and ingredients.',
+        de: 'Für Informationen zu Allergenen und Zutaten wenden Sie sich bitte an unser Personal.',
+        fr: 'Pour toute information sur les allergènes et les ingrédients, demandez au personnel.',
+        es: 'Para información sobre alérgenos e ingredientes, pregunte al personal.',
+        nl: 'Vraag ons personeel om informatie over allergenen en ingrediënten.',
+        pl: 'Informacji o alergenach i składnikach udziela personel.',
+        pt: 'Para informações sobre alergénios e ingredientes, pergunte ao pessoal.',
+        zh: '如需了解过敏原和配料信息，请咨询工作人员。',
+    },
+    from: {it: 'da', en: 'from', de: 'ab', fr: 'dès', es: 'desde', nl: 'vanaf', pl: 'od', pt: 'desde', zh: '最低'},
+    includedIngredients: {it: 'Ingredienti inclusi', en: 'Ingredients included', de: 'Enthaltene Zutaten', fr: 'Ingrédients inclus', es: 'Ingredientes incluidos', nl: 'Inbegrepen ingrediënten', pl: 'Składniki w zestawie', pt: 'Ingredientes incluídos', zh: '包含配料'},
+    specialNotes: {it: 'Note speciali', en: 'Special requests', de: 'Besondere Wünsche', fr: 'Demandes particulières', es: 'Notas especiales', nl: 'Speciale wensen', pl: 'Uwagi specjalne', pt: 'Notas especiais', zh: '特殊要求'},
+    specialNotesHint: {it: 'Es. ben cotto, senza sale...', en: 'E.g. well done, no salt...', de: 'Z. B. durchgebraten, ohne Salz...', fr: 'Ex. bien cuit, sans sel...', es: 'Ej. muy hecho, sin sal...', nl: 'Bijv. goed doorbakken, zonder zout...', pl: 'Np. dobrze wysmażone, bez soli...', pt: 'Ex. bem passado, sem sal...', zh: '例如：全熟、不加盐…'},
     // ── Varianti del prodotto (nomi di gruppi e scelte arrivano già tradotti dal catalogo) ──
     format: {it: 'Formato', en: 'Size', de: 'Größe', fr: 'Format', es: 'Tamaño', nl: 'Formaat', pl: 'Rozmiar', pt: 'Tamanho', zh: '规格'},
     soldOut: {it: 'Esaurito', en: 'Sold out', de: 'Ausverkauft', fr: 'Épuisé', es: 'Agotado', nl: 'Uitverkocht', pl: 'Wyprzedane', pt: 'Esgotado', zh: '已售罄'},
@@ -77,15 +95,10 @@ const STRINGS = {
     backToVenue: {it: 'Torna al sito del locale', en: 'Back to the venue page', de: 'Zurück zur Seite des Lokals', fr: 'Retour à la page du restaurant', es: 'Volver a la página del local', nl: 'Terug naar de pagina van het restaurant', pl: 'Wróć na stronę lokalu', pt: 'Voltar à página do local', zh: '返回餐厅主页'},
     noDishes: {it: 'Nessun piatto disponibile', en: 'No dishes available', de: 'Keine Gerichte verfügbar', fr: 'Aucun plat disponible', es: 'No hay platos disponibles', nl: 'Geen gerechten beschikbaar', pl: 'Brak dostępnych dań', pt: 'Nenhum prato disponível', zh: '暂无可选菜品'},
     noDishesHint: {it: 'Prova a rimuovere i filtri allergeni.', en: 'Try removing the allergen filters.', de: 'Entfernen Sie die Allergenfilter.', fr: 'Essayez de retirer les filtres allergènes.', es: 'Prueba a quitar los filtros de alérgenos.', nl: 'Probeer de allergenenfilters te verwijderen.', pl: 'Spróbuj usunąć filtry alergenów.', pt: 'Experimente remover os filtros de alergénios.', zh: '请尝试取消过敏原筛选。'},
-    included: {it: 'Ingredienti inclusi', en: 'Ingredients included', de: 'Enthaltene Zutaten', fr: 'Ingrédients inclus', es: 'Ingredientes incluidos', nl: 'Inbegrepen ingrediënten', pl: 'Składniki w zestawie', pt: 'Ingredientes incluídos', zh: '包含配料'},
     extras: {it: 'Aggiunte extra', en: 'Extras', de: 'Extras', fr: 'Suppléments', es: 'Extras', nl: "Extra's", pl: 'Dodatki', pt: 'Extras', zh: '加料'},
     searchExtra: {it: 'Cerca aggiunta...', en: 'Search extras...', de: 'Extras suchen...', fr: 'Chercher un supplément...', es: 'Buscar extra...', nl: "Extra's zoeken...", pl: 'Szukaj dodatku...', pt: 'Procurar extra...', zh: '搜索加料…'},
     noExtras: {it: 'Nessuna aggiunta trovata.', en: 'No extras found.', de: 'Keine Extras gefunden.', fr: 'Aucun supplément trouvé.', es: 'No se han encontrado extras.', nl: "Geen extra's gevonden.", pl: 'Nie znaleziono dodatków.', pt: 'Nenhum extra encontrado.', zh: '未找到加料。'},
-    notes: {it: 'Note speciali', en: 'Special requests', de: 'Besondere Wünsche', fr: 'Demandes particulières', es: 'Notas especiales', nl: 'Speciale wensen', pl: 'Uwagi', pt: 'Notas especiais', zh: '特殊要求'},
-    notesHint: {it: 'Es. ben cotto, senza sale...', en: 'E.g. well done, no salt...', de: 'Z. B. gut durchgebraten, ohne Salz...', fr: 'Ex. bien cuit, sans sel...', es: 'Ej. muy hecho, sin sal...', nl: 'Bijv. doorbakken, zonder zout...', pl: 'Np. dobrze wysmażone, bez soli...', pt: 'Ex. bem passado, sem sal...', zh: '例如：全熟、不加盐…'},
     add: {it: 'Aggiungi', en: 'Add', de: 'Hinzufügen', fr: 'Ajouter', es: 'Añadir', nl: 'Toevoegen', pl: 'Dodaj', pt: 'Adicionar', zh: '加入'},
-    from: {it: 'da', en: 'from', de: 'ab', fr: 'dès', es: 'desde', nl: 'vanaf', pl: 'od', pt: 'desde', zh: '起'},
-    allergensPending: {it: 'Allergeni da confermare: chiedi al personale', en: 'Allergens to be confirmed: please ask our staff', de: 'Allergene noch nicht bestätigt: Bitte fragen Sie unser Personal', fr: 'Allergènes à confirmer : demandez au personnel', es: 'Alérgenos por confirmar: pregunte al personal', nl: 'Allergenen nog te bevestigen: vraag het ons personeel', pl: 'Alergeny do potwierdzenia: zapytaj personel', pt: 'Alergénios por confirmar: pergunte ao pessoal', zh: '过敏原信息待确认：请咨询工作人员'},
 } as const;
 
 /**
@@ -121,6 +134,17 @@ export const useMenuT = () => {
     const {menuLang} = useData();
     return (key: MenuStringKey) => menuText(key, menuLang);
 };
+
+/**
+ * Formati più comuni (birre, pizze) in inglese. Il nome del formato non ha una traduzione nel catalogo e
+ * identifica la scelta nell'ordine: qui cambia solo ciò che si legge, un nome non in elenco resta com'è.
+ */
+const SIZE_NAMES_EN: Record<string, string> = {
+    piccola: 'Small', piccolo: 'Small', media: 'Medium', medio: 'Medium', grande: 'Large',
+    pinta: 'Pint', 'mezza pinta': 'Half pint', litro: 'Litre', 'mezzo litro': 'Half litre',
+};
+export const sizeName = (name: string, lang: string): string =>
+    (lang === 'en' && SIZE_NAMES_EN[name.trim().toLowerCase()]) || name;
 
 const DIETARY_KEYS: Record<string, MenuStringKey> = {
     'senza-glutine': 'dietGlutenFree', 'gluten-free': 'dietGlutenFree',

@@ -27,7 +27,7 @@ const TestataMenu = lazy(() => import('../siti/TestataMenu'));
 const Portate = lazy(() => import('../siti/TestataMenu').then(m => ({ default: m.Portate })));
 
 const ClientCategoriesPage: React.FC = () => {
-    const { loading, categoriesMap, waiters, setSelectedAllergens, styles } = useData();
+    const { loading, categoriesMap, waiters, setSelectedAllergens, styles, allergenStatus } = useData();
     const cartCount = useCartCount(waiters ? 'waiter' : undefined);
     const { localname } = useParams();
     const navigate = useNavigate();
@@ -38,7 +38,7 @@ const ClientCategoriesPage: React.FC = () => {
     const primaryColor = styles?.primary?.trim() || 'var(--menu-accent)';
     const { look, template } = useMenuLook();
     const t = useMenuT();
-    const { allergensPending, description, address } = useVenueOptions();
+    const { description, address } = useVenueOptions();
     const stile = isSito(template) ? template : null;
     const { canOrder } = useCanOrder();
     const centered = look.align === 'center';
@@ -217,7 +217,7 @@ const ClientCategoriesPage: React.FC = () => {
                                 />
                             )}
                         </MenuSearch>
-                        {allergensPending && <MenuAllergenFooter align={centered ? 'center' : 'left'} className="mt-8" />}
+                        {allergenStatus !== 'complete' && <MenuAllergenFooter align={centered ? 'center' : 'left'} className="mt-8" />}
                     </div>
                 </main>
             </div>

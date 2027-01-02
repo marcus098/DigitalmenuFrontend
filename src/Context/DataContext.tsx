@@ -44,7 +44,7 @@ import {
 import {serverMessage} from "../Utilities/helper";
 import {serializeVariantGroups} from "../Components/Dashboard/variantUtils";
 import {useParams} from "react-router";
-import {allergens, sortedByPosition} from "../Utilities/Utilities";
+import {allergens, allergenStatusOf, sortedByPosition} from "../Utilities/Utilities";
 import {tr} from "../uiLang";
 import {Comand} from "../ComandType";
 import {useNotification} from "./NotificationContext";
@@ -1310,6 +1310,8 @@ export const DataProvider: React.FC<{ children: React.ReactNode, dashboard: bool
     // Categorie e piatti nell'ordine scelto dal ristoratore: menu, gestionale e PDF scorrono queste mappe
     const orderedCategories = useMemo(() => sortedByPosition(categoriesMap, c => c.progressiveNumber), [categoriesMap])
     const orderedProducts = useMemo(() => sortedByPosition(productsMap, p => p.position_progressive), [productsMap])
+    const allergenStatus = useMemo(() => allergenStatusOf(Array.from(productsMap.values()), ingredientsMap), [productsMap, ingredientsMap])
+    const activeAllergens = useMemo(() => allergenStatus === 'complete' ? selectedAllergens : [], [allergenStatus, selectedAllergens])
 
     // Mappe con nomi e descrizioni nella lingua scelta (i testi non tradotti restano in italiano)
     const shownCategories = useMemo(() => {
@@ -1369,7 +1371,8 @@ export const DataProvider: React.FC<{ children: React.ReactNode, dashboard: bool
         waiters,
         comands,
         orderEventTick,
-        selectedAllergens,
+        selectedAllergens: activeAllergens,
+        allergenStatus,
         deleteWaiter,
         confirmWaiter,
         freeTableContext,
@@ -1414,7 +1417,8 @@ export const DataProvider: React.FC<{ children: React.ReactNode, dashboard: bool
         tagsMap,
         allergensMap,
         waiters,
-        selectedAllergens,
+        activeAllergens,
+        allergenStatus,
         comands,
         orderEventTick
     ]);

@@ -1,7 +1,50 @@
 import React from 'react';
-import { SitoProps, useSito } from './dati';
+import { Sito, SitoProps, useSito } from './dati';
 import { Altro, Contatti, D, Galleria, Legale, Lingua, NomeLargo, NomePiatto, Orari, Prenota, Prezzo, Pulsante, Radice, Stato, Stelle, voci, parola } from './comuni';
 import './tribunali.css';
+
+/**
+ * Home da vetrina (global.showcase): che cosa si mangia, qualche piatto scelto e le categorie da aprire.
+ * L'elenco dei piatti sta solo nelle pagine del menù, dove porta anche il QR.
+ */
+const Vetrina: React.FC<{ s: Sito; p: SitoProps }> = ({ s, p }) => (
+    <>
+        {s.storia && (
+            <section id="sec-storia" className="tr-cucina">
+                {s.storia.titolo && <h2 data-r>{s.storia.titolo}</h2>}
+                <div>{s.storia.testo.split(/\n\s*\n/).filter(x => x.trim()).map((x, i) => <p key={i} data-r>{x}</p>)}</div>
+            </section>
+        )}
+        {s.evidenza.length > 0 && (
+            <section className="tr-scelti">
+                {s.titoloEvidenza && <h2>{s.titoloEvidenza}</h2>}
+                <ul>
+                    {s.evidenza.map(x => (
+                        <li key={x.id} data-r>
+                            <button type="button" className="menu-focus" onClick={x.apri}>
+                                {(x.foto || x.disegno) && <img src={x.foto || D(x.disegno!)} className={x.foto ? 'foto' : ''} alt="" width={800} height={800} loading="lazy" />}
+                                <strong><NomePiatto nome={x.nome} /></strong>
+                                <small>{s.portate.find(c => c.piatti.some(y => y.id === x.id))?.nome}</small>
+                                {s.mostraPrezzi && <Prezzo p={x} />}
+                            </button>
+                        </li>
+                    ))}
+                </ul>
+            </section>
+        )}
+        {s.portate.length > 0 && (
+            <section id="sec-menu" className="tr-indice">
+                <h2>{s.t('theMenu')}</h2>
+                <ol>
+                    {s.portate.map(c => (
+                        <li key={c.id}><button type="button" className="menu-focus" onClick={c.apri}><strong>{c.nome}</strong><b aria-hidden="true">{c.piatti.length}</b></button></li>
+                    ))}
+                </ol>
+                <Pulsante a={{ label: s.t(s.ordina ? 'orderNow' : 'fullMenu'), tipo: 'menu', onClick: p.goToMenu }} className="uno" />
+            </section>
+        )}
+    </>
+);
 
 /**
  * Tribunali: l'insegna dipinta e il tabellone dei prezzi delle pizzerie di Napoli.
@@ -11,14 +54,16 @@ const Tribunali: React.FC<SitoProps> = p => {
     const s = useSito(p);
     const g = p.config.global;
     const disegno = D(g.drawing || 'pizza');
+    const vetrina = g.showcase;
+    const chiama = s.contatti.find(c => c.tipo === 'tel');
     const MAX = 9; // piatti per portata in pagina: il resto è nel menù
     return (
-        <Radice p={p} s={s} className={`tr ${g.light ? 'chiaro' : ''}`}>
+        <Radice p={p} s={s} className={`tr ${g.light ? 'chiaro' : ''} ${vetrina ? 'vetrina' : ''}`}>
             <header className="tr-hero" id="inizio">
                 <nav className="tr-nav" aria-label={s.t('sections')}>
                     <Stato s={s} />
                     <span className="tr-nav-voci">
-                        {voci(s).map(([l, id]) => <button key={id} type="button" className="menu-focus" onClick={() => p.scrollTo(id)}>{l}</button>)}
+                        {voci(s, vetrina).map(([l, id]) => <button key={id} type="button" className="menu-focus" onClick={() => p.scrollTo(id)}>{l}</button>)}
                     </span>
                     <Lingua p={p} s={s} />
                 </nav>
@@ -36,7 +81,9 @@ const Tribunali: React.FC<SitoProps> = p => {
                 </div>
             )}
 
-            {s.portate.length > 0 && (
+            {vetrina && <Vetrina s={s} p={p} />}
+
+            {!vetrina && s.portate.length > 0 && (
                 <section id="sec-menu" className="tr-menu">
                     {s.portate.map(c => (
                         <div key={c.id} className="tr-cat">
@@ -62,7 +109,7 @@ const Tribunali: React.FC<SitoProps> = p => {
                 </section>
             )}
 
-            {s.storia && (
+            {!vetrina && s.storia && (
                 <section id="sec-storia" className={`tr-storia ${s.storia.foto ? 'con-foto' : ''}`}>
                     {s.storia.foto && <figure data-p><img src={s.storia.foto.url} alt={s.storia.foto.alt} loading="lazy" /></figure>}
                     <div>
@@ -91,15 +138,17 @@ const Tribunali: React.FC<SitoProps> = p => {
             <Prenota s={s} p={p} className="tr-prenota" />
 
             <section id="sec-dove" className="tr-dove">
+                {vetrina && <h2>{s.t('where')}</h2>}
                 {s.indirizzo && (
                     <a className="tr-indirizzo menu-focus" href={s.mappa} target="_blank" rel="noopener noreferrer">
                         <span>{s.indirizzo}</span><small>{s.t('openMap')}</small>
                     </a>
                 )}
                 {s.comeArrivare && <p className="tr-come">{s.comeArrivare}</p>}
+                {vetrina && chiama && <Pulsante a={{ label: `${s.t('call')} ${chiama.valore}`, tipo: 'call', href: chiama.href }} className="tr-chiama" />}
                 <div className="tr-dove-griglia">
                     <Orari s={s} />
-                    <Contatti s={s} />
+                    <Contatti s={s} solo={vetrina ? ['wa', 'mail', 'ig', 'fb', 'tt', 'ta'] : undefined} />
                 </div>
             </section>
 

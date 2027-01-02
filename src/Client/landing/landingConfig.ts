@@ -130,7 +130,11 @@ export interface AboutSection extends Base<'about'> { text: string; image: Landi
 /** lightbox: un tocco sulla foto la apre a schermo intero (frecce, Esc, scorrimento col dito). */
 export interface GallerySection extends Base<'gallery'> { items: LandingImage[]; layout: GalleryLayout; lightbox: boolean }
 export interface FeaturesSection extends Base<'features'> { items: FeatureCard[] }
-export interface HighlightsSection extends Base<'highlights'> { productIds: number[]; layout: HighlightsLayout; showPrices: boolean }
+export interface HighlightsSection extends Base<'highlights'> {
+    productIds: number[]; layout: HighlightsLayout; showPrices: boolean;
+    /** Disegno del piatto, per id: nome di un file in public/landing/stili. Si vede solo con global.showcase. */
+    drawings: Record<string, string>;
+}
 export interface Testimonial { text: string; author: string; stars: number }
 export interface TestimonialsSection extends Base<'testimonials'> { items: Testimonial[] }
 export interface DayHours { closed: boolean; text: string }
@@ -187,6 +191,8 @@ export interface LandingGlobal {
     light: boolean;
     /** Solo Tribunali: disegno al posto della pizza. '' = pizza. */
     drawing: '' | 'tonnarelli';
+    /** Solo Tribunali: la home racconta il locale (cucina, piatti scelti, categorie da aprire) e i piatti si leggono solo nelle pagine del menù, quelle del QR. */
+    showcase: boolean;
     /** Fuso orario del locale, per "Aperto ora" (es. Atlantic/Canary). */
     timeZone: string;
     /** Lingua per chi ha il telefono in una lingua che il locale non offre. '' = italiano. */
@@ -287,6 +293,7 @@ export const DEFAULT_GLOBAL: LandingGlobal = {
     actionBar: false,
     light: false,
     drawing: '',
+    showcase: false,
     timeZone: 'Europe/Rome',
     defaultLang: '',
     noticeInMenu: false,
@@ -315,7 +322,7 @@ export function newSection(type: SectionType): LandingSection {
         case 'about': return { ...base('about', 'La nostra storia'), text: '', image: null, imagePosition: 'left', variant: 'side' };
         case 'gallery': return { ...base('gallery', 'Galleria'), items: [], layout: 'grid', lightbox: true };
         case 'features': return { ...base('features', 'Perché sceglierci'), items: DEFAULT_FEATURE_CARDS.map(f => ({ ...f })) };
-        case 'highlights': return { ...base('highlights', 'I nostri piatti'), productIds: [], layout: 'cards', showPrices: true };
+        case 'highlights': return { ...base('highlights', 'I nostri piatti'), productIds: [], layout: 'cards', showPrices: true, drawings: {} };
         case 'testimonials': return { ...base('testimonials', 'Dicono di noi'), items: [{ text: '', author: '', stars: 5 }] };
         case 'hours': return { ...base('hours', 'Orari di apertura'), days: WEEKDAYS.map(() => ({ closed: false, text: '' })), note: '' };
         case 'location': return { ...base('location', 'Dove siamo'), text: '', showMap: false };
@@ -463,6 +470,8 @@ function normalizeSection(v: unknown): LandingSection | null {
             productIds: arr(v.productIds).filter((x): x is number => typeof x === 'number' && Number.isFinite(x)).slice(0, LIMITS.highlights),
             layout: oneOf(v.layout, ['cards', 'list', 'menu', 'polaroid', 'index'] as const, 'cards'),
             showPrices: bool(v.showPrices, true),
+            drawings: isObj(v.drawings) ? Object.fromEntries(Object.entries(v.drawings)
+                .filter(([k, x]) => /^\d{1,12}$/.test(k) && typeof x === 'string' && /^[a-z0-9-]{1,30}$/.test(x)).slice(0, LIMITS.highlights)) as Record<string, string> : {},
         };
         case 'testimonials': return {
             ...common, type,
@@ -528,6 +537,7 @@ export function parseLandingConfig(raw: unknown): LandingConfig | null {
         actionBar: bool(g.actionBar, false),
         light: bool(g.light, false),
         drawing: oneOf(g.drawing, ['', 'tonnarelli'] as const, ''),
+        showcase: bool(g.showcase, false),
         timeZone: fusoValido(g.timeZone),
         defaultLang: typeof g.defaultLang === 'string' && /^[a-z]{2}$/.test(g.defaultLang) ? g.defaultLang : '',
         noticeInMenu: bool(g.noticeInMenu, false),

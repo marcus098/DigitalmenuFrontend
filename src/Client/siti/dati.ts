@@ -20,7 +20,7 @@ import { giorno, maiuscola, sitoTesto, SitoTestoKey, useSitoLocale, useSitoT } f
 
 export interface SitoProps extends LandingProps { config: LandingConfig }
 export interface Foto { url: string; alt: string; caption?: string }
-export interface Piatto { id: number; nome: string; desc: string; prezzo: number; da: boolean; foto: string; apri: () => void }
+export interface Piatto { id: number; nome: string; desc: string; prezzo: number; da: boolean; foto: string; disegno?: string; apri: () => void }
 export interface Portata { id: number; nome: string; desc: string; piatti: Piatto[]; apri: () => void }
 export interface Azione { label: string; onClick?: () => void; href?: string; tipo: LandingButton['action'] }
 export interface RigaOrario { giorni: string; testo: string; chiuso: boolean; oggi: boolean }
@@ -112,7 +112,8 @@ export function useSito(p: SitoProps) {
         const con = config.sections.find((s): s is ContactSection => s.type === 'contact');
         const avviso = una<AnnouncementSection>('announcement');
 
-        const scelti = (high?.productIds || []).map(id => productsMap.get(id)).filter((x): x is ProductDto => !!x && x.available).map(piatto);
+        const scelti = (high?.productIds || []).map(id => productsMap.get(id)).filter((x): x is ProductDto => !!x && x.available)
+            .map(x => ({ ...piatto(x), disegno: high?.drawings[String(x.id)] }));
         // Nessun piatto scelto: il primo di ogni portata, poi i secondi (mai una sezione vuota)
         const auto: Piatto[] = [];
         for (let i = 0; i < 3 && auto.length < 6; i++) for (const c of portate) if (c.piatti[i] && auto.length < 6) auto.push(c.piatti[i]);

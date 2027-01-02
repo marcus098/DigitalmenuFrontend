@@ -14,6 +14,7 @@ export const useSitoLocale = () => useContext(SitoLocaleContext);
 const TESTI = {
     menu: { it: 'Menù', en: 'Menu', es: 'Carta', de: 'Speisekarte', fr: 'Menu' },
     about: { it: 'Chi siamo', en: 'About us', es: 'Quiénes somos', de: 'Über uns', fr: 'Qui sommes-nous' },
+    kitchen: { it: 'La cucina', en: 'Our food', es: 'La cocina', de: 'Die Küche', fr: 'La cuisine' },
     where: { it: 'Dove siamo', en: 'Find us', es: 'Dónde estamos', de: 'So finden Sie uns', fr: 'Nous trouver' },
     book: { it: 'Prenota', en: 'Book', es: 'Reservar', de: 'Reservieren', fr: 'Réserver' },
     bookTable: { it: 'Prenota un tavolo', en: 'Book a table', es: 'Reservar mesa', de: 'Tisch reservieren', fr: 'Réserver une table' },

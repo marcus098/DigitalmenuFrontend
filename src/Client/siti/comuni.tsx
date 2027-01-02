@@ -298,9 +298,10 @@ export const Lingua: React.FC<{ p: SitoProps; s: Sito }> = ({ p, s }) => {
 export { NomePiatto } from '../../Components/Client/MenuPrimitives';
 
 /** Voci dell'intestazione: solo le parti che ci sono davvero. */
-export const voci = (s: Sito): [string, string][] => [
+export const voci = (s: Sito, vetrina = false): [string, string][] => [
+    ...(vetrina && s.storia ? [[s.t('kitchen'), 'sec-storia'] as [string, string]] : []),
     ...(s.portate.length ? [[s.t('menu'), 'sec-menu'] as [string, string]] : []),
-    ...(s.storia ? [[s.t('about'), 'sec-storia'] as [string, string]] : []),
+    ...(!vetrina && s.storia ? [[s.t('about'), 'sec-storia'] as [string, string]] : []),
     ...(s.indirizzo || s.contatti.length || s.giorni ? [[s.t('where'), 'sec-dove'] as [string, string]] : []),
     ...(s.prenota ? [[s.t('book'), 'sec-prenota'] as [string, string]] : []),
 ];

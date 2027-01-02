@@ -61,6 +61,9 @@ code {
   opacity: 0;
   animation: menuFadeIn 0.4s ease-out forwards;
 }
+/* numero del menù di carta davanti al nome ("12. Carpaccio") */
+.menu-numero { margin-right: .12em; color: var(--menu-accent); }
+
 .menu-hero-img {
   animation: menuHeroScale 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }

@@ -3,7 +3,9 @@ import React from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router';
 import { ReceiptText, ShieldAlert, ShoppingBag } from 'lucide-react';
 import { useData } from '../../Context/DataContext';
-import { useMenuT } from '../../Client/menuI18n';
+import { LANGUAGE_NATIVE, useMenuT } from '../../Client/menuI18n';
+import { useVenueOptions } from '../../Client/venueOptions';
+import { useHtmlLang } from '../../Client/landing/lingua';
 import { getTableSession } from '../../Utilities/Utilities';
 
 /** Cliente al tavolo (QR scansionato o sessione di gruppo): solo lui ha una cronologia ordini da consultare. */
@@ -13,11 +15,6 @@ const isAtTable = (): boolean => {
     } catch {
         return false;
     }
-};
-
-/** Nome della lingua scritto nella lingua stessa: lo straniero la riconosce subito. */
-const LANGUAGE_NATIVE: Record<string, string> = {
-    en: 'English', de: 'Deutsch', fr: 'Français', es: 'Español', nl: 'Nederlands', pl: 'Polski', pt: 'Português', zh: '中文',
 };
 
 interface ClientStickyHeaderProps {
@@ -44,6 +41,8 @@ const ClientStickyHeader: React.FC<ClientStickyHeaderProps> = ({
 }) => {
     const { menuLang, menuLanguages, setMenuLang } = useData();
     const t = useMenuT();
+    const { allergensPending, notice } = useVenueOptions();
+    useHtmlLang(menuLang);
     const { localname } = useParams();
     const navigate = useNavigate();
     const { pathname } = useLocation();
@@ -53,6 +52,10 @@ const ClientStickyHeader: React.FC<ClientStickyHeaderProps> = ({
     const showHistory = canOrder && !!localname && !pathname.startsWith('/Waiters') && !pathname.endsWith('/history') && isAtTable();
     return (
         <>
+        {/* Avviso del sito ripetuto sul menu (es. anteprima con prezzi da confermare): scorre via, la barra resta */}
+        {notice && (
+            <p role="note" className="px-4 py-2 text-center text-xs font-semibold" style={{ background: 'var(--menu-text)', color: 'var(--menu-bg)', fontFamily: 'var(--menu-font-body)' }}>{notice}</p>
+        )}
         <header
             className="sticky top-0 z-30 menu-page"
             style={{ borderBottom: '1px solid var(--menu-rule)', height: 57 }}
@@ -88,7 +91,7 @@ const ClientStickyHeader: React.FC<ClientStickyHeaderProps> = ({
                             ))}
                         </select>
                     )}
-                    <button
+                    {!allergensPending && <button
                         type="button"
                         onClick={onAllergenClick}
                         aria-label={t('allergensFilter')}
@@ -113,7 +116,7 @@ const ClientStickyHeader: React.FC<ClientStickyHeaderProps> = ({
                                 {allergenFilterCount}
                             </span>
                         )}
-                    </button>
+                    </button>}
 
                     {showHistory && (
                         <button

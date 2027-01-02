@@ -18,6 +18,9 @@ import { MenuMastheadTitle, MenuRule } from '../../Components/Client/MenuPrimiti
 import MenuSearch from '../../Components/Client/MenuSearch';
 import { useCanOrder } from '../../Utilities/entitlements';
 import { isSito } from '../siti/elenco';
+import { useMenuT } from '../menuI18n';
+import { useVenueOptions } from '../venueOptions';
+import { MenuAllergenFooter } from '../../Components/Client/MenuAllergens';
 
 // Stili d'autore: testata illustrata e portate in grande (caricate solo da chi li usa)
 const TestataMenu = lazy(() => import('../siti/TestataMenu'));
@@ -34,6 +37,8 @@ const ClientCategoriesPage: React.FC = () => {
 
     const primaryColor = styles?.primary?.trim() || 'var(--menu-accent)';
     const { look, template } = useMenuLook();
+    const t = useMenuT();
+    const { allergensPending, description, address } = useVenueOptions();
     const stile = isSito(template) ? template : null;
     const { canOrder } = useCanOrder();
     const centered = look.align === 'center';
@@ -127,7 +132,7 @@ const ClientCategoriesPage: React.FC = () => {
                         non esiste): si usa la testata tipografica del template. */}
                     {stile ? (
                         <Suspense fallback={<div style={{ minHeight: 300 }} />}>
-                            <TestataMenu k={stile} nome={styles?.restaurantName || localname || ''} motto={(styles as any)?.description} indirizzo={styles?.address} />
+                            <TestataMenu k={stile} nome={styles?.restaurantName || localname || ''} motto={description} indirizzo={address} />
                         </Suspense>
                     ) : look.hero === 'overlay' && !!styles?.heroImageUrl && styles.heroImageUrl !== 'DELETE' ? (
                         /* Foto con il nome del locale sopra */
@@ -142,9 +147,9 @@ const ClientCategoriesPage: React.FC = () => {
                                 <h1 className="menu-h" style={{ fontSize: 'clamp(2rem, 9vw, 3.2rem)' }}>
                                     {styles?.restaurantName || localname}
                                 </h1>
-                                {styles?.address && (
+                                {address && (
                                     <p className="mt-1.5" style={{ color: 'var(--menu-text)', opacity: 0.85, fontSize: '0.8rem' }}>
-                                        {styles.address}
+                                        {address}
                                     </p>
                                 )}
                             </div>
@@ -175,13 +180,13 @@ const ClientCategoriesPage: React.FC = () => {
                                         centered={centered}
                                     />
                                 )}
-                                {(styles as any)?.description && (
+                                {description && (
                                     <p className="mt-3" style={{ color: 'var(--menu-muted)', fontSize: '0.95rem', fontStyle: 'italic' }}>
-                                        {(styles as any).description}
+                                        {description}
                                     </p>
                                 )}
-                                {styles?.address && (
-                                    <p className="menu-label mt-3">{styles.address}</p>
+                                {address && (
+                                    <p className="menu-label mt-3">{address}</p>
                                 )}
                             </div>
                         </>
@@ -201,7 +206,7 @@ const ClientCategoriesPage: React.FC = () => {
                                 className="menu-label mb-2"
                                 style={{ textAlign: centered ? 'center' : 'left', color: 'var(--menu-emph)' }}
                             >
-                                Menù
+                                {t('menuTitle')}
                             </h2>
                             {stile ? (
                                 <Suspense fallback={null}><Portate categorie={Array.from(categoriesMap.values())} onApri={handleCategorySelect} /></Suspense>
@@ -212,6 +217,7 @@ const ClientCategoriesPage: React.FC = () => {
                                 />
                             )}
                         </MenuSearch>
+                        {allergensPending && <MenuAllergenFooter align={centered ? 'center' : 'left'} className="mt-8" />}
                     </div>
                 </main>
             </div>

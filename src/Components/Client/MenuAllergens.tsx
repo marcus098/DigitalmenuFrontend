@@ -4,6 +4,7 @@ import { useData } from '../../Context/DataContext';
 import { ProductDto } from '../../types';
 import { allergenById } from '../../Utilities/Utilities';
 import { allergenName, dietaryTagLabel, useMenuT } from '../../Client/menuI18n';
+import { useVenueOptions } from '../../Client/venueOptions';
 import {
     defaultVariantSelection,
     findCompatibleSelection,
@@ -220,6 +221,7 @@ export const MenuAllergenDetails: React.FC<{
 }> = ({ product, className = '', selection, extraIngredientIds }) => {
     const { effective, traces, filteredTraces, dietaryTags } = useProductAllergens(product, selection, extraIngredientIds);
     const hasVariants = getVariantGroups(product).length > 0;
+    const { allergensPending } = useVenueOptions();
     const { menuLang } = useData();
     const t = useMenuT();
     const label: React.CSSProperties = {
@@ -238,8 +240,12 @@ export const MenuAllergenDetails: React.FC<{
                 </ul>
             ) : (
                 <p style={{ color: 'var(--menu-muted)', fontFamily: 'var(--menu-font-body)', fontSize: '0.85rem' }}>
-                    {t('noAllergens')}
+                    {t(allergensPending ? 'allergensPending' : 'noAllergens')}
                 </p>
+            )}
+            {/* elenco iniziato ma non ancora confermato dal locale: non va letto come completo */}
+            {allergensPending && effective.length > 0 && (
+                <p className="mt-2" style={{ color: 'var(--menu-muted)', fontFamily: 'var(--menu-font-body)', fontSize: '0.85rem' }}>{t('allergensPending')}</p>
             )}
             {traces.length > 0 && (
                 <p className="mt-3" style={{ color: 'var(--menu-muted)', fontFamily: 'var(--menu-font-body)', fontSize: '0.85rem', lineHeight: 1.5 }}>
@@ -260,6 +266,7 @@ export const MenuAllergenFooter: React.FC<{ showFrozenLegend?: boolean; align?: 
     className = '',
 }) => {
     const t = useMenuT();
+    const { allergensPending } = useVenueOptions();
     return (
     <footer
         className={className}
@@ -272,8 +279,8 @@ export const MenuAllergenFooter: React.FC<{ showFrozenLegend?: boolean; align?: 
         }}
     >
         {showFrozenLegend && <p>* {t('frozen')}</p>}
-        <p style={{ opacity: 0.85 }}>
-            {t('allergenFooter')}
+        <p style={allergensPending ? { color: 'var(--menu-text)', fontSize: '0.9rem', fontWeight: 600 } : { opacity: 0.85 }}>
+            {t(allergensPending ? 'allergensPending' : 'allergenFooter')}
         </p>
     </footer>
     );

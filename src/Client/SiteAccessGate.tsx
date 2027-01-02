@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router';
 import { Eye, EyeOff, Lock } from 'lucide-react';
+import { useHtmlLang } from './landing/lingua';
 import { getToken, previewSiteAccessApi, unlockSiteApi } from '../Utilities/api';
 import {
     SITE_LOCKED_EVENT,
@@ -71,7 +72,31 @@ const useNoIndex = (active: boolean) => {
     }, [active]);
 };
 
+/** Prima della password non si sa che lingue offre il locale: vale quella del telefono, in inglese se non c'è. */
+const TESTI = {
+    title: {it: 'Anteprima riservata', en: 'Private preview', es: 'Vista previa privada', de: 'Geschützte Vorschau'},
+    intro: {it: 'Questo sito è un’anteprima non ancora pubblica. Inserisci la password che ti è stata comunicata per visualizzarlo.', en: 'This site is a preview and is not public yet. Enter the password you were given to view it.', es: 'Este sitio es una vista previa que aún no es pública. Introduce la contraseña que te hemos facilitado para verlo.', de: 'Diese Seite ist eine noch nicht öffentliche Vorschau. Geben Sie das Passwort ein, das Sie erhalten haben.'},
+    password: {it: 'Password', en: 'Password', es: 'Contraseña', de: 'Passwort'},
+    wrong: {it: 'Password non corretta. Riprova.', en: 'Wrong password. Please try again.', es: 'Contraseña incorrecta. Inténtalo de nuevo.', de: 'Falsches Passwort. Bitte erneut versuchen.'},
+    tooMany: {it: 'Troppi tentativi. Riprova tra qualche minuto.', en: 'Too many attempts. Try again in a few minutes.', es: 'Demasiados intentos. Inténtalo de nuevo en unos minutos.', de: 'Zu viele Versuche. Bitte in einigen Minuten erneut versuchen.'},
+    notFound: {it: 'Questo locale non esiste.', en: 'This venue does not exist.', es: 'Este local no existe.', de: 'Dieses Lokal existiert nicht.'},
+    offline: {it: 'Server non raggiungibile. Controlla la connessione.', en: 'Server unreachable. Check your connection.', es: 'No se puede conectar con el servidor. Comprueba la conexión.', de: 'Server nicht erreichbar. Bitte Verbindung prüfen.'},
+    failed: {it: 'Non è stato possibile verificare la password. Riprova.', en: 'The password could not be checked. Please try again.', es: 'No se ha podido comprobar la contraseña. Inténtalo de nuevo.', de: 'Das Passwort konnte nicht geprüft werden. Bitte erneut versuchen.'},
+    hide: {it: 'Nascondi password', en: 'Hide password', es: 'Ocultar contraseña', de: 'Passwort verbergen'},
+    show: {it: 'Mostra password', en: 'Show password', es: 'Mostrar contraseña', de: 'Passwort anzeigen'},
+    checking: {it: 'Verifica in corso…', en: 'Checking…', es: 'Comprobando…', de: 'Wird geprüft…'},
+    enter: {it: 'Entra', en: 'Enter', es: 'Entrar', de: 'Öffnen'},
+    madeWith: {it: 'Realizzato con DineUp', en: 'Made with DineUp', es: 'Hecho con DineUp', de: 'Erstellt mit DineUp'},
+} as const;
+const linguaTelefono = (): 'it' | 'en' | 'es' | 'de' => {
+    const l = (navigator.language || 'it').slice(0, 2).toLowerCase();
+    return l === 'it' || l === 'es' || l === 'de' ? l : 'en';
+};
+
 const SiteLockedScreen: React.FC<{ localname: string; onUnlocked: () => void }> = ({ localname, onUnlocked }) => {
+    const [lang] = useState(linguaTelefono);
+    const t = (k: keyof typeof TESTI) => TESTI[k][lang];
+    useHtmlLang(lang);
     const [password, setPassword] = useState('');
     const [visible, setVisible] = useState(false);
     const [busy, setBusy] = useState(false);
@@ -98,7 +123,7 @@ const SiteLockedScreen: React.FC<{ localname: string; onUnlocked: () => void }> 
 
     useEffect(() => {
         const previousTitle = document.title;
-        document.title = 'Anteprima riservata';
+        document.title = TESTI.title[lang];
         inputRef.current?.focus();
         return () => { document.title = previousTitle; };
     }, []);
@@ -117,11 +142,11 @@ const SiteLockedScreen: React.FC<{ localname: string; onUnlocked: () => void }> 
         }
         setPassword('');
         inputRef.current?.focus();
-        if (res.status === 401) setError('Password non corretta. Riprova.');
-        else if (res.status === 429) setError('Troppi tentativi. Riprova tra qualche minuto.');
-        else if (res.status === 404) setError('Questo locale non esiste.');
-        else if (res.status === -1) setError('Server non raggiungibile. Controlla la connessione.');
-        else setError('Non è stato possibile verificare la password. Riprova.');
+        if (res.status === 401) setError(t('wrong'));
+        else if (res.status === 429) setError(t('tooMany'));
+        else if (res.status === 404) setError(t('notFound'));
+        else if (res.status === -1) setError(t('offline'));
+        else setError(t('failed'));
     };
 
     // mentre si verifica lo staff niente modulo (eviterebbe un lampo della schermata password)
@@ -135,14 +160,13 @@ const SiteLockedScreen: React.FC<{ localname: string; onUnlocked: () => void }> 
                     <div className="mx-auto mb-5 flex h-12 w-12 items-center justify-center rounded-full bg-primary-500/15 text-primary-400">
                         <Lock className="h-6 w-6" aria-hidden="true" />
                     </div>
-                    <h1 className="text-center text-2xl font-semibold tracking-tight">Anteprima riservata</h1>
+                    <h1 className="text-center text-2xl font-semibold tracking-tight">{t('title')}</h1>
                     <p className="mt-2 text-center text-sm leading-relaxed text-neutral-400">
-                        Questo sito è un’anteprima non ancora pubblica. Inserisci la password che ti è stata
-                        comunicata per visualizzarlo.
+                        {t('intro')}
                     </p>
 
                     <form onSubmit={submit} className="mt-6 space-y-3" noValidate>
-                        <label htmlFor="site-password" className="sr-only">Password</label>
+                        <label htmlFor="site-password" className="sr-only">{t('password')}</label>
                         <div className="relative">
                             <input
                                 id="site-password"
@@ -151,7 +175,7 @@ const SiteLockedScreen: React.FC<{ localname: string; onUnlocked: () => void }> 
                                 autoComplete="current-password"
                                 value={password}
                                 onChange={e => { setPassword(e.target.value); if (error) setError(null); }}
-                                placeholder="Password"
+                                placeholder={t('password')}
                                 aria-invalid={!!error}
                                 aria-describedby={error ? 'site-password-error' : undefined}
                                 className="w-full rounded-xl border border-white/15 bg-black/30 px-4 py-3 pr-11 text-base text-white placeholder:text-neutral-500 outline-none transition focus:border-primary-400 focus:ring-2 focus:ring-primary-500/40"
@@ -160,7 +184,7 @@ const SiteLockedScreen: React.FC<{ localname: string; onUnlocked: () => void }> 
                                 type="button"
                                 onClick={() => setVisible(v => !v)}
                                 className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-neutral-400 hover:text-white"
-                                aria-label={visible ? 'Nascondi password' : 'Mostra password'}
+                                aria-label={t(visible ? 'hide' : 'show')}
                             >
                                 {visible ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                             </button>
@@ -173,13 +197,13 @@ const SiteLockedScreen: React.FC<{ localname: string; onUnlocked: () => void }> 
                             disabled={!password || busy}
                             className="w-full rounded-xl bg-primary-500 px-4 py-3 font-semibold text-white transition hover:bg-primary-600 disabled:cursor-not-allowed disabled:opacity-50"
                         >
-                            {busy ? 'Verifica in corso…' : 'Entra'}
+                            {t(busy ? 'checking' : 'enter')}
                         </button>
                     </form>
                 </div>
                 <p className="mt-6 flex items-center justify-center gap-2 text-xs text-neutral-500">
                     <img src="/brand/dineup-symbol-white.svg" alt="" className="h-4 w-4 opacity-60" />
-                    Realizzato con DineUp
+                    {t('madeWith')}
                 </p>
             </main>
         </div>

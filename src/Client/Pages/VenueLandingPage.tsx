@@ -1,5 +1,5 @@
 import { useCanOrder, useVenueModules } from '../../Utilities/entitlements';
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { useData } from '../../Context/DataContext';
 import { resolveImageUrl } from '../../Utilities/Utilities';
@@ -12,7 +12,8 @@ import { MenuMastheadTitle, MenuRule } from '../../Components/Client/MenuPrimiti
 import ClientCategoriesList from '../../Components/Client/ClientCategoriesList';
 import { getTemplateDef } from '../menuTemplates';
 import { BookingForm, Btn, FbIcon, FeatureIcon, IgIcon, isDarkColor, LandingProps, legalLine, SectionTitle, TkIcon } from '../landing/LandingPrimitives';
-import { parseLandingConfig } from '../landing/landingConfig';
+import { localizeConfig, parseLandingConfig } from '../landing/landingConfig';
+import { SitoLocaleContext, useHtmlLang } from '../landing/lingua';
 import SectionsLanding from '../landing/SectionsLanding';
 import SitoAutore from '../siti';
 import useDeliverySettings from '../../Hooks/useDeliverySettings';
@@ -339,8 +340,15 @@ const TemplateLanding: React.FC<LandingProps> = (p) => {
 // ─── Main ─────────────────────────────────────────────────────────────────────
 
 const VenueLandingPage: React.FC = () => {
-    const { loading, categoriesMap } = useData();
+    const { loading, categoriesMap, menuLang } = useData();
     const styles = usePreviewStyles(); // merged con draftTheme quando dentro iframe preview
+    // Sito a sezioni se il locale ne ha salvato uno valido; altrimenti il sito classico di sempre.
+    const config = useMemo(() => parseLandingConfig((styles as any)?.landingConfig), [styles]);
+    // Le scritte fisse sono tradotte solo negli stili d'autore, e solo se ci sono anche i testi del locale
+    const lang = config?.global.site && config.translations?.[menuLang] ? menuLang : 'it';
+    const sito = useMemo(() => config && localizeConfig(config, lang), [config, lang]);
+    const locale = useMemo(() => ({ lang, timeZone: config?.global.timeZone || 'Europe/Rome' }), [lang, config]);
+    useHtmlLang(lang);
     const { localname } = useParams<{ localname: string }>();
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
@@ -400,7 +408,7 @@ const VenueLandingPage: React.FC = () => {
         name,
         heroImg,
         logoImg,
-        description: (eff.description as string) || '',
+        description: (config?.translations?.[lang]?.style?.description as string) || (eff.description as string) || '',
         hours: (eff.openingHours as string) || '',
         whatsapp: (eff.whatsapp as string) || '',
         tiktokUrl: (eff.tiktokUrl as string) || '',
@@ -416,7 +424,7 @@ const VenueLandingPage: React.FC = () => {
         showBooking: (eff.showBooking ?? true) && venueModules.has('ONLINE'),
         showTicker: eff.showTicker ?? true,
         localname: localname || '',
-        address: eff.address || '',
+        address: (config?.translations?.[lang]?.style?.address as string) || eff.address || '',
         phone: eff.phone || '',
         instagramUrl: eff.instagramUrl || '',
         facebookUrl: eff.facebookUrl || '',
@@ -430,10 +438,11 @@ const VenueLandingPage: React.FC = () => {
         navigate,
     };
 
-    // Sito a sezioni se il locale ne ha salvato uno valido; altrimenti il sito classico di sempre.
-    const config = parseLandingConfig(eff.landingConfig);
-    if (config?.global.site) return <SitoAutore {...landingProps} config={config} sito={config.global.site} />;
-    if (config) return <SectionsLanding {...landingProps} config={config} />;
+    if (sito) return (
+        <SitoLocaleContext.Provider value={locale}>
+            {sito.global.site ? <SitoAutore {...landingProps} config={sito} sito={sito.global.site} /> : <SectionsLanding {...landingProps} config={sito} />}
+        </SitoLocaleContext.Provider>
+    );
     return <TemplateLanding {...landingProps} />;
 };
 

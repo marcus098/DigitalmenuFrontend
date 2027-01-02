@@ -6,6 +6,9 @@ import { liveStatus, useRomeNow } from '../landing/liveHours';
 import { ActionBar } from '../landing/SectionsLanding';
 import { Azione, Contatto, euro, Foto, orariInRighe, Piatto, Sito, SitoProps } from './dati';
 import { righeNome } from './righe';
+import { useSitoT } from '../landing/lingua';
+import { useData } from '../../Context/DataContext';
+import { LANGUAGE_NATIVE } from '../menuI18n';
 import './comuni.css';
 
 /** Mattoni comuni ai siti d'autore: solo comportamento (misure, scorrimento, moduli). L'aspetto è di ogni sito. */
@@ -131,20 +134,21 @@ export const Pulsante: React.FC<{ a: Azione; className?: string; children?: Reac
 };
 
 /** Prezzo "€ 12,50" (niente se è zero: percorsi degustazione, prezzo al chilo da chiedere). */
-export const Prezzo: React.FC<{ p: Piatto; className?: string; simbolo?: boolean }> = ({ p, className, simbolo = true }) => (
-    p.prezzo > 0 ? <span className={`sd-prezzo ${className || ''}`}>{p.da && <small>da </small>}{euro(p.prezzo)}{simbolo && <small> €</small>}</span> : null
-);
+export const Prezzo: React.FC<{ p: Piatto; className?: string; simbolo?: boolean }> = ({ p, className, simbolo = true }) => {
+    const t = useSitoT();
+    return p.prezzo > 0 ? <span className={`sd-prezzo ${className || ''}`}>{p.da && <small>{t('from')} </small>}{euro(p.prezzo)}{simbolo && <small> €</small>}</span> : null;
+};
 
 export const Stato: React.FC<{ s: Sito; className?: string }> = ({ s, className }) => {
     const ora = useRomeNow(true);
-    const st = liveStatus(s.giorni || undefined, ora);
+    const st = liveStatus(s.giorni || undefined, ora, s.lang);
     if (!st) return null;
     return <p className={`sd-stato ${st.open ? 'aperto' : ''} ${className || ''}`} role="status"><i aria-hidden="true" />{st.text}</p>;
 };
 
 export const Orari: React.FC<{ s: Sito; className?: string }> = ({ s, className }) => {
     const ora = useRomeNow(true);
-    const righe = orariInRighe(s.giorni, ora.dow);
+    const righe = orariInRighe(s.giorni, ora.dow, s.lang);
     if (!righe.length) return s.orariLiberi ? <p className={`sd-orari-testo ${className || ''}`}>{s.orariLiberi}</p> : null;
     return (
         <dl className={`sd-orari ${className || ''}`}>
@@ -192,20 +196,22 @@ export const Prenota: React.FC<{ s: Sito; p: SitoProps; className?: string; intr
     ) : null
 );
 
-export const Stelle: React.FC<{ n: number }> = ({ n }) => (
-    <span className="sd-stelle" role="img" aria-label={`${n} stelle su 5`}>{[1, 2, 3, 4, 5].map(i => <Star key={i} aria-hidden="true" className={i <= n ? 'si' : ''} />)}</span>
-);
+export const Stelle: React.FC<{ n: number }> = ({ n }) => {
+    const t = useSitoT();
+    return <span className="sd-stelle" role="img" aria-label={t('stars', n)}>{[1, 2, 3, 4, 5].map(i => <Star key={i} aria-hidden="true" className={i <= n ? 'si' : ''} />)}</span>;
+};
 
 /** Foto cliccabili a schermo intero; il sito decide solo la disposizione (classe). */
 export const Galleria: React.FC<{ foto: Foto[]; className?: string }> = ({ foto, className }) => {
     const lb = useLightbox(true);
+    const t = useSitoT();
     if (!foto.length) return null;
     return (
         <>
             <ul className={`sd-galleria n${Math.min(foto.length, 12)} ${className || ''}`}>
                 {foto.map((f, i) => (
                     <li key={i} data-r data-p style={{ ['--i' as any]: i }}>
-                        <button type="button" className="menu-focus" onClick={lb.openAt(i)} aria-label={`Ingrandisci la foto ${i + 1}${f.alt ? `: ${f.alt}` : ''}`}>
+                        <button type="button" className="menu-focus" onClick={lb.openAt(i)} aria-label={`${t('zoomPhoto', i + 1)}${f.alt ? `: ${f.alt}` : ''}`}>
                             <img src={f.url} alt={f.alt} loading="lazy" />
                         </button>
                         {f.caption && <small>{f.caption}</small>}
@@ -253,8 +259,8 @@ export const Altro: React.FC<{ s: Sito; className?: string }> = ({ s, className 
 };
 
 export const Avviso: React.FC<{ s: Sito }> = ({ s }) => (s.avviso ? (
-    <p className="sd-avviso" role="region" aria-label="Avviso">
-        {s.avviso.testo}{s.avviso.href && <> <a className="menu-focus" href={s.avviso.href} target="_blank" rel="noopener noreferrer">{s.avviso.label || 'Scopri di più'}</a></>}
+    <p className="sd-avviso" role="region" aria-label={s.t('notice')}>
+        {s.avviso.testo}{s.avviso.href && <> <a className="menu-focus" href={s.avviso.href} target="_blank" rel="noopener noreferrer">{s.avviso.label || s.t('more')}</a></>}
     </p>
 ) : null);
 
@@ -276,12 +282,27 @@ export const Radice: React.FC<{ p: SitoProps; s: Sito; className: string; childr
     );
 };
 
+/** Scelta della lingua: solo le lingue in cui il locale ha scritto anche i testi del sito. */
+export const Lingua: React.FC<{ p: SitoProps; s: Sito }> = ({ p, s }) => {
+    const { menuLanguages, setMenuLang } = useData();
+    const offerte = menuLanguages.filter(l => p.config.translations?.[l.code]);
+    if (!offerte.length) return null;
+    return (
+        <select className="sd-lingua menu-focus" value={s.lang} onChange={e => setMenuLang(e.target.value)} aria-label={s.t('language')}>
+            {['it', ...offerte.map(l => l.code)].map(c => <option key={c} value={c}>{c.toUpperCase()} · {LANGUAGE_NATIVE[c] ?? c}</option>)}
+        </select>
+    );
+};
+
+/** Nome di un piatto: il numero del menù di carta ("12. Carpaccio") si stacca dal nome. */
+export { NomePiatto } from '../../Components/Client/MenuPrimitives';
+
 /** Voci dell'intestazione: solo le parti che ci sono davvero. */
 export const voci = (s: Sito): [string, string][] => [
-    ...(s.portate.length ? [['Menù', 'sec-menu'] as [string, string]] : []),
-    ...(s.storia ? [['Chi siamo', 'sec-storia'] as [string, string]] : []),
-    ...(s.indirizzo || s.contatti.length || s.giorni ? [['Dove siamo', 'sec-dove'] as [string, string]] : []),
-    ...(s.prenota ? [['Prenota', 'sec-prenota'] as [string, string]] : []),
+    ...(s.portate.length ? [[s.t('menu'), 'sec-menu'] as [string, string]] : []),
+    ...(s.storia ? [[s.t('about'), 'sec-storia'] as [string, string]] : []),
+    ...(s.indirizzo || s.contatti.length || s.giorni ? [[s.t('where'), 'sec-dove'] as [string, string]] : []),
+    ...(s.prenota ? [[s.t('book'), 'sec-prenota'] as [string, string]] : []),
 ];
 
 export const D = (n: string) => `/landing/stili/${n}.webp`;

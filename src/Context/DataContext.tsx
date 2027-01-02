@@ -130,6 +130,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode, dashboard: bool
     const [menuLanguages, setMenuLanguages] = useState<MenuLanguage[]>([])
     const [menuLang, setMenuLangState] = useState<string>('it')
     const [menuTexts, setMenuTexts] = useState<PublicMenuTranslation | null>(null)
+    const [linguaDaScegliere, setLinguaDaScegliere] = useState(false)
 
     const setMenuLang = (lang: string) => {
         setMenuLangState(lang)
@@ -149,10 +150,19 @@ export const DataProvider: React.FC<{ children: React.ReactNode, dashboard: bool
             const device = (navigator.language || '').slice(0, 2).toLowerCase()
             const pick = [saved, device].find(l => l && (l === 'it' || langs.some(x => x.code === l)))
             if (pick) setMenuLangState(pick)
+            else setLinguaDaScegliere(true)
         })
         return () => { cancelled = true }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [translatable, localname])
+
+    // Telefono in una lingua che il locale non offre: si usa quella scelta dal locale (arriva con lo stile), di norma l'italiano
+    useEffect(() => {
+        if (!linguaDaScegliere || !styles) return
+        setLinguaDaScegliere(false)
+        const riserva = (styles.landingConfig as any)?.global?.defaultLang
+        if (menuLanguages.some(l => l.code === riserva)) setMenuLangState(riserva)
+    }, [linguaDaScegliere, styles, menuLanguages])
 
     useEffect(() => {
         if (!translatable || !localname || menuLang === 'it') { setMenuTexts(null); return }

@@ -14,6 +14,7 @@ import AllergenModal from '../../Components/Client/AllergenModal';
 import ProductCustomizationDrawer from '../../Components/ProductCustomizationDrawer';
 import useCartCount from '../../Utilities/useCartCount';
 import { useMenuLook } from '../../Components/Client/MenuThemeProvider';
+import { useMenuT } from '../menuI18n';
 import { MenuRule, MenuSectionHeading } from '../../Components/Client/MenuPrimitives';
 import { MenuAllergenFooter } from '../../Components/Client/MenuAllergens';
 import { getProductAllergens } from '../../Utilities/Utilities';
@@ -32,6 +33,7 @@ const ClientProductsPage: React.FC = () => {
 
     const primaryColor = styles?.primary?.trim() || 'var(--menu-accent)';
     const { look } = useMenuLook();
+    const t = useMenuT();
     const centered = look.align === 'center';
 
     const currentCategoryId = Number(idCategory);
@@ -84,18 +86,18 @@ const ClientProductsPage: React.FC = () => {
                     primaryColor={primaryColor}
                 />
 
-                <main className="px-4 md:px-6 pt-5 pb-12">
+                <main className="px-4 md:px-6 pt-5 pb-12" style={{ ['--l' as any]: Math.max(4, ...(category?.name || '').split(/\s+/).map(x => x.length)) }}>
                     <MenuSearch centered={centered} resetKey={currentCategoryId} className="mb-7">
 
                         <div className={`mb-5 menu-fade-up ${centered ? 'text-center' : ''}`} style={{ animationDelay: '0.05s' }}>
                             {look.sectionHeader === 'plain' ? (
                                 <h1 className="menu-h" style={{ fontSize: 'clamp(2rem, 8vw, 3.1rem)', textAlign: centered ? 'center' : 'left' }}>
-                                    {category?.name || 'Prodotti'}
+                                    {category?.name || t('menuTitle')}
                                 </h1>
                             ) : (
                                 <MenuSectionHeading
                                     as="h1"
-                                    title={category?.name || 'Prodotti'}
+                                    title={category?.name || t('menuTitle')}
                                     centered={centered}
                                     fontSize="clamp(2rem, 8vw, 3.1rem)"
                                     index={categoryIndex > 0 ? categoryIndex : undefined}
@@ -106,7 +108,7 @@ const ClientProductsPage: React.FC = () => {
                                     className={`${look.sectionHeader === 'plain' ? 'mt-2' : 'mt-4'} ${centered ? 'mx-auto' : ''}`}
                                     style={{ color: 'var(--menu-muted)', fontSize: '0.92rem', lineHeight: 1.5, maxWidth: '34rem', fontStyle: look.headingStyle === 'italic' ? 'italic' : 'normal' }}
                                 >
-                                    {category.description}
+                                    {category.description.replace(/ €/g, ' €')}
                                 </p>
                             )}
                         </div>
@@ -119,14 +121,14 @@ const ClientProductsPage: React.FC = () => {
                                     className="menu-h"
                                     style={{ color: 'var(--menu-muted)', fontSize: '1.4rem' }}
                                 >
-                                    Nessun piatto disponibile
+                                    {t('noDishes')}
                                 </p>
                                 {selectedAllergens.length > 0 && (
                                     <p
                                         className="mt-2"
                                         style={{ color: 'var(--menu-muted)', fontFamily: 'var(--menu-font-body)', fontSize: '0.82rem', opacity: 0.7 }}
                                     >
-                                        Prova a rimuovere i filtri allergeni.
+                                        {t('noDishesHint')}
                                     </p>
                                 )}
                             </div>

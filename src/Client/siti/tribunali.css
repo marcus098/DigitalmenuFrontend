@@ -91,3 +91,17 @@
 @media (min-width: 900px) { .tr-hero:has(:is([data-righe="3"], [data-righe="4"])) .tr-pizza { width: min(50vw, 92vh); left: 66%; margin-left: 0; transform: translateY(30%) rotate(calc(var(--sy, 0) * .11deg)); } .tr-hero:has(:is([data-righe="3"], [data-righe="4"])) .tr-azioni { flex-direction: row; } }
 @media (max-width: 899px) { .tr-azioni .sd-btn.due { background: var(--a); } .tr-hero:has(:is([data-righe="3"], [data-righe="4"])) { padding-bottom: 48vw; } }
 @media (min-width: 900px) { .tr { --col: 34vw; } }
+
+/* fondo chiaro: il rosso resta alle lettere, ai prezzi e ai filetti (global.light) */
+.tr.chiaro .tr-hero { background: var(--bg); color: var(--fg); border-bottom: 8px solid var(--a); }
+.tr.chiaro .tr-nome { color: var(--a); }
+.tr.chiaro :is(.tr-pizza, .tr-fondo img) { filter: none; }
+.tr.chiaro .tr-azioni .sd-btn.due { background: var(--bg); color: var(--fg); }
+.tr.chiaro .tr-indirizzo small { border-color: var(--a); } .tr.chiaro .tr-indirizzo:hover span { color: inherit; }
+.tr.chiaro .tr-dove .sd-orari .oggi { color: inherit; }
+.tr.chiaro .tr-fondo { background: var(--bg); color: var(--fg); } .tr.chiaro .tr-fondo .nl { color: var(--a); }
+.sd-lingua { min-height: 44px; padding: 0 8px; border: 2px solid currentColor; border-radius: 0; background: transparent; color: inherit; font: inherit; font-size: .9rem; font-weight: 700; } .sd-lingua option { color: #17110f; background: #fff; }
+.tr-piatto-testo .menu-numero { display: inline; margin: 0 .12em 0 0; color: var(--a); }
+@media (hover: hover) { .tr-piatto:hover .tr-piatto-testo .menu-numero { color: inherit; } }
+/* sul telefono la scelta della lingua prende il posto delle voci (il menù è già nel pulsante e nella barra in basso) */
+@media (max-width: 899px) { .tr-nav:has(.sd-lingua) .tr-nav-voci { display: none; } .tr-nav:has(.sd-lingua) { flex-wrap: wrap; gap: 4px 12px; padding: 10px 0; } .sd-lingua { flex: none; } }

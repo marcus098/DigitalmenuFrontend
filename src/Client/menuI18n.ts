@@ -1,5 +1,10 @@
 import {useData} from '../Context/DataContext';
 
+/** Nome della lingua scritto nella lingua stessa: lo straniero la riconosce subito. */
+export const LANGUAGE_NATIVE: Record<string, string> = {
+    it: 'Italiano', en: 'English', de: 'Deutsch', fr: 'Français', es: 'Español', nl: 'Nederlands', pl: 'Polski', pt: 'Português', zh: '中文',
+};
+
 /**
  * Testi fissi del menu cliente (pulsanti, etichette) nelle lingue offerte dai locali.
  * Nomi e descrizioni dei piatti arrivano invece dalle traduzioni del locale (DataContext).
@@ -66,6 +71,21 @@ const STRINGS = {
     notSent: {it: 'Non inviato', en: 'Not sent', de: 'Nicht gesendet', fr: 'Non envoyée', es: 'No enviado', nl: 'Niet verzonden', pl: 'Niewysłane', pt: 'Não enviado', zh: '未发送'},
     backToMenu: {it: 'Torna al menù', en: 'Back to the menu', de: 'Zurück zur Speisekarte', fr: 'Retour au menu', es: 'Volver al menú', nl: 'Terug naar het menu', pl: 'Wróć do menu', pt: 'Voltar ao menu', zh: '返回菜单'},
     searchResults: {it: 'Risultati', en: 'Results', de: 'Ergebnisse', fr: 'Résultats', es: 'Resultados', nl: 'Resultaten', pl: 'Wyniki', pt: 'Resultados', zh: '结果'},
+    // ── Pagine del menu e scheda del piatto ──
+    menuTitle: {it: 'Menù', en: 'Menu', de: 'Speisekarte', fr: 'Menu', es: 'Carta', nl: 'Menu', pl: 'Menu', pt: 'Menu', zh: '菜单'},
+    menuSections: {it: 'Sezioni del menù', en: 'Menu sections', de: 'Bereiche der Speisekarte', fr: 'Sections du menu', es: 'Secciones de la carta', nl: 'Onderdelen van het menu', pl: 'Sekcje menu', pt: 'Secções do menu', zh: '菜单分类'},
+    backToVenue: {it: 'Torna al sito del locale', en: 'Back to the venue page', de: 'Zurück zur Seite des Lokals', fr: 'Retour à la page du restaurant', es: 'Volver a la página del local', nl: 'Terug naar de pagina van het restaurant', pl: 'Wróć na stronę lokalu', pt: 'Voltar à página do local', zh: '返回餐厅主页'},
+    noDishes: {it: 'Nessun piatto disponibile', en: 'No dishes available', de: 'Keine Gerichte verfügbar', fr: 'Aucun plat disponible', es: 'No hay platos disponibles', nl: 'Geen gerechten beschikbaar', pl: 'Brak dostępnych dań', pt: 'Nenhum prato disponível', zh: '暂无可选菜品'},
+    noDishesHint: {it: 'Prova a rimuovere i filtri allergeni.', en: 'Try removing the allergen filters.', de: 'Entfernen Sie die Allergenfilter.', fr: 'Essayez de retirer les filtres allergènes.', es: 'Prueba a quitar los filtros de alérgenos.', nl: 'Probeer de allergenenfilters te verwijderen.', pl: 'Spróbuj usunąć filtry alergenów.', pt: 'Experimente remover os filtros de alergénios.', zh: '请尝试取消过敏原筛选。'},
+    included: {it: 'Ingredienti inclusi', en: 'Ingredients included', de: 'Enthaltene Zutaten', fr: 'Ingrédients inclus', es: 'Ingredientes incluidos', nl: 'Inbegrepen ingrediënten', pl: 'Składniki w zestawie', pt: 'Ingredientes incluídos', zh: '包含配料'},
+    extras: {it: 'Aggiunte extra', en: 'Extras', de: 'Extras', fr: 'Suppléments', es: 'Extras', nl: "Extra's", pl: 'Dodatki', pt: 'Extras', zh: '加料'},
+    searchExtra: {it: 'Cerca aggiunta...', en: 'Search extras...', de: 'Extras suchen...', fr: 'Chercher un supplément...', es: 'Buscar extra...', nl: "Extra's zoeken...", pl: 'Szukaj dodatku...', pt: 'Procurar extra...', zh: '搜索加料…'},
+    noExtras: {it: 'Nessuna aggiunta trovata.', en: 'No extras found.', de: 'Keine Extras gefunden.', fr: 'Aucun supplément trouvé.', es: 'No se han encontrado extras.', nl: "Geen extra's gevonden.", pl: 'Nie znaleziono dodatków.', pt: 'Nenhum extra encontrado.', zh: '未找到加料。'},
+    notes: {it: 'Note speciali', en: 'Special requests', de: 'Besondere Wünsche', fr: 'Demandes particulières', es: 'Notas especiales', nl: 'Speciale wensen', pl: 'Uwagi', pt: 'Notas especiais', zh: '特殊要求'},
+    notesHint: {it: 'Es. ben cotto, senza sale...', en: 'E.g. well done, no salt...', de: 'Z. B. gut durchgebraten, ohne Salz...', fr: 'Ex. bien cuit, sans sel...', es: 'Ej. muy hecho, sin sal...', nl: 'Bijv. doorbakken, zonder zout...', pl: 'Np. dobrze wysmażone, bez soli...', pt: 'Ex. bem passado, sem sal...', zh: '例如：全熟、不加盐…'},
+    add: {it: 'Aggiungi', en: 'Add', de: 'Hinzufügen', fr: 'Ajouter', es: 'Añadir', nl: 'Toevoegen', pl: 'Dodaj', pt: 'Adicionar', zh: '加入'},
+    from: {it: 'da', en: 'from', de: 'ab', fr: 'dès', es: 'desde', nl: 'vanaf', pl: 'od', pt: 'desde', zh: '起'},
+    allergensPending: {it: 'Allergeni da confermare: chiedi al personale', en: 'Allergens to be confirmed: please ask our staff', de: 'Allergene noch nicht bestätigt: Bitte fragen Sie unser Personal', fr: 'Allergènes à confirmer : demandez au personnel', es: 'Alérgenos por confirmar: pregunte al personal', nl: 'Allergenen nog te bevestigen: vraag het ons personeel', pl: 'Alergeny do potwierdzenia: zapytaj personel', pt: 'Alergénios por confirmar: pergunte ao pessoal', zh: '过敏原信息待确认：请咨询工作人员'},
 } as const;
 
 /**

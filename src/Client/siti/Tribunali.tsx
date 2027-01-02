@@ -1,6 +1,6 @@
 import React from 'react';
 import { SitoProps, useSito } from './dati';
-import { Altro, Contatti, D, Galleria, Legale, NomeLargo, Orari, Prenota, Prezzo, Pulsante, Radice, Stato, Stelle, voci, parola } from './comuni';
+import { Altro, Contatti, D, Galleria, Legale, Lingua, NomeLargo, NomePiatto, Orari, Prenota, Prezzo, Pulsante, Radice, Stato, Stelle, voci, parola } from './comuni';
 import './tribunali.css';
 
 /**
@@ -9,22 +9,25 @@ import './tribunali.css';
  */
 const Tribunali: React.FC<SitoProps> = p => {
     const s = useSito(p);
+    const g = p.config.global;
+    const disegno = D(g.drawing || 'pizza');
     const MAX = 9; // piatti per portata in pagina: il resto è nel menù
     return (
-        <Radice p={p} s={s} className="tr">
+        <Radice p={p} s={s} className={`tr ${g.light ? 'chiaro' : ''}`}>
             <header className="tr-hero" id="inizio">
-                <nav className="tr-nav" aria-label="Sezioni">
+                <nav className="tr-nav" aria-label={s.t('sections')}>
                     <Stato s={s} />
                     <span className="tr-nav-voci">
                         {voci(s).map(([l, id]) => <button key={id} type="button" className="menu-focus" onClick={() => p.scrollTo(id)}>{l}</button>)}
                     </span>
+                    <Lingua p={p} s={s} />
                 </nav>
                 <NomeLargo nome={s.nome} className="tr-nome" perRiga={[8, 13]} altezza={0.6} />
                 <div className="tr-piede-hero">
                     {s.motto && <p className="tr-motto">{s.motto}</p>}
                     <div className="tr-azioni">{s.azioni.slice(0, 3).map((a, i) => <Pulsante key={i} a={a} className={i ? 'due' : 'uno'} />)}</div>
                 </div>
-                <img className="tr-pizza" src={D('pizza')} alt="" width={1200} height={1200} />
+                <img className="tr-pizza" src={disegno} alt="" width={1200} height={1200} />
             </header>
 
             {s.portate.length > 1 && (
@@ -46,16 +49,16 @@ const Tribunali: React.FC<SitoProps> = p => {
                                     <li key={x.id} data-r>
                                         <button type="button" className="tr-piatto menu-focus" onClick={x.apri}>
                                             {x.foto && <img src={x.foto} alt="" loading="lazy" />}
-                                            <span className="tr-piatto-testo"><strong>{x.nome}</strong>{x.desc && <span>{x.desc}</span>}</span>
+                                            <span className="tr-piatto-testo"><strong><NomePiatto nome={x.nome} /></strong>{x.desc && <span>{x.desc}</span>}</span>
                                             <Prezzo p={x} simbolo={false} />
                                         </button>
                                     </li>
                                 ))}
-                                {c.piatti.length > MAX && <li><button type="button" className="tr-altri menu-focus" onClick={c.apri}>Altri {c.piatti.length - MAX}</button></li>}
+                                {c.piatti.length > MAX && <li><button type="button" className="tr-altri menu-focus" onClick={c.apri}>{s.t('others', c.piatti.length - MAX)}</button></li>}
                             </ul>
                         </div>
                     ))}
-                    <div className="tr-menu-fine"><Pulsante a={{ label: s.ordina ? 'Ordina adesso' : 'Apri il menù completo', tipo: 'menu', onClick: p.goToMenu }} className="uno" /></div>
+                    <div className="tr-menu-fine"><Pulsante a={{ label: s.t(s.ordina ? 'orderNow' : 'fullMenu'), tipo: 'menu', onClick: p.goToMenu }} className="uno" /></div>
                 </section>
             )}
 
@@ -90,7 +93,7 @@ const Tribunali: React.FC<SitoProps> = p => {
             <section id="sec-dove" className="tr-dove">
                 {s.indirizzo && (
                     <a className="tr-indirizzo menu-focus" href={s.mappa} target="_blank" rel="noopener noreferrer">
-                        <span>{s.indirizzo}</span><small>Apri la mappa</small>
+                        <span>{s.indirizzo}</span><small>{s.t('openMap')}</small>
                     </a>
                 )}
                 {s.comeArrivare && <p className="tr-come">{s.comeArrivare}</p>}
@@ -101,7 +104,7 @@ const Tribunali: React.FC<SitoProps> = p => {
             </section>
 
             <footer className="tr-fondo">
-                <img src={D('pizza')} alt="" loading="lazy" />
+                <img src={disegno} alt="" loading="lazy" />
                 <NomeLargo as="p" nome={s.nome} perRiga={[8, 20]} altezza={0.45} />
                 <Legale p={p} />
             </footer>

@@ -9,6 +9,7 @@ import { useNotification } from "../Context/NotificationContext";
 import { motion } from 'framer-motion';
 import { X, Plus, Minus, ChevronDown, Search } from 'lucide-react';
 import { MenuAllergenDetails } from './Client/MenuAllergens';
+import { NomePiatto } from './Client/MenuPrimitives';
 import VariantPicker from './Client/VariantPicker';
 import { useMenuT } from '../Client/menuI18n';
 import {
@@ -62,7 +63,7 @@ interface ProductCustomizationDrawerProps {
     confirmLabel?: string;
 }
 
-const ProductCustomizationDrawer: React.FC<ProductCustomizationDrawerProps> = ({ isOpen, onClose, dish, waiter, initial, onConfirm, confirmLabel = 'Aggiungi' }) => {
+const ProductCustomizationDrawer: React.FC<ProductCustomizationDrawerProps> = ({ isOpen, onClose, dish, waiter, initial, onConfirm, confirmLabel }) => {
     // STATI E LOGICA
     const [selectedIngredients, setSelectedIngredients] = useState<number[]>([]);
     const [note, setNote] = useState('');
@@ -183,10 +184,10 @@ const ProductCustomizationDrawer: React.FC<ProductCustomizationDrawerProps> = ({
 
                         <div className="p-4 shrink-0 relative text-center" style={{ borderBottom: '1px solid var(--menu-border)' }}>
                             <div className="w-10 h-1.5 rounded-full mx-auto mb-3" style={{ background: 'var(--menu-border)' }}></div>
-                            <h2 className="text-xl font-bold" style={{ color: 'var(--menu-text)' }}>{dish.name}</h2>
+                            <h2 className="text-xl font-bold px-10" style={{ color: 'var(--menu-text)' }}><NomePiatto nome={dish.name} /></h2>
                             <button
                                 onClick={onClose}
-                                aria-label="Chiudi"
+                                aria-label={t('close')}
                                 className="absolute top-4 right-4 p-2 rounded-full hover:opacity-80"
                                 style={{ background: 'var(--menu-surface)', color: 'var(--menu-muted)' }}
                             ><X className="w-5 h-5"/></button>
@@ -225,9 +226,9 @@ const ProductCustomizationDrawer: React.FC<ProductCustomizationDrawerProps> = ({
                             {/* Allergeni della combinazione scelta (prodotto + ingredienti + extra, corretti dalle varianti) e tracce, Reg. UE 1169/2011 */}
                             <MenuAllergenDetails product={dish} selection={currentSelection} extraIngredientIds={extraIds} />
 
-                            {/* Ingredienti Inclusi */}
-                            <div>
-                                <h3 className="font-semibold text-lg mb-2" style={{ color: 'var(--menu-text)' }}>Ingredienti inclusi</h3>
+                            {/* Ingredienti inclusi: niente riquadro vuoto se il locale non li ha inseriti */}
+                            {includedIngredients.length > 0 && <div>
+                                <h3 className="font-semibold text-lg mb-2" style={{ color: 'var(--menu-text)' }}>{t('included')}</h3>
                                 <div className="rounded-lg" style={{ border: '1px solid var(--menu-border)' }}>
                                     {includedIngredients.map((ing, idx) => (
                                         <div key={`incl-${ing.id}`} style={idx > 0 ? { borderTop: '1px solid var(--menu-border)' } : undefined}>
@@ -235,13 +236,13 @@ const ProductCustomizationDrawer: React.FC<ProductCustomizationDrawerProps> = ({
                                         </div>
                                     ))}
                                 </div>
-                            </div>
+                            </div>}
 
                             {/* --- 4. GIÀ PRESENTE: Sezione per gli ingredienti extra --- */}
                             {allExtraIngredients.length > 0 && (
                                 <div>
                                     <button onClick={() => setIsExtrasOpen(!isExtrasOpen)} className="w-full flex justify-between items-center text-left">
-                                        <h3 className="font-semibold text-lg" style={{ color: 'var(--menu-text)' }}>Aggiunte extra</h3>
+                                        <h3 className="font-semibold text-lg" style={{ color: 'var(--menu-text)' }}>{t('extras')}</h3>
                                         <div className="flex items-center gap-2">
                                             {selectedExtrasCount > 0 && <span className="text-sm font-bold" style={{ color: 'var(--menu-accent)' }}>{selectedExtrasCount} selezionat{selectedExtrasCount > 1 ? 'e' : 'a'}</span>}
                                             <ChevronDown className={`w-5 h-5 transition-transform ${isExtrasOpen ? 'rotate-180' : ''}`} style={{ color: 'var(--menu-muted)' }} />
@@ -251,25 +252,25 @@ const ProductCustomizationDrawer: React.FC<ProductCustomizationDrawerProps> = ({
                                         <div className="mt-2">
                                             <div className="relative mb-2">
                                                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5" style={{ color: 'var(--menu-muted)' }} />
-                                                <input type="text" value={extraSearchTerm} onChange={e => setExtraSearchTerm(e.target.value)} className="dark-input w-full pl-10" placeholder="Cerca aggiunta..."/>
+                                                <input type="text" value={extraSearchTerm} onChange={e => setExtraSearchTerm(e.target.value)} className="dark-input w-full pl-10" placeholder={t('searchExtra')}/>
                                             </div>
                                             <div className="max-h-48 overflow-y-auto rounded-lg" style={{ border: '1px solid var(--menu-border)' }}>
                                                 {filteredExtraIngredients.length > 0 ? filteredExtraIngredients.map((ing, idx) => (
                                                     <div key={`extra-${ing.id}`} style={idx > 0 ? { borderTop: '1px solid var(--menu-border)' } : undefined}>
                                                         <IngredientRow name={ing.name} price={ing.price} isSelected={selectedIngredients.includes(ing.id)} onToggle={() => handleToggleIngredient(ing.id)} />
                                                     </div>
-                                                )) : <p className="text-center text-sm p-4" style={{ color: 'var(--menu-muted)' }}>Nessuna aggiunta trovata.</p>}
+                                                )) : <p className="text-center text-sm p-4" style={{ color: 'var(--menu-muted)' }}>{t('noExtras')}</p>}
                                             </div>
                                         </div>
                                     )}
                                 </div>
                             )}
 
-                            {/* Note Speciali */}
-                            <div>
-                                <label htmlFor="notes" className="font-semibold text-lg" style={{ color: 'var(--menu-text)' }}>Note speciali</label>
-                                <textarea id="notes" value={note} onChange={e => setNote(e.target.value)} className="dark-input mt-2 w-full" rows={2} placeholder="Es. ben cotto, senza sale..."/>
-                            </div>
+                            {/* Note speciali: solo se si può ordinare, altrimenti non le leggerebbe nessuno */}
+                            {!readOnly && <div>
+                                <label htmlFor="notes" className="font-semibold text-lg" style={{ color: 'var(--menu-text)' }}>{t('notes')}</label>
+                                <textarea id="notes" value={note} onChange={e => setNote(e.target.value)} className="dark-input mt-2 w-full" rows={2} placeholder={t('notesHint')}/>
+                            </div>}
                         </div>
 
                         {/* Footer con azioni */}
@@ -300,7 +301,7 @@ const ProductCustomizationDrawer: React.FC<ProductCustomizationDrawerProps> = ({
                             >
                                 {blockedBySoldOut
                                     ? t('choiceSoldOut')
-                                    : <>{confirmLabel} {quantity > 1 ? `${quantity} pz.` : ''} - €{totalPrice.toFixed(2).replace(".", ",")}</>}
+                                    : <>{confirmLabel ?? t('add')} {quantity > 1 ? `${quantity} pz.` : ''} - €{totalPrice.toFixed(2).replace(".", ",")}</>}
                             </button>
                         </div>
                         )}

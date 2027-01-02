@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import type { DayHours } from './landingConfig';
+import { giorno, useSitoLocale } from './lingua';
 
 /**
  * Orari "vivi" del sito vetrina: avviso "Aperto ora · chiude all'01:00" / "Chiuso · apre alle 18:00"
- * calcolato sull'ora di Roma a partire dalla sezione Orari (testo libero per giorno, lunedì = 0).
+ * calcolato sull'ora del locale (di norma quella di Roma) a partire dalla sezione Orari (testo libero per giorno, lunedì = 0).
  *
  * Il testo del giorno viene letto in modo tollerante: "18:00–01:00", "18-1", "12.00 - 15.00 · 19.00 - 23.00",
  * "dalle 19 alle 23:30". La chiusura dopo mezzanotte appartiene al giorno in cui si è aperto
@@ -44,15 +45,15 @@ export function parseRange(text: string): Interval | null {
     return r && r.length ? r[0] : null;
 }
 
-/** Ora di Roma: giorno della settimana (lunedì = 0) e minuti dalla mezzanotte. */
+/** Ora del locale: giorno della settimana (lunedì = 0) e minuti dalla mezzanotte. */
 export interface RomeNow { dow: number; min: number }
 
 const DOW: Record<string, number> = { Mon: 0, Tue: 1, Wed: 2, Thu: 3, Fri: 4, Sat: 5, Sun: 6 };
 
-export function romeNow(date = new Date()): RomeNow {
+export function romeNow(date = new Date(), timeZone = 'Europe/Rome'): RomeNow {
     try {
         const parts = new Intl.DateTimeFormat('en-GB', {
-            timeZone: 'Europe/Rome', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+            timeZone, weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
         }).formatToParts(date);
         const get = (k: string) => parts.find(p => p.type === k)?.value || '';
         const dow = DOW[get('weekday')];
@@ -61,15 +62,16 @@ export function romeNow(date = new Date()): RomeNow {
     return { dow: (date.getDay() + 6) % 7, min: date.getHours() * 60 + date.getMinutes() };
 }
 
-/** Ora di Roma aggiornata ogni 30 secondi (per avviso e linea del tempo). */
+/** Ora del locale (fuso del sito) aggiornata ogni 30 secondi (per avviso e linea del tempo). */
 export function useRomeNow(enabled = true): RomeNow {
-    const [now, setNow] = useState<RomeNow>(() => romeNow());
+    const { timeZone } = useSitoLocale();
+    const [now, setNow] = useState<RomeNow>(() => romeNow(undefined, timeZone));
     useEffect(() => {
         if (!enabled) return;
-        setNow(romeNow());
-        const id = window.setInterval(() => setNow(romeNow()), 30_000);
+        setNow(romeNow(undefined, timeZone));
+        const id = window.setInterval(() => setNow(romeNow(undefined, timeZone)), 30_000);
         return () => window.clearInterval(id);
-    }, [enabled]);
+    }, [enabled, timeZone]);
     return now;
 }
 
@@ -84,7 +86,30 @@ export const alle = (min: number): string => {
     return `${h === 1 || h === 8 || h === 11 ? 'all\'' : 'alle '}${fmtMin(min)}`;
 };
 
-const DAY_NAMES = ['lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato', 'domenica'];
+const esAlas = (min: number): string => `${Math.floor((((min % 1440) + 1440) % 1440) / 60) === 1 ? 'a la' : 'a las'} ${fmtMin(min)}`;
+/** Frasi dell'avviso per lingua: `quando` è vuoto (oggi), "domani" o il nome del giorno. */
+const FRASI: Record<string, { aperto: (m: number) => string; chiuso: string; oggiChiuso: string; apre: (m: number, quando: string, riapre: boolean) => string; domani: string }> = {
+    it: {
+        aperto: m => `Aperto ora · chiude ${alle(m)}`, chiuso: 'Chiuso', oggiChiuso: 'Oggi chiuso', domani: 'domani',
+        apre: (m, q, r) => `${r ? 'riapre' : 'apre'} ${q ? `${q} ` : ''}${alle(m)}`,
+    },
+    en: {
+        aperto: m => `Open now · closes at ${fmtMin(m)}`, chiuso: 'Closed', oggiChiuso: 'Closed today', domani: 'tomorrow',
+        apre: (m, q, r) => `${r ? 'reopens' : 'opens'} ${q ? `${q} ` : ''}at ${fmtMin(m)}`,
+    },
+    es: {
+        aperto: m => `Abierto · cierra ${esAlas(m)}`, chiuso: 'Cerrado', oggiChiuso: 'Hoy cerrado', domani: 'mañana',
+        apre: (m, q, r) => `${r ? 'reabre' : 'abre'} ${q ? (q === 'mañana' ? 'mañana ' : `el ${q} `) : ''}${esAlas(m)}`,
+    },
+    de: {
+        aperto: m => `Geöffnet · bis ${fmtMin(m)} Uhr`, chiuso: 'Geschlossen', oggiChiuso: 'Heute geschlossen', domani: 'morgen',
+        apre: (m, q) => (q ? `öffnet ${q} um ${fmtMin(m)} Uhr` : `ab ${fmtMin(m)} Uhr`),
+    },
+    fr: {
+        aperto: m => `Ouvert · ferme à ${fmtMin(m)}`, chiuso: 'Fermé', oggiChiuso: "Fermé aujourd'hui", domani: 'demain',
+        apre: (m, q, r) => `${r ? 'rouvre' : 'ouvre'} ${q ? `${q} ` : ''}à ${fmtMin(m)}`,
+    },
+};
 
 export interface LiveStatus {
     open: boolean;
@@ -105,7 +130,8 @@ export function todayIntervals(days: DayHours[], now: RomeNow): Interval[] {
     return week[now.dow] || [];
 }
 
-export function liveStatus(days: DayHours[] | undefined, now: RomeNow): LiveStatus | null {
+export function liveStatus(days: DayHours[] | undefined, now: RomeNow, lang = 'it'): LiveStatus | null {
+    const f = FRASI[lang] ?? FRASI.it;
     if (!days || days.length < 7) return null;
     const week = weekIntervals(days);
     // nessun orario scritto da nessuna parte: niente avviso
@@ -116,26 +142,26 @@ export function liveStatus(days: DayHours[] | undefined, now: RomeNow): LiveStat
     // 1) coda della sera prima (es. domenica 18:00–01:00, lunedì alle 00:30)
     for (const iv of yesterday || []) {
         if (iv.end > 1440 && now.min < iv.end - 1440) {
-            return { open: true, text: `Aperto ora · chiude ${alle(iv.end)}`, closesAt: iv.end - 1440 };
+            return { open: true, text: f.aperto(iv.end), closesAt: iv.end - 1440 };
         }
     }
     // testo di oggi non leggibile ("su prenotazione"): meglio non dire nulla
     if (today === null) return null;
     // 2) fascia di oggi in corso
     for (const iv of today) {
-        if (now.min >= iv.start && now.min < iv.end) return { open: true, text: `Aperto ora · chiude ${alle(iv.end)}`, closesAt: iv.end };
+        if (now.min >= iv.start && now.min < iv.end) return { open: true, text: f.aperto(iv.end), closesAt: iv.end };
     }
     // 3) chiuso: prossima apertura
     const later = today.filter(iv => iv.start > now.min).sort((a, b) => a.start - b.start)[0];
     const closedToday = days[now.dow]?.closed;
-    const head = closedToday ? 'Oggi chiuso' : 'Chiuso';
-    if (later) return { open: false, text: `${head} · apre ${alle(later.start)}` };
+    const head = closedToday ? f.oggiChiuso : f.chiuso;
+    if (later) return { open: false, text: `${head} · ${f.apre(later.start, '', false)}` };
     for (let i = 1; i <= 7; i++) {
         const d = (now.dow + i) % 7;
         const first = (week[d] || []).slice().sort((a, b) => a.start - b.start)[0];
         if (!first) continue;
-        const when = i === 1 ? 'domani' : DAY_NAMES[d];
-        return { open: false, text: `${head} · ${closedToday ? 'riapre' : 'apre'} ${when} ${alle(first.start)}` };
+        const when = i === 1 ? f.domani : giorno(d, lang);
+        return { open: false, text: `${head} · ${f.apre(first.start, when, !!closedToday)}` };
     }
     return { open: false, text: head };
 }

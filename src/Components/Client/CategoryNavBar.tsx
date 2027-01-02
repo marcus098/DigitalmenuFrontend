@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router';
 import { CategoryDto } from '../../types';
 import { ArrowLeft } from 'lucide-react';
 import { useMenuLook } from './MenuThemeProvider';
+import { useMenuT } from '../../Client/menuI18n';
 
 interface CategoryNavBarProps {
     categories: CategoryDto[];
@@ -24,6 +25,7 @@ const CategoryNavBar: React.FC<CategoryNavBarProps> = ({
     const { localname } = useParams();
     const activeRef = useRef<HTMLButtonElement>(null);
     const { look } = useMenuLook();
+    const t = useMenuT();
     const navStyle = look.categoryNav;
 
     /* scroll active tab into view on category change */
@@ -35,7 +37,7 @@ const CategoryNavBar: React.FC<CategoryNavBarProps> = ({
 
     return (
         <nav
-            aria-label="Sezioni del menu"
+            aria-label={t('menuSections')}
             className="sticky z-20 flex items-stretch menu-page"
             style={{ top: 57, borderBottom: '1px solid var(--menu-border)' }}
         >
@@ -49,7 +51,7 @@ const CategoryNavBar: React.FC<CategoryNavBarProps> = ({
                     color: 'var(--menu-text)',
                     borderRight: '1px solid var(--menu-border)',
                 }}
-                aria-label="Torna alle categorie"
+                aria-label={t('backToVenue')}
             >
                 <ArrowLeft className="w-5 h-5" />
             </button>

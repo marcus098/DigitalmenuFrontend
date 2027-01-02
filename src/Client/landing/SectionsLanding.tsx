@@ -16,6 +16,7 @@ import type { ProductDto } from '../../types';
 import { BookingForm, Btn, FbIcon, FeatureIcon, IgIcon, isDarkColor, LandingProps, legalLine, SectionTitle, TkIcon } from './LandingPrimitives';
 import { Lightbox, useLightbox, Zoomable } from './Lightbox';
 import { alle, fmtMin, Interval, liveStatus, parseRange, RomeNow, useRomeNow, weekIntervals } from './liveHours';
+import { useSitoT } from './lingua';
 import {
     AboutSection, AnnouncementSection, CategoriesSection, ContactSection, DayHours, FeaturesSection, FONT_PAIRINGS, fontPairingHref, GallerySection,
     HeroSection, HighlightsSection, HoursSection, LandingButton, LandingConfig, LandingGlobal, LandingSection, LocationSection,
@@ -1109,20 +1110,21 @@ const OfferView: React.FC<{ s: OfferSection; c: Ctx }> = ({ s, c }) => {
 
 /** Barra fissa in basso sul telefono: Chiama · WhatsApp · Indicazioni · Menù, solo le voci che il locale ha. */
 export const ActionBar: React.FC<{ p: LandingProps }> = ({ p }) => {
+    const t = useSitoT();
     const tel = telHref(p.phone);
     const wa = whatsappHref(p.whatsapp);
     const address = p.address.trim();
     const items: { key: string; label: string; icon: React.ReactNode; href?: string; onClick?: () => void; external?: boolean }[] = [];
-    if (tel) items.push({ key: 'tel', label: 'Chiama', icon: <Phone aria-hidden="true" />, href: tel });
+    if (tel) items.push({ key: 'tel', label: t('call'), icon: <Phone aria-hidden="true" />, href: tel });
     if (wa) items.push({ key: 'wa', label: 'WhatsApp', icon: <MessageCircle aria-hidden="true" />, href: wa, external: true });
-    if (address) items.push({ key: 'map', label: 'Indicazioni', icon: <MapPin aria-hidden="true" />, href: mapsSearchUrl(address), external: true });
-    items.push({ key: 'menu', label: 'Menù', icon: <BookOpen aria-hidden="true" />, onClick: p.goToMenu });
+    if (address) items.push({ key: 'map', label: t('directions'), icon: <MapPin aria-hidden="true" />, href: mapsSearchUrl(address), external: true });
+    items.push({ key: 'menu', label: t('menu'), icon: <BookOpen aria-hidden="true" />, onClick: p.goToMenu });
     if (items.length < 2) return null;
     return (
         <>
             {/* spazio in fondo: la barra non copre il piede della pagina */}
             <div className="lp-actionbar-spacer md:hidden" aria-hidden="true" />
-            <nav className="lp-actionbar md:hidden" aria-label="Azioni rapide" style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
+            <nav className="lp-actionbar md:hidden" aria-label={t('quickActions')} style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
                 {items.map(x => (x.href
                     ? <a key={x.key} href={x.href} className="menu-focus" {...(x.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{x.icon}<span>{x.label}</span></a>
                     : <button key={x.key} type="button" onClick={x.onClick} className="menu-focus">{x.icon}<span>{x.label}</span></button>))}

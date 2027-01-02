@@ -2,6 +2,7 @@ import React from 'react';
 import { useMenuLook } from './MenuThemeProvider';
 import type { ImageShape, TemplateLook } from '../../Client/menuTemplates';
 import { toKanji } from '../../Client/menuTemplates';
+import { useMenuT } from '../../Client/menuI18n';
 
 /**
  * Piccoli mattoni tipografici condivisi da tutti i template del menu pubblico
@@ -23,11 +24,20 @@ export function ruleHasGlyph(d: TemplateLook['divider']): boolean {
     return d === 'ornament' || d === 'nouveau' || d === 'fleuron';
 }
 
+/** Nome di un piatto: il numero del menù di carta ("12. Carpaccio") si stacca dal nome, nel colore d'accento. */
+export const NomePiatto: React.FC<{ nome: string }> = ({ nome }) => {
+    const m = /^(\d{1,3})\.\s+(\S.*)$/.exec(nome);
+    return m ? <><span className="menu-numero">{m[1]}</span> {m[2]}</> : <>{nome}</>;
+};
+
 export function formatEuro(value: number): string {
     // Sui menu stampati italiani: "12" se intero, "8,50" altrimenti.
     const v = Number.isFinite(value) ? value : 0;
     return Number.isInteger(v) ? String(v) : v.toFixed(2).replace('.', ',');
 }
+
+/** "da" nella lingua del menu: a parte, perché il PDF usa MenuPrice fuori dal DataProvider (e lì non serve). */
+const Da: React.FC = () => <>{useMenuT()('from')}</>;
 
 export const MenuPrice: React.FC<{ value: number; from?: boolean; size?: string }> = ({ value, from, size = '1.05rem' }) => {
     const { look } = useMenuLook();
@@ -35,7 +45,7 @@ export const MenuPrice: React.FC<{ value: number; from?: boolean; size?: string 
     // Prezzo non ancora inserito (0): un trattino, non "€0" che sembrerebbe un piatto gratis
     const label = !(value > 0) ? '—' : (
         <>
-            {from && <span style={{ fontSize: '0.72em', opacity: 0.8, marginRight: 4 }}>da</span>}
+            {from && <span style={{ fontSize: '0.72em', opacity: 0.8, marginRight: 4 }}><Da /></span>}
             <span aria-hidden="true" style={{ marginRight: 1 }}>€</span>
             {formatEuro(value)}
         </>

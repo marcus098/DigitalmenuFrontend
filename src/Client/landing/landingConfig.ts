@@ -183,12 +183,29 @@ export interface LandingGlobal {
     backToTop: boolean;
     /** Barra fissa in basso sul telefono: Chiama · WhatsApp · Indicazioni · Menù (solo le voci disponibili). */
     actionBar: boolean;
+    /** Solo Tribunali: intestazione e piede su fondo chiaro, il colore resta alle lettere e ai prezzi. */
+    light: boolean;
+    /** Solo Tribunali: disegno al posto della pizza. '' = pizza. */
+    drawing: '' | 'tonnarelli';
+    /** Fuso orario del locale, per "Aperto ora" (es. Atlantic/Canary). */
+    timeZone: string;
+    /** Lingua per chi ha il telefono in una lingua che il locale non offre. '' = italiano. */
+    defaultLang: string;
+    /** Allergeni non ancora confermati dal locale: niente filtro, al suo posto "chiedi al personale". */
+    allergensPending: boolean;
+    /** La barra avvisi si legge anche in cima al menu. */
+    noticeInMenu: boolean;
 }
 
 export interface LandingConfig {
     version: number;
     global: LandingGlobal;
     sections: LandingSection[];
+    /**
+     * Testi del sito nelle altre lingue: translations.en.hero = { subtitle, buttons… }. La chiave è il tipo di sezione
+     * (gli id cambiano quando si riapplica uno stile); "style" contiene i testi fuori dalle sezioni (description, address).
+     */
+    translations?: Record<string, Record<string, Record<string, unknown>>>;
 }
 
 // ─── Cataloghi per l'editor ───────────────────────────────────────────────────
@@ -270,6 +287,12 @@ export const DEFAULT_GLOBAL: LandingGlobal = {
     dividers: 'template',
     backToTop: false,
     actionBar: false,
+    light: false,
+    drawing: '',
+    timeZone: 'Europe/Rome',
+    defaultLang: '',
+    allergensPending: false,
+    noticeInMenu: false,
 };
 
 export const defaultSectionStyle = (animation: AnimationKind = 'fade'): SectionStyle => ({
@@ -506,6 +529,12 @@ export function parseLandingConfig(raw: unknown): LandingConfig | null {
         dividers: oneOf(g.dividers, ['template', 'none', 'line', 'wave'] as const, 'template'),
         backToTop: bool(g.backToTop, false),
         actionBar: bool(g.actionBar, false),
+        light: bool(g.light, false),
+        drawing: oneOf(g.drawing, ['', 'tonnarelli'] as const, ''),
+        timeZone: fusoValido(g.timeZone),
+        defaultLang: typeof g.defaultLang === 'string' && /^[a-z]{2}$/.test(g.defaultLang) ? g.defaultLang : '',
+        allergensPending: bool(g.allergensPending, false),
+        noticeInMenu: bool(g.noticeInMenu, false),
     };
     const seen = new Set<string>();
     const sections = v.sections.map(normalizeSection).filter((x): x is LandingSection => !!x).slice(0, LIMITS.sections)
@@ -517,7 +546,28 @@ export function parseLandingConfig(raw: unknown): LandingConfig | null {
             seen.add(id);
             return id === x.id ? x : { ...x, id };
         });
-    return { version: LANDING_CONFIG_VERSION, global, sections };
+    const translations = isObj(v.translations)
+        ? Object.fromEntries(Object.entries(v.translations).filter(([k, x]) => /^[a-z]{2}$/.test(k) && isObj(x))) as LandingConfig['translations']
+        : undefined;
+    return { version: LANDING_CONFIG_VERSION, global, sections, ...(translations && Object.keys(translations).length ? { translations } : {}) };
+}
+
+const fusoValido = (v: unknown): string => {
+    if (typeof v !== 'string' || !v) return DEFAULT_GLOBAL.timeZone;
+    try { new Intl.DateTimeFormat('en-GB', { timeZone: v }); return v; } catch { return DEFAULT_GLOBAL.timeZone; }
+};
+
+/** Il sito con i testi della lingua scelta; quello che non è tradotto resta com'è. */
+export function localizeConfig(config: LandingConfig, lang: string): LandingConfig {
+    const tr = config.translations?.[lang];
+    if (!tr) return config;
+    return {
+        ...config,
+        sections: config.sections.map(s => {
+            const x = tr[s.type];
+            return isObj(x) ? normalizeSection({ ...s, ...x, id: s.id, type: s.type, enabled: s.enabled, style: s.style }) ?? s : s;
+        }),
+    };
 }
 
 // ─── Link sicuri ──────────────────────────────────────────────────────────────

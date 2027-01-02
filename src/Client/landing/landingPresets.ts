@@ -600,7 +600,15 @@ export function applyPreset(preset: LandingPreset, current: LandingConfig | null
     });
     return {
         version: LANDING_CONFIG_VERSION,
-        global: { ...DEFAULT_GLOBAL, ...preset.global },
+        global: {
+            ...DEFAULT_GLOBAL, ...preset.global,
+            // dati del locale, non aspetto: cambiando stile restano
+            ...(current ? {
+                timeZone: current.global.timeZone, defaultLang: current.global.defaultLang,
+                allergensPending: current.global.allergensPending, noticeInMenu: current.global.noticeInMenu,
+            } : {}),
+        },
         sections,
+        ...(current?.translations ? { translations: current.translations } : {}),
     };
 }

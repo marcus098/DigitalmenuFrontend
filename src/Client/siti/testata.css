@@ -23,3 +23,5 @@
 [data-menu-template="cambio"] .tm-portate li:nth-child(4n+1) button { background: var(--menu-accent); } [data-menu-template="cambio"] .tm-portate li:nth-child(4n+2) button { background: var(--menu-secondary); } [data-menu-template="cambio"] .tm-portate li:nth-child(4n+3) button { background: #e9f0d8; } [data-menu-template="cambio"] .tm-portate li:nth-child(4n) button { background: #c9563c; }
 [data-menu-template="cambio"] .tm-portate li:nth-child(4n+1) :is(strong, small, b) { color: var(--menu-accent-text); } [data-menu-template="cambio"] .tm-portate li:nth-child(4n+2) :is(strong, small, b) { color: var(--menu-secondary-text); } [data-menu-template="cambio"] .tm-portate li:nth-child(4n+3) :is(strong, small, b) { color: #17452f; } [data-menu-template="cambio"] .tm-portate li:nth-child(4n) :is(strong, small, b) { color: #fff; }
 [data-menu-template="maiolica"] .tm-portate strong { color: var(--menu-accent); }
+
+.tm-tribunali.chiaro { background: var(--bg); color: var(--fg); border-bottom: 6px solid var(--a); } .tm-tribunali.chiaro .nl { color: var(--a); }

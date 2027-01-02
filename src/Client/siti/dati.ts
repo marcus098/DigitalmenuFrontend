@@ -8,8 +8,9 @@ import {
     AboutSection, AnnouncementSection, ContactSection, DayHours, FeaturesSection, GallerySection, HeroSection, HighlightsSection,
     HoursSection, LandingButton, LandingConfig, LandingSection, LocationSection, mailHref, mapsSearchUrl, OfferSection,
     ReservationsSection, safeHttpsUrl, safeImageSrc, safeLinkHref, SectionType, telHref, TestimonialsSection, TextSection,
-    toVideoEmbed, VideoSection, WEEKDAYS, whatsappHref,
+    toVideoEmbed, VideoSection, whatsappHref,
 } from '../landing/landingConfig';
+import { giorno, maiuscola, sitoTesto, SitoTestoKey, useSitoLocale, useSitoT } from '../landing/lingua';
 
 /**
  * Dati di un sito d'autore, già pronti da disegnare. I testi e le foto sono quelli delle sezioni
@@ -42,13 +43,13 @@ const foto = (i: { src: string; alt: string; caption?: string } | null | undefin
 
 export const euro = (v: number): string => (Number.isInteger(v) ? String(v) : v.toFixed(2).replace('.', ','));
 
-const GIORNI = ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'];
 /** Giorni con lo stesso orario in una riga sola: "Mar – Dom". */
-export function orariInRighe(days: DayHours[] | null, oggi: number): RigaOrario[] {
+export function orariInRighe(days: DayHours[] | null, oggi: number, lang = 'it'): RigaOrario[] {
+    const breve = (i: number) => maiuscola(giorno(i, lang, 'short'));
     if (!days) return [];
     const out: (RigaOrario & { a: number; b: number })[] = [];
     days.forEach((d, i) => {
-        const testo = d.closed ? 'chiuso' : d.text.trim();
+        const testo = d.closed ? sitoTesto('closed', lang) : d.text.trim();
         if (!testo) return;
         const prec = out[out.length - 1];
         if (prec && prec.testo === testo && prec.b === i - 1) { prec.b = i; prec.oggi = prec.oggi || i === oggi; }
@@ -56,7 +57,7 @@ export function orariInRighe(days: DayHours[] | null, oggi: number): RigaOrario[
     });
     return out.map(r => ({
         ...r,
-        giorni: r.a === 0 && r.b === 6 ? 'Tutti i giorni' : r.a === r.b ? WEEKDAYS[r.a] : `${GIORNI[r.a]} – ${GIORNI[r.b]}`,
+        giorni: r.a === 0 && r.b === 6 ? sitoTesto('everyDay', lang) : r.a === r.b ? maiuscola(giorno(r.a, lang)) : `${breve(r.a)} – ${breve(r.b)}`,
     }));
 }
 
@@ -73,14 +74,16 @@ function apertura(p: string[]): string[] {
     return resto ? [testa.trim(), resto, ...p.slice(1)] : p;
 }
 
-const NOMI_AZIONE: Record<LandingButton['action'], string> = {
-    menu: 'Il menù', reserve: 'Prenota', call: 'Chiama', whatsapp: 'WhatsApp', link: 'Scopri di più', takeaway: 'Asporto',
+const NOMI_AZIONE: Record<Exclude<LandingButton['action'], 'whatsapp'>, SitoTestoKey> = {
+    menu: 'theMenu', reserve: 'book', call: 'call', link: 'more', takeaway: 'takeaway',
 };
 
 export function useSito(p: SitoProps) {
     const { productsMap } = useData();
     const { canOrder } = useCanOrder();
     const { config } = p;
+    const { lang } = useSitoLocale();
+    const t = useSitoT();
 
     return useMemo(() => {
         const una = <S extends LandingSection>(type: SectionType) => config.sections.find(s => s.type === type && s.enabled) as S | undefined;
@@ -117,7 +120,7 @@ export function useSito(p: SitoProps) {
 
         const prenotazioni = p.showBooking && res ? res : null;
         const azione = (b: LandingButton): Azione | null => {
-            const label = b.label.trim() || NOMI_AZIONE[b.action];
+            const label = b.label.trim() || (b.action === 'whatsapp' ? 'WhatsApp' : t(NOMI_AZIONE[b.action]));
             switch (b.action) {
                 case 'menu': return { label, tipo: b.action, onClick: p.goToMenu };
                 case 'takeaway': return p.goToTakeaway ? { label, tipo: b.action, onClick: p.goToTakeaway } : null;
@@ -128,13 +131,13 @@ export function useSito(p: SitoProps) {
             }
         };
         const azioni = (hero?.buttons || []).map(azione).filter((x): x is Azione => !!x);
-        if (!azioni.length) azioni.push({ label: NOMI_AZIONE.menu, tipo: 'menu', onClick: p.goToMenu });
-        if (hero?.showTakeaway && p.goToTakeaway && !azioni.some(a => a.tipo === 'takeaway')) azioni.push({ label: 'Asporto', tipo: 'takeaway', onClick: p.goToTakeaway });
-        if (hero?.showTakeaway && p.goToDelivery) azioni.push({ label: 'A domicilio', tipo: 'takeaway', onClick: p.goToDelivery });
+        if (!azioni.length) azioni.push({ label: t('theMenu'), tipo: 'menu', onClick: p.goToMenu });
+        if (hero?.showTakeaway && p.goToTakeaway && !azioni.some(a => a.tipo === 'takeaway')) azioni.push({ label: t('takeaway'), tipo: 'takeaway', onClick: p.goToTakeaway });
+        if (hero?.showTakeaway && p.goToDelivery) azioni.push({ label: t('delivery'), tipo: 'takeaway', onClick: p.goToDelivery });
 
         const contatti: Contatto[] = [];
         const add = (tipo: Contatto['tipo'], label: string, valore: string, href: string | null) => { if (href) contatti.push({ tipo, label, valore, href }); };
-        add('tel', 'Telefono', p.phone, telHref(p.phone));
+        add('tel', t('phone'), p.phone, telHref(p.phone));
         add('wa', 'WhatsApp', p.whatsapp, whatsappHref(p.whatsapp));
         add('mail', 'Email', (con?.email || '').trim(), mailHref(con?.email));
         add('ig', 'Instagram', 'Instagram', safeHttpsUrl(p.instagramUrl));
@@ -162,14 +165,14 @@ export function useSito(p: SitoProps) {
             giorni: haOrari ? hours!.days : null, notaOrari: hours?.enabled ? hours.note.trim() : '', orariLiberi: p.hours.trim(),
             indirizzo, mappa: indirizzo ? mapsSearchUrl(indirizzo) : '', comeArrivare: loc?.text.trim() || '',
             contatti,
-            prenota: prenotazioni ? { titolo: prenotazioni.title.trim() || 'Prenota un tavolo', testo: prenotazioni.text.trim() } : null,
+            prenota: prenotazioni ? { titolo: prenotazioni.title.trim() || t('bookTable'), testo: prenotazioni.text.trim() } : null,
             avviso: avviso && avviso.text.trim() ? { testo: avviso.text.trim(), label: avviso.linkLabel.trim(), href: safeHttpsUrl(avviso.href) } : null,
             punti: (una<FeaturesSection>('features')?.items || []).filter(f => f.title.trim()),
             formula: (() => { const o = una<OfferSection>('offer'); return o && (o.title.trim() || o.price.trim()) ? { ...o, foto: foto(o.image) } : null; })(),
             testi: tutte<TextSection>('text').filter(t => t.title.trim() || t.text.trim()),
             video: tutte<VideoSection>('video').map(v => ({ titolo: v.title.trim(), nota: v.caption.trim(), src: toVideoEmbed(v.videoUrl) })).filter(v => !!v.src),
-            ordina: canOrder,
+            ordina: canOrder, t, lang,
         };
-    }, [config, p, productsMap, canOrder]);
+    }, [config, p, productsMap, canOrder, t, lang]);
 }
 export type Sito = ReturnType<typeof useSito>;

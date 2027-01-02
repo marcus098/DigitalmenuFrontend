@@ -2,7 +2,8 @@ import React from 'react';
 import { ProductDto } from '../../types';
 import { Plus } from 'lucide-react';
 import { useMenuLook } from './MenuThemeProvider';
-import { imageRadius, MenuDescription, MenuNumber, MenuPrice, MenuTags, rowPadding } from './MenuPrimitives';
+import { useData } from '../../Context/DataContext';
+import { imageRadius, MenuDescription, MenuNumber, MenuPrice, MenuTags, NomePiatto, rowPadding } from './MenuPrimitives';
 import { FrozenMark, MenuAllergenMarkers, useProductAllergens } from './MenuAllergens';
 import { allergenById } from '../../Utilities/Utilities';
 
@@ -26,6 +27,7 @@ interface ProductListItemProps {
  */
 const ProductListItem: React.FC<ProductListItemProps> = ({ product, onClick, index, eyebrow }) => {
     const { look, showImages } = useMenuLook();
+    const { menuLang } = useData();
 
     const imageUrl = showImages && product.image
         ? `${process.env.REACT_APP_BUCKET_URL}${product.image}`
@@ -36,8 +38,9 @@ const ProductListItem: React.FC<ProductListItemProps> = ({ product, onClick, ind
     const number = look.productNumbers && index ? String(index).padStart(2, '0') : null;
     const { effective, frozen, filteredTraces } = useProductAllergens(product);
     const allergenNames = (ids: number[]) => ids.map(id => allergenById.get(id)?.name).filter(Boolean).join(', ');
-    // L'aria-label sostituisce il contenuto del bottone: gli allergeni vanno ripetuti qui
-    const ariaLabel = `${eyebrow ? `${eyebrow}: ` : ''}${product.name}${frozen ? " (surgelato o congelato all'origine)" : ''}, ${from ? 'da ' : ''}${price.toFixed(2)} euro.`
+    // L'aria-label sostituisce il contenuto del bottone: gli allergeni vanno ripetuti qui.
+    // Nelle altre lingue si legge il contenuto, che è già tradotto
+    const ariaLabel = menuLang !== 'it' ? undefined : `${eyebrow ? `${eyebrow}: ` : ''}${product.name}${frozen ? " (surgelato o congelato all'origine)" : ''}, ${from ? 'da ' : ''}${price.toFixed(2)} euro.`
         + (effective.length > 0 ? ` Allergeni: ${allergenNames(effective)}.` : '')
         + (filteredTraces.length > 0 ? ` Attenzione: può contenere tracce di ${allergenNames(filteredTraces)}.` : '')
         + ' Apri per aggiungere';
@@ -71,7 +74,7 @@ const ProductListItem: React.FC<ProductListItemProps> = ({ product, onClick, ind
             >
                 {eyebrowEl}
                 <h3 className="menu-h" style={{ fontSize: 'clamp(1.35rem, 4.6vw, 1.6rem)', lineHeight: 1.15 }}>
-                    {product.name}{frozen && <FrozenMark />}
+                    <NomePiatto nome={product.name} />{frozen && <FrozenMark />}
                 </h3>
                 {product.description && (
                     <MenuDescription
@@ -127,7 +130,7 @@ const ProductListItem: React.FC<ProductListItemProps> = ({ product, onClick, ind
                     )}
                     {eyebrowEl}
                     <h3 className="menu-h" style={{ fontSize: 'clamp(1.02rem, 3.6vw, 1.22rem)', lineHeight: 1.15 }}>
-                        {product.name}{frozen && <FrozenMark />}
+                        <NomePiatto nome={product.name} />{frozen && <FrozenMark />}
                     </h3>
                     {product.description && (
                         <MenuDescription
@@ -201,7 +204,7 @@ const ProductListItem: React.FC<ProductListItemProps> = ({ product, onClick, ind
                 <div className="flex-1 min-w-0 flex flex-col" style={{ padding: compact ? 11 : 14 }}>
                     {eyebrowEl}
                     <h3 className="menu-h" style={{ fontSize: 'clamp(1.08rem, 3.6vw, 1.25rem)', lineHeight: 1.15 }}>
-                        {product.name}{frozen && <FrozenMark />}
+                        <NomePiatto nome={product.name} />{frozen && <FrozenMark />}
                     </h3>
                     {product.description && (
                         <MenuDescription
@@ -260,7 +263,7 @@ const ProductListItem: React.FC<ProductListItemProps> = ({ product, onClick, ind
                             ...(look.headingCase === 'uppercase' ? { letterSpacing: '0.05em' } : {}),
                         }}
                     >
-                        {product.name}{frozen && <FrozenMark />}
+                        <NomePiatto nome={product.name} />{frozen && <FrozenMark />}
                         {pp === 'inline' && (
                             <span style={{ marginLeft: '0.6em', fontFamily: 'var(--menu-font-price)', fontStyle: 'normal', textTransform: 'none', letterSpacing: 0 }}>
                                 <MenuPrice value={price} from={from} size="0.92em" />

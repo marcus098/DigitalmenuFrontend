@@ -6,3 +6,6 @@
 /* lettere larghissime: "Hauptgerichte" si stringe invece di spezzarsi (--l = parola più lunga) */
 [data-menu-template="tribunali"] main h1.menu-h { font-size: min(clamp(2.7rem, 13vw, 5.6rem), calc((100vw - 32px) / (var(--l, 8) * .66))) !important; }
 [data-menu-template="brace"] main h1.menu-h { font-size: clamp(4rem, 22vw, 8rem) !important; line-height: .84; } [data-menu-template="brace"] .menu-row h3.menu-h { font-size: clamp(1.7rem, 7.6vw, 2.3rem) !important; } [data-menu-template="brace"] .menu-row .menu-price { font-size: clamp(1.8rem, 8vw, 2.4rem) !important; }
+/* fondo chiaro: titoli e prezzi di misura normale */
+[data-menu-chiaro][data-menu-template] main h1.menu-h { font-size: clamp(1.6rem, 3vw, 2.1rem) !important; line-height: 1.1; }
+[data-menu-chiaro][data-menu-template] .menu-row h3.menu-h { font-size: 1.05rem !important; line-height: 1.25; } [data-menu-chiaro][data-menu-template] .menu-row .menu-price { font-size: 1.1rem !important; }

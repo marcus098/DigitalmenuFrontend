@@ -74,6 +74,7 @@ const MenuThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }
                 data-menu-template={tokens.template}
                 data-menu-texture={tokens.look.texture}
                 data-menu-dark={tokens.isDark ? 'true' : 'false'}
+                data-menu-chiaro={(styles?.landingConfig as any)?.global?.light ? 'true' : undefined}
             >
                 {children}
             </div>

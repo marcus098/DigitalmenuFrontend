@@ -183,7 +183,7 @@ export interface LandingGlobal {
     backToTop: boolean;
     /** Barra fissa in basso sul telefono: Chiama · WhatsApp · Indicazioni · Menù (solo le voci disponibili). */
     actionBar: boolean;
-    /** Solo Tribunali: intestazione e piede su fondo chiaro, il colore resta alle lettere e ai prezzi. */
+    /** Solo Tribunali: intestazione e piede su fondo chiaro, il colore resta alle lettere e ai prezzi; testi di misura normale, non da insegna. */
     light: boolean;
     /** Solo Tribunali: disegno al posto della pizza. '' = pizza. */
     drawing: '' | 'tonnarelli';

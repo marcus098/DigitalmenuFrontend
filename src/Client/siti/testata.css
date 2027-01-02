@@ -25,3 +25,8 @@
 [data-menu-template="maiolica"] .tm-portate strong { color: var(--menu-accent); }
 
 .tm-tribunali.chiaro { background: var(--bg); color: var(--fg); border-bottom: 6px solid var(--a); } .tm-tribunali.chiaro .nl { color: var(--a); }
+/* misure normali anche nel menu (sito su fondo chiaro): testata bassa con il disegno di lato, portate e piatti da leggere */
+.tm-tribunali.chiaro { min-height: 0; justify-content: center; padding: 20px 150px 20px 16px; border-bottom-width: 3px; } .tm-tribunali.chiaro .nl { max-width: 260px; }
+.tm-tribunali.chiaro .tm-motto { margin-top: 6px; font-size: .98rem; } .tm-tribunali.chiaro .tm-dove { font-size: .84rem; }
+.tm-tribunali.chiaro .d0 { width: 160px; left: auto; right: -26px; top: calc(50% - 80px); margin: 0; }
+[data-menu-chiaro] .tm-portate { border-top-width: 2px; } [data-menu-chiaro] .tm-portate button { min-height: 60px; padding: 11px 0; border-bottom-width: 1px; } [data-menu-chiaro] .tm-portate strong { font-size: 1.3rem; line-height: 1.15; } [data-menu-chiaro] .tm-portate small { margin-top: 3px; font-size: .9rem; }
